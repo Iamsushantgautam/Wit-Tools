@@ -25,8 +25,10 @@ import {
     ChromeIcon,
     IconChatgpt
 } from '../components/Common/Icons';
+import witpinLogo from '../assets/WitPin-img/witpin-logo.png';
 
 const iconMap = {
+    witpin: <img src={witpinLogo} alt="WitPin" className="tool-favicon" style={{ width: '100%', height: '100%', }} />,
     IconMerge: <IconMerge />,
     IconSplit: <IconSplit />,
     IconCompress: <IconCompress />,
@@ -71,9 +73,13 @@ const allRawTools = [
     ...usefulWebsites
 ];
 
-export const tools = allRawTools.map(tool => ({
-    ...tool,
-    icon: typeof tool.icon === 'string' && tool.icon.trim().startsWith('<svg')
-        ? <span className="custom-svg-icon" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: tool.icon }} />
-        : (iconMap[tool.icon] || tool.icon || <IconDoc />)
-}));
+export const tools = allRawTools.map(tool => {
+    const isWitpin = tool.id === 'witpin';
+    return {
+        ...tool,
+        iconUrl: isWitpin ? witpinLogo : tool.iconUrl,
+        icon: typeof tool.icon === 'string' && tool.icon.trim().startsWith('<svg')
+            ? <span className="custom-svg-icon" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: tool.icon }} />
+            : (iconMap[tool.icon] || tool.icon || <IconDoc />)
+    };
+});
