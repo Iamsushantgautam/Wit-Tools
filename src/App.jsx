@@ -100,6 +100,7 @@ function App() {
         </Suspense>
       </div>
       <Footer />
+      <Analytics />
     </div>
   );
 }
