@@ -42,8 +42,8 @@
 }
 
 .wt-card .tool-icon-wrapper--image {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: transparent;
+    border: none;
     padding: 0;
 }
 
@@ -126,18 +126,6 @@
     background-color: #f1f5f9;
     border-color: var(--primary, #e5322d);
     color: var(--primary, #e5322d);
-}
-
-.wt-card .tool-card-buttons .wt-card-btn-primary:hover:not(.wit-btn-disabled) {
-    background-color: var(--primary, #e5322d);
-    border-color: var(--primary, #e5322d);
-    color: #ffffff;
-}
-
-.wt-card .tool-card-buttons .wt-card-btn-secondary:hover:not(.wit-btn-disabled) {
-    background-color: #0f172a;
-    border-color: #0f172a;
-    color: #ffffff;
 }
 
 @media (max-width: 768px) {

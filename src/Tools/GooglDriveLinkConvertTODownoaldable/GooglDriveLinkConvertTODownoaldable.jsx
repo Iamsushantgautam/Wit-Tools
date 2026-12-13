@@ -1,220 +1,339 @@
-import React, { useState } from 'react';
+import { useState, useRef } from 'react';
 import './GooglDriveLinkConvertTODownoaldable.css';
+
+const SAMPLE_LINKS = [
+    'https://drive.google.com/file/d/1A2B3C4D5E6F7G8H9I0J/view?usp=sharing',
+    'https://docs.google.com/document/d/1DocExampleId123456/edit',
+    'https://docs.google.com/spreadsheets/d/1SheetExampleId789/edit'
+].join('\n');
+
+const parseDriveLinks = (rawInput) => {
+    const lines = rawInput
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+    return lines.map((link, idx) => {
+        const driveFileMatch = link.match(
+            /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#\s]*&)?id=))([a-zA-Z0-9_-]+)/
+        );
+        const docsMatch = link.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+        const sheetsMatch = link.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+        const slidesMatch = link.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+        const folderMatch = link.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/);
+
+        if (driveFileMatch) {
+            const fileId = driveFileMatch[1];
+            return {
+                id: `${idx}-${fileId}`,
+                original: link,
+                type: 'file',
+                typeName: 'Google Drive File',
+                downloads: [
+                    { label: 'Direct Download', url: `https://drive.google.com/uc?export=download&id=${fileId}` }
+                ]
+            };
+        }
+        if (docsMatch) {
+            const docId = docsMatch[1];
+            return {
+                id: `${idx}-${docId}`,
+                original: link,
+                type: 'doc',
+                typeName: 'Google Document',
+                downloads: [
+                    { label: 'Download PDF', url: `https://docs.google.com/document/d/${docId}/export?format=pdf` },
+                    { label: 'Download Word (DOCX)', url: `https://docs.google.com/document/d/${docId}/export?format=docx` }
+                ]
+            };
+        }
+        if (sheetsMatch) {
+            const sheetId = sheetsMatch[1];
+            return {
+                id: `${idx}-${sheetId}`,
+                original: link,
+                type: 'sheet',
+                typeName: 'Google Spreadsheet',
+                downloads: [
+                    { label: 'Download PDF', url: `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=pdf` },
+                    { label: 'Download Excel (XLSX)', url: `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx` }
+                ]
+            };
+        }
+        if (slidesMatch) {
+            const slideId = slidesMatch[1];
+            return {
+                id: `${idx}-${slideId}`,
+                original: link,
+                type: 'slide',
+                typeName: 'Google Presentation',
+                downloads: [
+                    { label: 'Download PDF', url: `https://docs.google.com/presentation/d/${slideId}/export?format=pdf` },
+                    { label: 'Download PowerPoint (PPTX)', url: `https://docs.google.com/presentation/d/${slideId}/export?format=pptx` }
+                ]
+            };
+        }
+        if (folderMatch) {
+            return {
+                id: `${idx}-folder`,
+                original: link,
+                type: 'invalid',
+                typeName: 'Folder Link',
+                error: 'Google Drive folders cannot be converted into a single direct file download link.',
+                downloads: []
+            };
+        }
+        return {
+            id: `${idx}-invalid`,
+            original: link,
+            type: 'invalid',
+            typeName: 'Invalid Link',
+            error: 'Unable to extract a Google Drive, Docs, Sheets, or Slides ID from this URL.',
+            downloads: []
+        };
+    });
+};
 
 const GooglDriveLinkConvertTODownoaldable = () => {
     const [inputText, setInputText] = useState('');
     const [results, setResults] = useState([]);
-    const [copySuccessMap, setCopySuccessMap] = useState({});
+    const [copySuccessKey, setCopySuccessKey] = useState('');
     const [copyAllSuccess, setCopyAllSuccess] = useState(false);
+    const [statusNote, setStatusNote] = useState('');
 
-    const pasteFromClipboard = async () => {
+    const statusTimerRef = useRef(null);
+    const copyTimerRef = useRef(null);
+
+    const notify = (msg) => {
+        setStatusNote(msg);
+        window.clearTimeout(statusTimerRef.current);
+        statusTimerRef.current = window.setTimeout(() => setStatusNote(''), 2400);
+    };
+
+    const lineCount = inputText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean).length;
+
+    const validCount = results.filter((r) => r.type !== 'invalid').length;
+
+    const handlePasteClipboard = async () => {
         try {
             const text = await navigator.clipboard.readText();
+            if (!text.trim()) {
+                notify('Clipboard is empty');
+                return;
+            }
             setInputText(text);
-        } catch (err) {
-            console.error('Failed to read clipboard: ', err);
+            setResults(parseDriveLinks(text));
+            notify('Pasted & converted');
+        } catch {
+            notify('Clipboard permission blocked — paste manually');
         }
     };
 
-    const parseLinks = () => {
-        const lines = inputText.split('\n').map(line => line.trim()).filter(line => line);
-        const parsedResults = lines.map((link, idx) => {
-            // Check for Google Drive File Links
-            // Matches:
-            // https://drive.google.com/file/d/FILE_ID/view?usp=sharing
-            // https://drive.google.com/open?id=FILE_ID
-            // https://drive.google.com/uc?id=FILE_ID
-            const driveFileMatch = link.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=download&)?id=))([a-zA-Z0-9_-]+)/);
-            
-            // Check for Google Docs
-            const docsMatch = link.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
-            
-            // Check for Google Sheets
-            const sheetsMatch = link.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-            
-            // Check for Google Slides
-            const slidesMatch = link.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
-
-            if (driveFileMatch) {
-                const fileId = driveFileMatch[1];
-                return {
-                    id: idx,
-                    original: link,
-                    type: 'file',
-                    typeName: 'Google Drive File',
-                    downloads: [
-                        { label: 'Direct Download', url: `https://drive.google.com/uc?export=download&id=${fileId}` }
-                    ]
-                };
-            } else if (docsMatch) {
-                const docId = docsMatch[1];
-                return {
-                    id: idx,
-                    original: link,
-                    type: 'doc',
-                    typeName: 'Google Document',
-                    downloads: [
-                        { label: 'Download PDF', url: `https://docs.google.com/document/d/${docId}/export?format=pdf` },
-                        { label: 'Download Word (DOCX)', url: `https://docs.google.com/document/d/${docId}/export?format=docx` }
-                    ]
-                };
-            } else if (sheetsMatch) {
-                const sheetId = sheetsMatch[1];
-                return {
-                    id: idx,
-                    original: link,
-                    type: 'sheet',
-                    typeName: 'Google Spreadsheet',
-                    downloads: [
-                        { label: 'Download PDF', url: `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=pdf` },
-                        { label: 'Download Excel (XLSX)', url: `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx` }
-                    ]
-                };
-            } else if (slidesMatch) {
-                const slideId = slidesMatch[1];
-                return {
-                    id: idx,
-                    original: link,
-                    type: 'slide',
-                    typeName: 'Google Presentation',
-                    downloads: [
-                        { label: 'Download PDF', url: `https://docs.google.com/presentation/d/${slideId}/export?format=pdf` },
-                        { label: 'Download PowerPoint (PPTX)', url: `https://docs.google.com/presentation/d/${slideId}/export?format=pptx` }
-                    ]
-                };
-            } else {
-                return {
-                    id: idx,
-                    original: link,
-                    type: 'invalid',
-                    typeName: 'Invalid Link',
-                    downloads: []
-                };
-            }
-        });
-
-        setResults(parsedResults);
+    const handleGenerate = () => {
+        if (!inputText.trim()) return;
+        setResults(parseDriveLinks(inputText));
     };
 
-    const copyToClipboard = (text, key) => {
-        navigator.clipboard.writeText(text).then(() => {
-            setCopySuccessMap(prev => ({ ...prev, [key]: true }));
-            setTimeout(() => {
-                setCopySuccessMap(prev => ({ ...prev, [key]: false }));
-            }, 2000);
-        }).catch(err => {
-            console.error('Failed to copy text: ', err);
-        });
+    const handleLoadSample = () => {
+        setInputText(SAMPLE_LINKS);
+        setResults(parseDriveLinks(SAMPLE_LINKS));
     };
 
-    const copyAllLinks = () => {
+    const handleCopyLink = async (text, key) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopySuccessKey(key);
+            window.clearTimeout(copyTimerRef.current);
+            copyTimerRef.current = window.setTimeout(() => setCopySuccessKey(''), 1800);
+        } catch {
+            notify('Failed to copy link');
+        }
+    };
+
+    const handleCopyAll = async () => {
         const allUrls = results
-            .filter(r => r.type !== 'invalid')
-            .flatMap(r => r.downloads.map(d => d.url))
+            .filter((r) => r.type !== 'invalid')
+            .flatMap((r) => r.downloads.map((d) => d.url))
             .join('\n');
-            
+
         if (!allUrls) return;
-        
-        navigator.clipboard.writeText(allUrls).then(() => {
+        try {
+            await navigator.clipboard.writeText(allUrls);
             setCopyAllSuccess(true);
-            setTimeout(() => setCopyAllSuccess(false), 2000);
-        });
+            window.setTimeout(() => setCopyAllSuccess(false), 1800);
+        } catch {
+            notify('Failed to copy links');
+        }
     };
 
-    const resetForm = () => {
+    const handleReset = () => {
         setInputText('');
         setResults([]);
+        setCopySuccessKey('');
+        setCopyAllSuccess(false);
     };
 
     return (
-        <div className="tool-container gdrive-downloader-container">
-            <div className="tool-header-card">
-                <h2>Google Drive Direct Link Generator</h2>
-                <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                    Convert standard Google Drive sharing links (Files, Docs, Sheets, and Slides) into instant direct download links.
-                </p>
-            </div>
+        <div className="gd-studio">
+            <div className="gd-workspace">
+                {results.length === 0 ? (
+                    <section className="gd-info-open">
+                        <div className="gd-info-hero">
+                            <span className="gd-header-badge">INSTANT · CLIENT-SIDE</span>
+                            <h1 className="gd-title">Google Drive Direct Link Generator</h1>
+                            <p className="gd-subtitle">
+                                Convert Google Drive, Docs, Sheets, and Slides sharing URLs into instant direct download links.
+                            </p>
+                        </div>
 
-            <div className="tool-card">
-                <div className="converter-workspace">
-                    <div className="input-section">
-                        <label className="input-label">Paste Google Drive/Docs Links (One per line)</label>
-                        <textarea
-                            className="input-field textarea-field"
-                            rows="6"
-                            placeholder="Example: https://drive.google.com/file/d/1A2B3C4D5E6F/view?usp=sharing"
-                            value={inputText}
-                            onChange={(e) => setInputText(e.target.value)}
-                        />
-                        <div className="btn-group">
-                            <button className="btn-secondary" onClick={pasteFromClipboard}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '6px' }}><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6v4H9z"/></svg>
-                                Paste Clipboard
+                        <ol className="gd-steps">
+                            <li>
+                                <span className="gd-step-num">1</span>
+                                <div>
+                                    <strong>Set Drive access to public</strong>
+                                    <p>In Google Drive, set sharing to <em>Anyone with the link</em> so direct downloads work without login prompts.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span className="gd-step-num">2</span>
+                                <div>
+                                    <strong>Paste one or multiple URLs</strong>
+                                    <p>Add Drive, Docs, Sheets, or Slides sharing links (one per line) in the box on the right.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span className="gd-step-num">3</span>
+                                <div>
+                                    <strong>Download or copy instantly</strong>
+                                    <p>Your converted direct download links will replace this guide here on the left.</p>
+                                </div>
+                            </li>
+                        </ol>
+                    </section>
+                ) : (
+                    <section className="gd-results-open">
+                        <div className="gd-panel-head">
+                            <div className="gd-results-title">
+                                <h2>Direct Download Links</h2>
+                                <span className="gd-count-pill">
+                                    {validCount} ready
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                className="gd-btn-copy-all"
+                                onClick={handleCopyAll}
+                                disabled={validCount === 0}
+                            >
+                                {copyAllSuccess ? 'Copied All!' : 'Copy All'}
                             </button>
-                            <button className="btn-primary" onClick={parseLinks} disabled={!inputText.trim()}>
-                                Generate Links
-                            </button>
-                            <button className="btn-secondary reset-btn" onClick={resetForm}>
-                                Reset
-                            </button>
+                        </div>
+
+                        <div className="gd-results-list">
+                            {results.map((item) => (
+                                <article key={item.id} className={`gd-result-card gd-type-${item.type}`}>
+                                    <div className="gd-result-top">
+                                        <span className={`gd-badge gd-badge-${item.type}`}>{item.typeName}</span>
+                                        <span className="gd-source-url" title={item.original}>
+                                            {item.original}
+                                        </span>
+                                    </div>
+
+                                    {item.type === 'invalid' ? (
+                                        <p className="gd-error-text">{item.error}</p>
+                                    ) : (
+                                        <div className="gd-download-list">
+                                            {item.downloads.map((dl, dlIdx) => {
+                                                const key = `${item.id}-${dlIdx}`;
+                                                const copied = copySuccessKey === key;
+                                                return (
+                                                    <div key={key} className="gd-download-row">
+                                                        <div className="gd-download-meta">
+                                                            <span className="gd-dl-label">{dl.label}</span>
+                                                            <span className="gd-dl-url" title={dl.url}>
+                                                                {dl.url}
+                                                            </span>
+                                                        </div>
+                                                        <div className="gd-dl-actions">
+                                                            <a
+                                                                href={dl.url}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="gd-dl-btn gd-dl-btn-open"
+                                                            >
+                                                                Open
+                                                            </a>
+                                                            <button
+                                                                type="button"
+                                                                className={`gd-dl-btn gd-dl-btn-copy ${copied ? 'copied' : ''}`}
+                                                                onClick={() => handleCopyLink(dl.url, key)}
+                                                            >
+                                                                {copied ? 'Copied!' : 'Copy'}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <section className={`gd-panel gd-input-panel ${results.length === 0 ? 'gd-input-mobile-first' : ''}`}>
+                    <div className="gd-panel-head">
+                        <h2>Paste Sharing Links</h2>
+                        <div className="gd-head-actions">
+                            {statusNote && (
+                                <span className="gd-toast" role="status">
+                                    {statusNote}
+                                </span>
+                            )}
+                            <span className="gd-count-pill">
+                                {lineCount} {lineCount === 1 ? 'link' : 'links'}
+                            </span>
+                            {inputText && (
+                                <button type="button" className="gd-text-btn" onClick={handleReset}>
+                                    Clear
+                                </button>
+                            )}
                         </div>
                     </div>
 
-                    {results.length > 0 && (
-                        <div className="results-section">
-                            <div className="results-header">
-                                <h3>Generated Direct Links</h3>
-                                <button 
-                                    className="btn-success btn-sm-bulk" 
-                                    onClick={copyAllLinks} 
-                                    disabled={!results.some(r => r.type !== 'invalid')}
-                                >
-                                    {copyAllSuccess ? 'Copied All!' : 'Copy All Links'}
-                                </button>
-                            </div>
-                            
-                            <div className="results-list">
-                                {results.map((item) => (
-                                    <div key={item.id} className={`result-item ${item.type}`}>
-                                        <div className="result-item-header">
-                                            <span className={`gdrive-badge gdrive-badge-${item.type}`}>{item.typeName}</span>
-                                            <span className="original-url-truncated" title={item.original}>
-                                                {item.original}
-                                            </span>
-                                        </div>
-                                        {item.type === 'invalid' ? (
-                                            <div className="error-message">
-                                                Unable to extract Google Drive file ID from this URL.
-                                            </div>
-                                        ) : (
-                                            <div className="download-actions-grid">
-                                                {item.downloads.map((dl, dlIdx) => {
-                                                    const key = `${item.id}-${dlIdx}`;
-                                                    return (
-                                                        <div key={dlIdx} className="download-row">
-                                                            <span className="dl-label">{dl.label}</span>
-                                                            <div className="dl-buttons">
-                                                                <a href={dl.url} target="_blank" rel="noopener noreferrer" className="btn-link">
-                                                                    Open
-                                                                </a>
-                                                                <button 
-                                                                    className="btn-copy" 
-                                                                    onClick={() => copyToClipboard(dl.url, key)}
-                                                                >
-                                                                    {copySuccessMap[key] ? 'Copied!' : 'Copy'}
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
+                    <div className="gd-field">
+                        <label htmlFor="gd-links-input">Google Drive / Docs / Sheets / Slides URLs (one per line)</label>
+                        <textarea
+                            id="gd-links-input"
+                            className="gd-textarea"
+                            rows={4}
+                            placeholder={'https://drive.google.com/file/d/FILE_ID/view?usp=sharing\nhttps://docs.google.com/document/d/DOC_ID/edit'}
+                            value={inputText}
+                            onChange={(e) => setInputText(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="gd-actions">
+                        <button
+                            type="button"
+                            className="gd-btn-primary"
+                            onClick={handleGenerate}
+                            disabled={!inputText.trim()}
+                        >
+                            Generate Direct Links
+                        </button>
+                        <button type="button" className="gd-btn-secondary" onClick={handlePasteClipboard}>
+                            Paste Clipboard
+                        </button>
+                        <button type="button" className="gd-btn-ghost" onClick={handleLoadSample}>
+                            Try Sample
+                        </button>
+                    </div>
+                </section>
             </div>
         </div>
     );
