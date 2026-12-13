@@ -100,7 +100,7 @@
     "title": "WitPin – Tab & Website Organizer",
     "desc": "Organize tabs and save websites into focused workspaces. Keep your browsing tidy with quick keyboard shortcuts and local-first storage.",
     "icon": "witpin",
-    "iconUrl": "/src/assets/WitPin-img/witpin-logo.png",
+    "iconUrl": "/src/WitPin/imgs/witpin-logo.png",
     "category": "Chrome Extension",
     "color": "icon-blue",
     "isExternal": true,

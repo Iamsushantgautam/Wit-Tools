@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import witpinPreview from '../assets/WitPin-img/witpin.webp';
-import witpinLogo from '../assets/WitPin-img/witpin-logo.png';
+import witpinLogo from './imgs/witpin-logo.png';
 import './WitPin.css';
 
 const REPO_URL = 'https://github.com/Iamsushantgautam/WitPin--Tab-and-Website-Organizer';

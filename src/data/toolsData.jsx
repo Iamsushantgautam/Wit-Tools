@@ -25,7 +25,7 @@ import {
     ChromeIcon,
     IconChatgpt
 } from '../components/Common/Icons';
-import witpinLogo from '../assets/WitPin-img/witpin-logo.png';
+import witpinLogo from '../WitPin/imgs/witpin-logo.png';
 
 const iconMap = {
     witpin: <img src={witpinLogo} alt="WitPin" className="tool-favicon" style={{ width: '100%', height: '100%', }} />,
