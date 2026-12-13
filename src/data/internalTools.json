@@ -58,7 +58,7 @@
   {
     "id": "png-to-webp",
     "title": "PNG to WEBP Converter",
-    "desc": "Convert PNG to WEBP in bulk, with premium folder structure support and side-by-side before/after comparison.",
+    "desc": "Convert PNG images to WebP in bulk.",
     "icon": "IconImage",
     "category": "Image Tools",
     "color": "icon-purple",

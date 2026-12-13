@@ -28,11 +28,13 @@ const Home = () => {
     });
 
     const ToolCardSkeleton = () => (
-        <div className="tool-card skeleton">
-            <div className="tool-icon-wrapper skeleton-box" style={{ width: '44px', height: '44px', borderRadius: '12px', flexShrink: 0 }}></div>
+        <div className="tool-card wt-card skeleton">
+            <div className="wt-card-header">
+                <div className="tool-icon-wrapper skeleton-box" style={{ width: '42px', height: '42px', borderRadius: '10px', flexShrink: 0 }}></div>
+                <div className="skeleton-box" style={{ width: '65%', height: '18px', borderRadius: '6px' }}></div>
+            </div>
             <div className="tool-card-content">
-                <div className="skeleton-box" style={{ width: '65%', height: '18px', borderRadius: '6px', marginBottom: '8px' }}></div>
-                <div className="skeleton-box" style={{ width: '95%', height: '14px', borderRadius: '4px', marginBottom: '6px' }}></div>
+                <div className="skeleton-box" style={{ width: '95%', height: '14px', borderRadius: '4px' }}></div>
                 <div className="skeleton-box" style={{ width: '75%', height: '14px', borderRadius: '4px' }}></div>
             </div>
         </div>
