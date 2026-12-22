@@ -471,8 +471,16 @@
 
 .bgr-studio-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.bgr-error-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .bgr-rename-field {
@@ -1158,6 +1166,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+
+  .bgr-studio-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .bgr-media-stage {

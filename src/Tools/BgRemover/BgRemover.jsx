@@ -4,6 +4,7 @@ import heroOriginalImg from './assets/hero-original.jpg';
 import heroCutoutImg from './assets/hero-cutout.png';
 import {
   removeImageBackground,
+  removeImageBackgroundWithCloudinary,
   composeAndDownloadImage,
 } from './clearBackdropApi';
 import {
@@ -72,6 +73,7 @@ function getDefaultDownloadBase(name) {
 export default function BgRemover() {
   const [sourceInfo, setSourceInfo] = useState(null); // { name, previewUrl }
   const [resultUrl, setResultUrl] = useState(null);
+  const [bgModel, setBgModel] = useState('primary'); // 'primary' | 'secondary'
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [stageText, setStageText] = useState('');
@@ -172,13 +174,14 @@ export default function BgRemover() {
   );
 
   const runRemoval = useCallback(
-    async (targetSource) => {
+    async (targetSource, model = 'primary') => {
       abortRef.current?.abort();
       promptAbortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       revokeResultObjectUrl();
+      setBgModel(model);
       setIsProcessing(true);
       setError(null);
       setResultUrl(null);
@@ -190,7 +193,11 @@ export default function BgRemover() {
       setStageText('Preparing image...');
 
       try {
-        const cutoutBlobUrl = await removeImageBackground({
+        const removeFn =
+          model === 'secondary'
+            ? removeImageBackgroundWithCloudinary
+            : removeImageBackground;
+        const cutoutBlobUrl = await removeFn({
           source: targetSource,
           onStatus: (msg) => setStageText(msg),
           signal: controller.signal,
@@ -580,7 +587,9 @@ export default function BgRemover() {
         <section className="bgr-studio">
           <div className="bgr-studio-topbar">
             <div className="bgr-studio-meta">
-              <span className="bgr-mode-badge">Image Cutout</span>
+              <span className="bgr-mode-badge">
+                {bgModel === 'secondary' ? 'Alt Model Cutout' : 'Image Cutout'}
+              </span>
               <label className="bgr-rename-field" title="Rename download file">
                 <svg
                   className="bgr-rename-icon"
@@ -612,6 +621,19 @@ export default function BgRemover() {
               <Button variant="secondary" size="md" onClick={handleReset}>
                 New Image
               </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() =>
+                  runRemoval(
+                    sourceInfo,
+                    bgModel === 'primary' ? 'secondary' : 'primary'
+                  )
+                }
+                disabled={isProcessing}
+              >
+                {bgModel === 'primary' ? 'Try Other Model' : 'Use Default Model'}
+              </Button>
               {resultUrl && (
                 <Button
                   variant="primary"
@@ -628,13 +650,27 @@ export default function BgRemover() {
           {error && (
             <div className="bgr-error-banner" role="alert">
               <span>{error}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => runRemoval(sourceInfo)}
-              >
-                Retry
-              </Button>
+              <div className="bgr-error-actions">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => runRemoval(sourceInfo, bgModel)}
+                >
+                  Retry
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    runRemoval(
+                      sourceInfo,
+                      bgModel === 'primary' ? 'secondary' : 'primary'
+                    )
+                  }
+                >
+                  {bgModel === 'primary' ? 'Try Other Model' : 'Use Default Model'}
+                </Button>
+              </div>
             </div>
           )}
 

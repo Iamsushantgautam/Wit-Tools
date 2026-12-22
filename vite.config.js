@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { handleAiBgRequest } from './api/ai-bg.js'
 import { handleImgUpscaleRequest } from './api/img-upscale.js'
 import { handleImgGenerateRequest } from './api/img-generate.js'
+import { handleCloudinaryBgRemoveRequest } from './api/cloudinary-bg-remove.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -20,6 +21,13 @@ export default defineConfig(({ mode }) => {
           )
           server.middlewares.use('/api/img-upscale', (req, res) =>
             handleImgUpscaleRequest(req, res, {
+              cloudName: env.CLOUDINARY_CLOUD_NAME,
+              apiKey: env.CLOUDINARY_API_KEY,
+              apiSecret: env.CLOUDINARY_API_SECRET,
+            })
+          )
+          server.middlewares.use('/api/cloudinary-bg-remove', (req, res) =>
+            handleCloudinaryBgRemoveRequest(req, res, {
               cloudName: env.CLOUDINARY_CLOUD_NAME,
               apiKey: env.CLOUDINARY_API_KEY,
               apiSecret: env.CLOUDINARY_API_SECRET,

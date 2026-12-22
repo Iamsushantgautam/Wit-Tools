@@ -6,8 +6,10 @@ import {
 } from './studioCache';
 
 const BG_REMOVE_ENDPOINT = '/api/bg-remove';
+const CLOUDINARY_BG_REMOVE_ENDPOINT = '/api/cloudinary-bg-remove';
 const CUTOUT_CACHE_NAME = 'wit-bgr-cutouts-v1';
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB API cap
+const MAX_ALT_MODEL_DIM = 1920;
 
 const inFlightCutouts = new Map();
 
@@ -177,6 +179,91 @@ export async function removeImageBackground({ source, onStatus, signal }) {
   }
 
   onStatus?.('Removing background...');
+  const resultBlob = await pendingPromise;
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+  return URL.createObjectURL(resultBlob);
+}
+
+async function blobToCompactDataUrl(blob, maxDim = MAX_ALT_MODEL_DIM) {
+  const srcUrl = URL.createObjectURL(blob);
+  try {
+    const img = await loadImageElement(srcUrl);
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const width = Math.max(1, Math.round((img.naturalWidth || maxDim) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || maxDim) * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    return canvas.toDataURL('image/jpeg', 0.92);
+  } finally {
+    URL.revokeObjectURL(srcUrl);
+  }
+}
+
+/**
+ * Secondary background removal model backed by server-side Cloudinary AI.
+ */
+export async function removeImageBackgroundWithCloudinary({ source, onStatus, signal }) {
+  const urlCacheKey =
+    !source.file && source.previewUrl
+      ? `cld-url:${await sha256Text(source.previewUrl)}`
+      : null;
+
+  if (urlCacheKey) {
+    const cachedUrl = await getCachedBlobUrl(CUTOUT_CACHE_NAME, urlCacheKey);
+    if (cachedUrl) return cachedUrl;
+  }
+
+  onStatus?.('Preparing image for alternate model...');
+  const { blob } = await resolveImageBlob(source, signal);
+  const bytesCacheKey = `cld-bytes:${await sha256Blob(blob)}`;
+
+  const cachedByBytes = await getCachedBlobUrl(CUTOUT_CACHE_NAME, bytesCacheKey);
+  if (cachedByBytes) {
+    return cachedByBytes;
+  }
+
+  const dedupeKey = urlCacheKey || bytesCacheKey;
+  let pendingPromise = inFlightCutouts.get(dedupeKey);
+  if (!pendingPromise) {
+    pendingPromise = (async () => {
+      const imageDataUrl = await blobToCompactDataUrl(blob);
+      const res = await fetch(CLOUDINARY_BG_REMOVE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageDataUrl }),
+        signal,
+      });
+
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.imageDataUrl) {
+        throw new Error(
+          payload?.error || `Alternate model failed (HTTP ${res.status}).`
+        );
+      }
+
+      const resultBlob = await fetch(payload.imageDataUrl).then((r) => r.blob());
+      if (!resultBlob || resultBlob.size === 0) {
+        throw new Error('Empty response received from alternate model.');
+      }
+
+      await putCachedBlob(CUTOUT_CACHE_NAME, bytesCacheKey, resultBlob);
+      if (urlCacheKey) {
+        await putCachedBlob(CUTOUT_CACHE_NAME, urlCacheKey, resultBlob);
+      }
+      return resultBlob;
+    })().finally(() => {
+      inFlightCutouts.delete(dedupeKey);
+    });
+    inFlightCutouts.set(dedupeKey, pendingPromise);
+  }
+
+  onStatus?.('Removing background with alternate model...');
   const resultBlob = await pendingPromise;
   if (signal?.aborted) {
     throw new DOMException('Aborted', 'AbortError');
