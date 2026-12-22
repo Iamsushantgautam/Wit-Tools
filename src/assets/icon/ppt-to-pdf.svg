@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="PowerPoint to PDF">
+ <path d="M43 25H57a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5V45h13a5 5 0 0 0 5-5Z" fill="#E54853"/>
+ <rect x="3" y="3" width="38" height="40" rx="5" fill="#F9DDD0"/>
+ <path d="M15 33V14h9a7 7 0 0 1 0 14h-9" fill="none" stroke="#C74D25" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="44.5" y="55.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#fff">PDF</text>
+</svg>

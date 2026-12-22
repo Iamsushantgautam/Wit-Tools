@@ -34,6 +34,10 @@ const PassportPhotoMaker = lazy(() => import('./Tools/PassportPhotoMaker/Passpor
 const ImgResizer = lazy(() => import('./Tools/ImgResizer/ImgResizer'));
 const ImgOptimizer = lazy(() => import('./Tools/ImgOptimizer/ImgOptimizer'));
 const PdfToImg = lazy(() => import('./Tools/PdfToImg/PdfToImg'));
+const PdfToWord = lazy(() => import('./Tools/PdfToWord/PdfToWord'));
+const PptToPdf = lazy(() => import('./Tools/PptToPdf/PptToPdf'));
+const WordToPdf = lazy(() => import('./Tools/WordToPdf/WordToPdf'));
+const PdfToMarkdown = lazy(() => import('./Tools/PdfToMarkdown/PdfToMarkdown'));
 const PdfPageNumber = lazy(() => import('./Tools/PdfPageNumber/PdfPageNumber'));
 const YTVideoScreenshot = lazy(() => import('./Tools/YTVideoScreenshot/YTVideoScreenshot'));
 const SvgGenerator = lazy(() => import('./Tools/SvgGenerator/SvgGenerator'));
@@ -86,6 +90,10 @@ function App() {
             <Route path="/img-upscaler" element={<ImgUpscaler />} />
             <Route path="/img-generator" element={<ImgGenerator />} />
             <Route path="/pdf-to-img" element={<PdfToImg />} />
+            <Route path="/pdf-to-word" element={<PdfToWord />} />
+            <Route path="/ppt-to-pdf" element={<PptToPdf />} />
+            <Route path="/word-to-pdf" element={<WordToPdf />} />
+            <Route path="/pdf-to-markdown" element={<PdfToMarkdown />} />
             <Route path="/pdf-page-number" element={<PdfPageNumber />} />
             <Route path="/yt-screenshot" element={<YTVideoScreenshot />} />
             <Route path="/svg-generator" element={<SvgGenerator />} />

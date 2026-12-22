@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Image Watermark">
+ <defs><clipPath id="photo"><rect x="5" y="5" width="54" height="54"/></clipPath></defs>
+ <rect x="5" y="5" width="54" height="54" fill="#C8E3EF"/>
+ <g clip-path="url(#photo)">
+   <circle cx="19" cy="20" r="6.5" fill="#6CAFC5"/>
+   <path d="M5 49l16-16 10 9 14-20 14 17v20H5Z" fill="#488FA8"/>
+   <path d="M5 54 22 42l10 6 14-11 13 9v13H5Z" fill="#286A89"/>
+   <g transform="rotate(-35 32 32)">
+    <text x="32" y="35" fill="#fff" fill-opacity=".88" stroke="#245773" stroke-opacity=".35" stroke-width=".4" paint-order="stroke fill" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.7" letter-spacing=".02">WATERMARK</text>
+   </g>
+ </g>
+</svg>

@@ -183,7 +183,7 @@ const GooglDriveLinkConvertTODownoaldable = () => {
                     <section className="gd-info-open">
                         <div className="gd-info-hero">
                             <span className="gd-header-badge">INSTANT · CLIENT-SIDE</span>
-                            <h1 className="gd-title">Google Drive Direct Link Generator</h1>
+                            <h1 className="gd-title">Google Drive Link to Direct Download</h1>
                             <p className="gd-subtitle">
                                 Convert Google Drive, Docs, Sheets, and Slides sharing URLs into instant direct download links.
                             </p>

@@ -2,14 +2,27 @@ import React from 'react';
 import {
     IconMerge,
     IconSplit,
-    IconCompress,
-    IconDoc,
-    IconPdf,
-    IconImage,
+    IconPdfCompressor,
+    IconImgCompressor,
+    IconImgOptimizer,
+    IconImgGenerator,
+    IconImgResizer,
+    IconPassportPhoto,
+    IconSvgGenerator,
+    IconWitPin,
+    IconPdfToWord,
+    IconPptToPdf,
+    IconBgRemover,
+    IconImgUpscaler,
+    IconImgToPdf,
+    IconPdfToImg,
+    IconImgConverter,
+    IconPngToWebp,
+    IconPdfToMarkdown,
+    IconWordToPdf,
     IconPageNum,
     IconWatermark,
     IconLock,
-    IconCrop,
     IconQr,
     IconCloud,
     IconVideo,
@@ -33,7 +46,9 @@ export const CONVERT_PDF_DROPDOWN = [
         titleClass: 'title-yellow',
         badgeClass: 'badge-yellow',
         items: [
-            { title: 'Image to PDF', path: '/img-to-pdf', icon: <IconPdf /> }
+            { title: 'Image to PDF', path: '/img-to-pdf', icon: <IconImgToPdf /> },
+            { title: 'Word to PDF', path: '/word-to-pdf', icon: <IconWordToPdf /> },
+            { title: 'PowerPoint to PDF', path: '/ppt-to-pdf', icon: <IconPptToPdf /> }
         ]
     },
     {
@@ -41,7 +56,9 @@ export const CONVERT_PDF_DROPDOWN = [
         titleClass: 'title-yellow',
         badgeClass: 'badge-yellow',
         items: [
-            { title: 'PDF to Image', path: '/pdf-to-img', icon: <IconImage /> }
+            { title: 'PDF to Image', path: '/pdf-to-img', icon: <IconPdfToImg /> },
+            { title: 'PDF to Word', path: '/pdf-to-word', icon: <IconPdfToWord /> },
+            { title: 'PDF to Markdown', path: '/pdf-to-markdown', icon: <IconPdfToMarkdown /> }
         ]
     }
 ];
@@ -55,11 +72,15 @@ export const NAV_TOOL_CATEGORIES = [
         items: [
             { title: 'Merge PDF', path: '/pdf-merge', iconBadgeClass: 'badge-red', icon: <IconMerge /> },
             { title: 'Split PDF', path: '/pdf-split', iconBadgeClass: 'badge-red', icon: <IconSplit /> },
-            { title: 'Compress PDF', path: '/pdf-compressor', iconBadgeClass: 'badge-red', icon: <IconCompress /> },
-            { title: 'Image to PDF', path: '/img-to-pdf', iconBadgeClass: 'badge-red', icon: <IconPdf /> },
-            { title: 'PDF to Image', path: '/pdf-to-img', iconBadgeClass: 'badge-red', icon: <IconImage /> },
+            { title: 'Compress PDF', path: '/pdf-compressor', iconBadgeClass: 'badge-red', icon: <IconPdfCompressor /> },
+            { title: 'Image to PDF', path: '/img-to-pdf', iconBadgeClass: 'badge-red', icon: <IconImgToPdf /> },
+            { title: 'Word to PDF', path: '/word-to-pdf', iconBadgeClass: 'badge-red', icon: <IconWordToPdf /> },
+            { title: 'PowerPoint to PDF', path: '/ppt-to-pdf', iconBadgeClass: 'badge-red', icon: <IconPptToPdf /> },
+            { title: 'PDF to Image', path: '/pdf-to-img', iconBadgeClass: 'badge-red', icon: <IconPdfToImg /> },
+            { title: 'PDF to Word', path: '/pdf-to-word', iconBadgeClass: 'badge-red', icon: <IconPdfToWord /> },
+            { title: 'PDF to Markdown', path: '/pdf-to-markdown', iconBadgeClass: 'badge-red', icon: <IconPdfToMarkdown /> },
             { title: 'Add Page Numbers', path: '/pdf-page-number', iconBadgeClass: 'badge-red', icon: <IconPageNum /> },
-            { title: 'PDF Lock & Security', path: '/pdf-security', iconBadgeClass: 'badge-red', icon: <IconLock /> }
+            { title: 'PDF Lock & Unlock', path: '/pdf-security', iconBadgeClass: 'badge-red', icon: <IconLock /> }
         ]
     },
     {
@@ -67,15 +88,15 @@ export const NAV_TOOL_CATEGORIES = [
         categoryTitle: 'IMAGE TOOLS',
         titleClass: 'title-cyan',
         items: [
-            { title: 'Image Compressor', path: '/img-compressor', iconBadgeClass: 'badge-cyan', icon: <IconCompress /> },
-            { title: 'Image Resizer', path: '/img-resizer', iconBadgeClass: 'badge-cyan', icon: <IconCrop /> },
-            { title: 'Image Optimizer', path: '/img-optimizer', iconBadgeClass: 'badge-cyan', icon: <IconImage /> },
-            { title: 'Format Converter', path: '/img-converter', iconBadgeClass: 'badge-cyan', icon: <IconImage /> },
-            { title: 'PNG to WEBP', path: '/png-to-webp', iconBadgeClass: 'badge-cyan', icon: <IconImage /> },
-            { title: 'Remove Background', path: '/bg-remover', iconBadgeClass: 'badge-cyan', icon: <IconCrop /> },
-            { title: 'Image Upscaler', path: '/img-upscaler', iconBadgeClass: 'badge-cyan', icon: <IconImage /> },
-            { title: 'AI Image Generator', path: '/img-generator', iconBadgeClass: 'badge-cyan', icon: <IconImage /> },
-            { title: 'Passport Photo Maker', path: '/passport-photo-maker', iconBadgeClass: 'badge-cyan', icon: <IconImage /> }
+            { title: 'Image Compressor', path: '/img-compressor', iconBadgeClass: 'badge-cyan', icon: <IconImgCompressor /> },
+            { title: 'Image Resizer', path: '/img-resizer', iconBadgeClass: 'badge-cyan', icon: <IconImgResizer /> },
+            { title: 'Image Optimizer', path: '/img-optimizer', iconBadgeClass: 'badge-cyan', icon: <IconImgOptimizer /> },
+            { title: 'Format Converter', path: '/img-converter', iconBadgeClass: 'badge-cyan', icon: <IconImgConverter /> },
+            { title: 'PNG to WEBP', path: '/png-to-webp', iconBadgeClass: 'badge-cyan', icon: <IconPngToWebp /> },
+            { title: 'Remove Background', path: '/bg-remover', iconBadgeClass: 'badge-cyan', icon: <IconBgRemover /> },
+            { title: 'Image Upscaler', path: '/img-upscaler', iconBadgeClass: 'badge-cyan', icon: <IconImgUpscaler /> },
+            { title: 'AI Image Generator', path: '/img-generator', iconBadgeClass: 'badge-cyan', icon: <IconImgGenerator /> },
+            { title: 'Passport Photo Maker', path: '/passport-photo-maker', iconBadgeClass: 'badge-cyan', icon: <IconPassportPhoto /> }
         ]
     },
     {
@@ -85,11 +106,11 @@ export const NAV_TOOL_CATEGORIES = [
         items: [
             { title: 'Add Watermark', path: '/watermark', iconBadgeClass: 'badge-purple', icon: <IconWatermark /> },
             { title: 'QR Generator', path: '/qr-generator', iconBadgeClass: 'badge-purple', icon: <IconQr /> },
-            { title: 'SVG Wave & Pattern', path: '/svg-generator', iconBadgeClass: 'badge-purple', icon: <IconDoc /> },
+            { title: 'SVG Wave & Pattern', path: '/svg-generator', iconBadgeClass: 'badge-purple', icon: <IconSvgGenerator /> },
             { title: 'Video Screenshot', path: '/yt-screenshot', iconBadgeClass: 'badge-purple', icon: <IconVideo /> },
-            { title: 'Drive Direct Link', path: '/google-drive-downloader', iconBadgeClass: 'badge-purple', icon: <IconCloud /> },
+            { title: 'Drive to Direct Download', path: '/google-drive-downloader', iconBadgeClass: 'badge-purple', icon: <IconCloud /> },
             { title: 'ChatGPT Secret Codes', path: '/chatgpt-tools', iconBadgeClass: 'badge-purple', icon: <IconChatgpt /> }
-            ,{ title: 'WitPin Tab Organizer', path: '/witpin', iconBadgeClass: 'badge-purple', icon: <IconCloud /> }
+            ,{ title: 'WitPin Tab Organizer', path: '/witpin', iconBadgeClass: 'badge-purple', icon: <IconWitPin /> }
         ]
     },
     {

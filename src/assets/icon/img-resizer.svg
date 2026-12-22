@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Image Resizer">
+ <defs><clipPath id="photo"><rect x="5" y="6" width="42" height="42" rx="5"/></clipPath></defs>
+ <rect x="5" y="6" width="42" height="42" rx="5" fill="#DCF3F7"/>
+ <g fill="#258EA9" clip-path="url(#photo)">
+  <circle cx="17" cy="18" r="5"/>
+  <path d="M4 42l14-13 8 8 12-14 10 12v14H4Z"/>
+ </g>
+ <rect x="5" y="6" width="42" height="42" rx="5" stroke="#227F99" stroke-width="2.2" fill="none"/>
+ <g stroke="#227F99" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M5 55h42m-37-4-5 4 5 4m32-8 5 4-5 4"/>
+  <path d="M55 6v42m-4-37 4-5 4 5m-8 32 4 5 4-5"/>
+ </g>
+</svg>

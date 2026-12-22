@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="AI Image Generation">
+ <defs><clipPath id="photo"><rect x="5" y="10" width="41" height="42" rx="5"/></clipPath></defs>
+ <rect x="5" y="10" width="41" height="42" rx="5" fill="#DDF1F8"/>
+ <g clip-path="url(#photo)">
+  <circle cx="17" cy="22" r="4.5" fill="#42A2C5"/>
+  <path d="M5 46l13-14 8 8 13-15 8 10v18H5Z" fill="#42A2C5"/>
+  <path d="M5 51l14-13 8 7 11-9 9 6v11H5Z" fill="#267EAA"/>
+ </g>
+ <rect x="5" y="10" width="41" height="42" rx="5" fill="none" stroke="#267EAA" stroke-width="2"/>
+ <g stroke-linecap="round">
+  <path d="M28 57 50 35" stroke="#DDF1F8" stroke-width="9"/>
+  <path d="M28 57 50 35" stroke="#267EAA" stroke-width="6.4"/>
+  <path d="M45 40 50 35" stroke="#86C5E1" stroke-width="6.4"/>
+ </g>
+ <g fill="#267EAA">
+  <path d="M52 17l2.6 6.4L61 26l-6.4 2.6L52 35l-2.6-6.4L43 26l6.4-2.6Z"/>
+  <path d="M39 3l1.6 4.4L45 9l-4.4 1.6L39 15l-1.6-4.4L33 9l4.4-1.6Z"/>
+  <path d="M59 8l1 2.8 2.8 1L60 13l-1 3-1-3-2.8-1 2.8-1.2Z"/>
+ </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Passport photo maker">
+ <defs>
+  <g id="portrait">
+   <rect width="19" height="23" rx="1.2" fill="#D8EAF4"/>
+   <circle cx="9.5" cy="7.7" r="4.7" fill="#397BA6"/>
+   <path d="M3 21v-2.2a6.5 6.5 0 0 1 13 0V21Z" fill="#397BA6"/>
+  </g>
+ </defs>
+ <rect x="7" y="3" width="50" height="58" rx="3" fill="#EDF7FB" stroke="#397BA6" stroke-width="1.9"/>
+ <use xlink:href="#portrait" x="11" y="7"/>
+ <use xlink:href="#portrait" x="34" y="7"/>
+ <use xlink:href="#portrait" x="11" y="34"/>
+ <use xlink:href="#portrait" x="34" y="34"/>
+ <g stroke="#9ABFD4" stroke-width="1.1" stroke-dasharray="2 2" fill="none">
+  <path d="M32 6v52M10 32h44"/>
+ </g>
+</svg>

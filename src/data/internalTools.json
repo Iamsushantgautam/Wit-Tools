@@ -3,7 +3,7 @@
     "id": "img-to-pdf",
     "title": "Image to PDF",
     "desc": "Convert images to high-quality PDF docs.",
-    "icon": "IconImage",
+    "icon": "IconImgToPdf",
     "category": "Image Tools",
     "color": "icon-yellow",
     "tags": [
@@ -17,7 +17,7 @@
     "id": "img-resizer",
     "title": "Image Resizer",
     "desc": "Change dimensions with high precision.",
-    "icon": "IconCrop",
+    "icon": "IconImgResizer",
     "category": "Image Tools",
     "color": "icon-cyan",
     "tags": [
@@ -31,7 +31,7 @@
     "id": "img-optimizer",
     "title": "Image Optimizer",
     "desc": "Resize and compress file size in one go.",
-    "icon": "IconImage",
+    "icon": "IconImgOptimizer",
     "category": "Image Tools",
     "color": "icon-green",
     "tags": [
@@ -45,7 +45,7 @@
     "id": "img-converter",
     "title": "Image Converter",
     "desc": "Change format to JPG, PNG, WebP, etc.",
-    "icon": "IconImage",
+    "icon": "IconImgConverter",
     "category": "Image Tools",
     "color": "icon-orange",
     "tags": [
@@ -59,7 +59,7 @@
     "id": "png-to-webp",
     "title": "PNG to WEBP Converter",
     "desc": "Convert PNG images to WebP in bulk.",
-    "icon": "IconImage",
+    "icon": "IconPngToWebp",
     "category": "Image Tools",
     "color": "icon-purple",
     "tags": [
@@ -74,7 +74,7 @@
     "id": "img-compressor",
     "title": "Image Compressor",
     "desc": "Reduce file size while keeping quality.",
-    "icon": "IconCompress",
+    "icon": "IconImgCompressor",
     "category": "Image Tools",
     "color": "icon-green",
     "tags": [
@@ -88,7 +88,7 @@
     "id": "bg-remover",
     "title": "Remove BG",
     "desc": "AI-powered automatic background removal.",
-    "icon": "IconCrop",
+    "icon": "IconBgRemover",
     "category": "Image Tools",
     "color": "icon-purple",
     "tags": [
@@ -102,7 +102,7 @@
     "id": "img-upscaler",
     "title": "Image Upscaler",
     "desc": "AI super-resolution image upscaling up to 4x.",
-    "icon": "IconImage",
+    "icon": "IconImgUpscaler",
     "category": "Image Tools",
     "color": "icon-cyan",
     "tags": [
@@ -117,7 +117,7 @@
     "id": "img-generator",
     "title": "AI Image Generator",
     "desc": "Generate studio images, ad creatives, and visuals from prompts.",
-    "icon": "IconImage",
+    "icon": "IconImgGenerator",
     "category": "Image Tools",
     "color": "icon-purple",
     "tags": [
@@ -129,10 +129,10 @@
     "isVisible": true
   },
   {
-    "id": "passport-photo-maker ",
+    "id": "passport-photo-maker",
     "title": "Passport Photo Maker",
     "desc": "Create professional avatars with AI.",
-    "icon": "IconImage",
+    "icon": "IconPassportPhoto",
     "category": "Utility Tools",
     "color": "icon-orange",
     "tags": [
@@ -146,7 +146,7 @@
     "id": "pdf-compressor",
     "title": "Compress PDF",
     "desc": "Reduce PDF file size significantly.",
-    "icon": "IconCompress",
+    "icon": "IconPdfCompressor",
     "category": "PDF Tools",
     "color": "icon-red",
     "tags": [
@@ -199,23 +199,25 @@
   },
   {
     "id": "pdf-security",
-    "title": "PDF Password",
-    "desc": "Lock or Unlock your PDF documents.",
+    "title": "PDF Lock & Unlock",
+    "desc": "Protect PDFs with a password or unlock encrypted files.",
     "icon": "IconLock",
     "category": "PDF Tools",
     "color": "icon-red",
     "tags": [
       "PDF",
       "Security",
-      "Password"
+      "Password",
+      "Lock",
+      "Unlock"
     ],
-    "isVisible": false
+    "isVisible": true
   },
   {
     "id": "pdf-to-img",
     "title": "PDF to Image",
     "desc": "Convert PDF pages to individual images.",
-    "icon": "IconImage",
+    "icon": "IconPdfToImg",
     "category": "PDF Tools",
     "color": "icon-red",
     "tags": [
@@ -226,10 +228,70 @@
     "isVisible": true
   },
   {
+    "id": "pdf-to-word",
+    "title": "PDF to Word",
+    "desc": "Convert PDF files into editable Word (.docx) documents.",
+    "icon": "IconPdfToWord",
+    "category": "PDF Tools",
+    "color": "icon-red",
+    "tags": [
+      "PDF",
+      "Word",
+      "DOCX",
+      "Convert"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "word-to-pdf",
+    "title": "Word to PDF",
+    "desc": "Convert Word (.docx) documents into PDF files.",
+    "icon": "IconWordToPdf",
+    "category": "PDF Tools",
+    "color": "icon-red",
+    "tags": [
+      "Word",
+      "DOCX",
+      "PDF",
+      "Convert"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "ppt-to-pdf",
+    "title": "PowerPoint to PDF",
+    "desc": "Convert PowerPoint (.pptx) presentations into PDF files.",
+    "icon": "IconPptToPdf",
+    "category": "PDF Tools",
+    "color": "icon-red",
+    "tags": [
+      "PowerPoint",
+      "PPTX",
+      "PDF",
+      "Convert"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "pdf-to-markdown",
+    "title": "PDF to Markdown",
+    "desc": "Convert PDF documents into clean Markdown (.md) text.",
+    "icon": "IconPdfToMarkdown",
+    "category": "PDF Tools",
+    "color": "icon-red",
+    "tags": [
+      "PDF",
+      "Markdown",
+      "MD",
+      "Convert"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "watermark",
     "title": "Watermark",
     "desc": "Add stamps to your Photos & PDFs.",
-    "icon": "IconImage",
+    "icon": "IconWatermark",
     "category": "Utility Tools",
     "color": "icon-purple",
     "tags": [
@@ -271,7 +333,7 @@
     "id": "svg-generator",
     "title": "SVG Wave & Pattern Studio",
     "desc": "Design layered vector waves and seamless repeating patterns.",
-    "icon": "IconDoc",
+    "icon": "IconSvgGenerator",
     "category": "Utility Tools",
     "color": "icon-purple",
     "tags": [
@@ -284,13 +346,15 @@
   },
   {
     "id": "google-drive-downloader",
-    "title": "Google Drive Direct Link",
+    "title": "Google Drive Link to Direct Download",
     "desc": "Convert shareable Google Drive links into instant direct download links.",
     "icon": "IconCloud",
     "category": "Utility Tools",
     "color": "icon-purple",
     "tags": [
       "Google Drive",
+      "Direct Download",
+      "Link",
       "Convert",
       "Downloader"
     ],

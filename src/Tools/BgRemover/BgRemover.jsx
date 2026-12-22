@@ -11,6 +11,7 @@ import {
   suggestBackgroundPrompts,
   generateBackgroundImageWithGoogle,
 } from './geminiApi';
+import { upscaleImage } from '../ImgUpscaler/upscaleApi';
 import './BgRemover.css';
 
 const SAMPLE_IMAGES = [
@@ -74,6 +75,7 @@ export default function BgRemover() {
   const [sourceInfo, setSourceInfo] = useState(null); // { name, previewUrl }
   const [resultUrl, setResultUrl] = useState(null);
   const [bgModel, setBgModel] = useState('primary'); // 'primary' | 'secondary'
+  const [isUpscaled, setIsUpscaled] = useState(false);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [stageText, setStageText] = useState('');
@@ -182,6 +184,7 @@ export default function BgRemover() {
 
       revokeResultObjectUrl();
       setBgModel(model);
+      setIsUpscaled(false);
       setIsProcessing(true);
       setError(null);
       setResultUrl(null);
@@ -321,6 +324,7 @@ export default function BgRemover() {
     revokeResultObjectUrl();
     setSourceInfo(null);
     setResultUrl(null);
+    setIsUpscaled(false);
     setIsProcessing(false);
     setIsGeneratingBg(false);
     setIsSuggestingPrompts(false);
@@ -351,6 +355,47 @@ export default function BgRemover() {
       setError(err?.message || 'Could not download composited image.');
     } finally {
       setIsDownloading(false);
+    }
+  };
+
+  const handleUpscaleCutout = async () => {
+    if (!resultUrl || !sourceInfo || isProcessing || isUpscaled) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setIsProcessing(true);
+    setError(null);
+    setStageText('Preparing 4× AI upscale...');
+
+    try {
+      const upscaled = await upscaleImage({
+        source: {
+          previewUrl: resultUrl,
+          name: `${customFileName || 'cutout'}.png`,
+        },
+        scale: 4,
+        enhance: false,
+        format: 'png',
+        preserveAlpha: true,
+        onStatus: (msg) => setStageText(msg),
+        signal: controller.signal,
+      });
+
+      revokeResultObjectUrl();
+      resultObjectUrlRef.current = upscaled.url;
+      setResultUrl(upscaled.url);
+      setIsUpscaled(true);
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setError(err?.message || 'Upscaling failed. Please try again.');
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        setIsProcessing(false);
+        setStageText('');
+      }
     }
   };
 
@@ -589,6 +634,7 @@ export default function BgRemover() {
             <div className="bgr-studio-meta">
               <span className="bgr-mode-badge">
                 {bgModel === 'secondary' ? 'Alt Model Cutout' : 'Image Cutout'}
+                {isUpscaled ? ' · 4× HD' : ''}
               </span>
               <label className="bgr-rename-field" title="Rename download file">
                 <svg
@@ -635,14 +681,24 @@ export default function BgRemover() {
                 {bgModel === 'primary' ? 'Try Other Model' : 'Use Default Model'}
               </Button>
               {resultUrl && (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={handleDownload}
-                  disabled={isDownloading}
-                >
-                  {isDownloading ? 'Preparing...' : 'Download PNG'}
-                </Button>
+                <>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={handleUpscaleCutout}
+                    disabled={isProcessing || isUpscaled}
+                  >
+                    {isUpscaled ? 'Upscaled 4×' : 'Upscale 4×'}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={handleDownload}
+                    disabled={isDownloading}
+                  >
+                    {isDownloading ? 'Preparing...' : 'Download PNG'}
+                  </Button>
+                </>
               )}
             </div>
           </div>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Background removal">
+ <defs>
+  <pattern id="checker" width="14" height="14" patternUnits="userSpaceOnUse">
+   <rect width="14" height="14" fill="#F0F0F2"/><path d="M0 0h7v7H0zM7 7h7v7H7z" fill="#CBD0D7"/>
+  </pattern>
+  <clipPath id="photo"><rect x="6" y="6" width="52" height="52" rx="5"/></clipPath>
+ </defs>
+ <rect x="6" y="6" width="52" height="52" rx="5" fill="url(#checker)"/>
+ <g fill="#E54853" clip-path="url(#photo)">
+  <circle cx="21" cy="21" r="6"/>
+  <path d="M6 50l17-17 9 9 15-17 12 13v21H6Z"/>
+ </g>
+ <rect x="6" y="6" width="52" height="52" rx="5" fill="none" stroke="#E54853" stroke-width="2.3"/>
+</svg>

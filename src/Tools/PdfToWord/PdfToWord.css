@@ -1,0 +1,176 @@
+.ptw-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.ptw-page *,
+.ptw-page *::before,
+.ptw-page *::after {
+  box-shadow: none !important;
+}
+
+.ptw-page .wit-btn,
+.ptw-page .wit-btn:hover:not(.wit-btn-disabled) {
+  transform: none !important;
+  transition: none !important;
+}
+
+.ptw-upload-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.ptw-center-stage {
+  width: 100%;
+  padding: 28px 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.ptw-file-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.ptw-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.ptw-rename-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-muted);
+}
+
+.ptw-rename-field:focus-within {
+  border-color: var(--primary);
+}
+
+.ptw-filename-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--secondary);
+  width: 220px;
+  max-width: 54vw;
+}
+
+.ptw-ext-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-base);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.ptw-progress-wrap {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ptw-progress-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: var(--secondary);
+}
+
+.ptw-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.ptw-progress-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.ptw-ready-note {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ptw-center-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ptw-error-banner {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  border: 1px solid #f7c5c3;
+  color: #a81b17;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .ptw-page {
+    padding: 14px 14px 36px;
+  }
+
+  .ptw-rename-field {
+    width: 100%;
+  }
+
+  .ptw-filename-input {
+    width: 100%;
+    flex: 1;
+    max-width: none;
+  }
+
+  .ptw-center-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .ptw-center-actions .wit-btn {
+    width: 100%;
+  }
+}

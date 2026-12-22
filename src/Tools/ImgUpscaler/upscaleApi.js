@@ -47,13 +47,15 @@ function getSafeOutputBounds(rawW, rawH) {
   };
 }
 
-function buildCompactDataUrl(img, sx, sy, sw, sh, targetW, targetH) {
+function buildCompactDataUrl(img, sx, sy, sw, sh, targetW, targetH, preserveAlpha = false) {
   const canvas = document.createElement('canvas');
   canvas.width = targetW;
   canvas.height = targetH;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
-  return canvas.toDataURL('image/jpeg', 0.92);
+  return preserveAlpha
+    ? canvas.toDataURL('image/webp', 0.94)
+    : canvas.toDataURL('image/jpeg', 0.92);
 }
 
 function computeImageFingerprint(img) {
@@ -169,7 +171,7 @@ async function requestSingleUpscale({ dataUrl, scale, enhance, format, signal })
  * Feather-blends overlapping upscaled tiles onto the final output canvas
  * so 2K-4K+ photos upscale cleanly without hitting single-request pixel or 10 MB caps.
  */
-async function upscaleImageTiled({ img, scale, enhance, format, onStatus, signal }) {
+async function upscaleImageTiled({ img, scale, enhance, format, preserveAlpha = false, onStatus, signal }) {
   const natW = img.naturalWidth || 1;
   const natH = img.naturalHeight || 1;
 
@@ -224,7 +226,16 @@ async function upscaleImageTiled({ img, scale, enhance, format, onStatus, signal
     const batch = tiles.slice(start, start + MAX_CONCURRENT_TILES);
     await Promise.all(
       batch.map(async (tile) => {
-        const tileDataUrl = buildCompactDataUrl(img, tile.sx, tile.sy, tile.sw, tile.sh, tile.sw, tile.sh);
+        const tileDataUrl = buildCompactDataUrl(
+          img,
+          tile.sx,
+          tile.sy,
+          tile.sw,
+          tile.sh,
+          tile.sw,
+          tile.sh,
+          preserveAlpha
+        );
         const blob = await requestSingleUpscale({
           dataUrl: tileDataUrl,
           scale,
@@ -305,6 +316,7 @@ export async function upscaleImage({
   scale = 4,
   enhance = false,
   format = 'png',
+  preserveAlpha = false,
   onStatus,
   signal,
 }) {
@@ -318,7 +330,7 @@ export async function upscaleImage({
 
   const fingerprint = computeImageFingerprint(img);
   const cacheKey = await sha256Text(
-    `${fingerprint}::scale=${scale}::enhance=${enhance}::format=${format}`
+    `${fingerprint}::scale=${scale}::enhance=${enhance}::format=${format}::alpha=${preserveAlpha}`
   );
 
   const cachedUrl = await getCachedBlobUrl(UPSCALE_CACHE_NAME, cacheKey);
@@ -345,7 +357,7 @@ export async function upscaleImage({
       let blob;
       if (canSinglePass) {
         onStatus?.(`Upscaling image (${scale}× AI)...`);
-        const singleDataUrl = buildCompactDataUrl(img, 0, 0, natW, natH, natW, natH);
+        const singleDataUrl = buildCompactDataUrl(img, 0, 0, natW, natH, natW, natH, preserveAlpha);
         blob = await requestSingleUpscale({
           dataUrl: singleDataUrl,
           scale,
@@ -360,6 +372,7 @@ export async function upscaleImage({
           scale,
           enhance,
           format,
+          preserveAlpha,
           onStatus,
           signal,
         });

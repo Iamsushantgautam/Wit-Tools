@@ -4,11 +4,30 @@ import chromeExtensions from './chromeExtensions.json';
 import usefulExtensions from './UsefullChromeExtensions.json';
 import usefulWebsites from './usefulWebsites.json';
 import myOwnWebsites from './myOwnWebsites.json';
+import { TOOL_ICON_URLS } from '../components/Common/iconUrls';
 import {
     IconMerge,
     IconSplit,
     IconCompress,
+    IconPdfCompressor,
+    IconImgCompressor,
+    IconImgOptimizer,
+    IconImgGenerator,
+    IconImgResizer,
+    IconPassportPhoto,
+    IconSvgGenerator,
+    IconWitPin,
     IconDoc,
+    IconPdfToWord,
+    IconPptToPdf,
+    IconBgRemover,
+    IconImgUpscaler,
+    IconImgToPdf,
+    IconPdfToImg,
+    IconImgConverter,
+    IconPngToWebp,
+    IconPdfToMarkdown,
+    IconWordToPdf,
     IconPdf,
     IconImage,
     IconPageNum,
@@ -25,14 +44,31 @@ import {
     ChromeIcon,
     IconChatgpt
 } from '../components/Common/Icons';
-import witpinLogo from '../WitPin/imgs/witpin-logo.png';
 
 const iconMap = {
-    witpin: <img src={witpinLogo} alt="WitPin" className="tool-favicon" style={{ width: '100%', height: '100%', }} />,
+    witpin: <IconWitPin className="tool-favicon" style={{ width: '100%', height: '100%' }} />,
+    IconWitPin: <IconWitPin />,
     IconMerge: <IconMerge />,
     IconSplit: <IconSplit />,
     IconCompress: <IconCompress />,
+    IconPdfCompressor: <IconPdfCompressor />,
+    IconImgCompressor: <IconImgCompressor />,
+    IconImgOptimizer: <IconImgOptimizer />,
+    IconImgGenerator: <IconImgGenerator />,
+    IconImgResizer: <IconImgResizer />,
+    IconPassportPhoto: <IconPassportPhoto />,
+    IconSvgGenerator: <IconSvgGenerator />,
     IconDoc: <IconDoc />,
+    IconPdfToWord: <IconPdfToWord />,
+    IconPptToPdf: <IconPptToPdf />,
+    IconBgRemover: <IconBgRemover />,
+    IconImgUpscaler: <IconImgUpscaler />,
+    IconImgToPdf: <IconImgToPdf />,
+    IconPdfToImg: <IconPdfToImg />,
+    IconImgConverter: <IconImgConverter />,
+    IconPngToWebp: <IconPngToWebp />,
+    IconPdfToMarkdown: <IconPdfToMarkdown />,
+    IconWordToPdf: <IconWordToPdf />,
     IconPdf: <IconPdf />,
     IconImage: <IconImage />,
     IconPageNum: <IconPageNum />,
@@ -74,10 +110,10 @@ const allRawTools = [
 ];
 
 export const tools = allRawTools.map(tool => {
-    const isWitpin = tool.id === 'witpin';
+    const customIconUrl = TOOL_ICON_URLS[tool.id?.trim()];
     return {
         ...tool,
-        iconUrl: isWitpin ? witpinLogo : tool.iconUrl,
+        iconUrl: customIconUrl || tool.iconUrl,
         icon: typeof tool.icon === 'string' && tool.icon.trim().startsWith('<svg')
             ? <span className="custom-svg-icon" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: tool.icon }} />
             : (iconMap[tool.icon] || tool.icon || <IconDoc />)

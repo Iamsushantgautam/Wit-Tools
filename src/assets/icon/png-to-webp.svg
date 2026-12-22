@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Image to WebP">
+<path d="M43 25H57a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5V45h13a5 5 0 0 0 5-5Z" fill="#298F79"/>
+<rect x="3" y="3" width="38" height="40" rx="5" fill="#DDF1F8"/>
+<rect x="10" y="11" width="24" height="23" rx="3" fill="none" stroke="#267EAA" stroke-width="2.2"/><circle cx="17" cy="18" r="3" fill="#267EAA"/><path d="M11 30l7-7 5 4 6-7 4 5v8H11Z" fill="#267EAA"/>
+<text x="43.5" y="55.1" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.1" font-weight="700" fill="#fff">WEBP</text>
+</svg>
