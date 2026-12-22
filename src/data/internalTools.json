@@ -389,6 +389,22 @@
     "isVisible": true
   },
   {
+    "id": "invoice-generator",
+    "title": "Invoice Generator",
+    "desc": "Create itemized business invoices with taxes, discounts, logo, and instant PDF export.",
+    "icon": "IconInvoiceGenerator",
+    "category": "Utility Tools",
+    "color": "icon-orange",
+    "tags": [
+      "Invoice",
+      "Billing",
+      "Receipt",
+      "PDF",
+      "Business"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "passport-photo-maker",
     "title": "Passport Photo Maker",
     "desc": "Create professional avatars with AI.",

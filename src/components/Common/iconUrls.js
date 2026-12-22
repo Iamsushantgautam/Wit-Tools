@@ -10,6 +10,7 @@ import imgOptimizerSvg from '../../assets/icon/img-optimizer.svg';
 import imgResizerSvg from '../../assets/icon/img-resizer.svg';
 import imgToPdfSvg from '../../assets/icon/img-to-pdf.svg';
 import imgUpscalerSvg from '../../assets/icon/img-upscaler.svg';
+import invoiceGeneratorSvg from '../../assets/icon/invoice-generator.svg';
 import metadataEditorSvg from '../../assets/icon/metadata-editor.svg';
 import metadataRemoverSvg from '../../assets/icon/metadata-remover.svg';
 import metadataViewerSvg from '../../assets/icon/metadata-viewer.svg';
@@ -44,6 +45,7 @@ export const TOOL_ICON_URLS = {
     'img-resizer': imgResizerSvg,
     'img-to-pdf': imgToPdfSvg,
     'img-upscaler': imgUpscalerSvg,
+    'invoice-generator': invoiceGeneratorSvg,
     'metadata-editor': metadataEditorSvg,
     'metadata-remover': metadataRemoverSvg,
     'metadata-viewer': metadataViewerSvg,

@@ -43,6 +43,7 @@ const PdfPageNumber = lazy(() => import('./Tools/PdfPageNumber/PdfPageNumber'));
 const PdfPageArranger = lazy(() => import('./Tools/PdfPageArranger/PdfPageArranger'));
 const YTVideoScreenshot = lazy(() => import('./Tools/YTVideoScreenshot/YTVideoScreenshot'));
 const SvgGenerator = lazy(() => import('./Tools/SvgGenerator/SvgGenerator'));
+const InvoiceGenerator = lazy(() => import('./Tools/InvoiceGenerator/InvoiceGenerator'));
 const PngToWebp = lazy(() => import('./Tools/PngToWebp/PngToWebp'));
 const MetadataRemover = lazy(() => import('./Tools/MetadataRemover/MetadataRemover'));
 const MetadataEditor = lazy(() => import('./Tools/MetadataEditor/MetadataEditor'));
@@ -106,6 +107,7 @@ function App() {
             <Route path="/pdf-organizer" element={<PdfPageArranger />} />
             <Route path="/yt-screenshot" element={<YTVideoScreenshot />} />
             <Route path="/svg-generator" element={<SvgGenerator />} />
+            <Route path="/invoice-generator" element={<InvoiceGenerator />} />
             <Route path="/png-to-webp" element={<PngToWebp />} />
             <Route path="/metadata-remover" element={<MetadataRemover />} />
             <Route path="/metadata-editor" element={<MetadataEditor />} />
