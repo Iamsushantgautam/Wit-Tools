@@ -6,11 +6,11 @@ import { Analytics } from '@vercel/analytics/react';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import ScrollToTop from './components/ScrollToTop';
-import Home from './Home/Home';
 
 import './App.css';
 
 // Lazy-loaded pages & tools (code-split into separate lightweight chunks)
+const Home = lazy(() => import('./Home/Home'));
 const About = lazy(() => import('./pages/About/About'));
 const Founder = lazy(() => import('./pages/Founder/Founder'));
 const Faq = lazy(() => import('./pages/FAQ/Faq'));
