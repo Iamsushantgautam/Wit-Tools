@@ -12,6 +12,10 @@ export const IconMerge = (props) => (
     <img src={TOOL_ICON_URLS['pdf-merge']} alt="Merge PDF" style={imgIconStyle} {...props} />
 );
 
+export const IconPdfArranger = (props) => (
+    <img src={TOOL_ICON_URLS['pdf-page-arranger']} alt="PDF Page Arranger" style={imgIconStyle} {...props} />
+);
+
 export const IconSplit = (props) => (
     <img src={TOOL_ICON_URLS['pdf-split']} alt="Split PDF" style={imgIconStyle} {...props} />
 );
@@ -34,12 +38,28 @@ export const IconImgGenerator = (props) => (
     <img src={TOOL_ICON_URLS['img-generator']} alt="AI Image Generator" style={imgIconStyle} {...props} />
 );
 
+export const IconColorExtractor = (props) => (
+    <img src={TOOL_ICON_URLS['img-color-extractor']} alt="Image Color Extractor" style={imgIconStyle} {...props} />
+);
+
 export const IconImgResizer = (props) => (
     <img src={TOOL_ICON_URLS['img-resizer']} alt="Image Resizer" style={imgIconStyle} {...props} />
 );
 
 export const IconSvgGenerator = (props) => (
     <img src={TOOL_ICON_URLS['svg-generator']} alt="SVG Wave & Pattern Studio" style={imgIconStyle} {...props} />
+);
+
+export const IconMetadataEditor = (props) => (
+    <img src={TOOL_ICON_URLS['metadata-editor']} alt="Metadata Editor" style={imgIconStyle} {...props} />
+);
+
+export const IconMetadataRemover = (props) => (
+    <img src={TOOL_ICON_URLS['metadata-remover']} alt="Metadata Remover" style={imgIconStyle} {...props} />
+);
+
+export const IconMetadataViewer = (props) => (
+    <img src={TOOL_ICON_URLS['metadata-viewer']} alt="Metadata Viewer" style={imgIconStyle} {...props} />
 );
 
 export const IconPassportPhoto = (props) => (

@@ -1,844 +1,908 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import Button from '../../components/Common/Button/Button';
 import './SvgGenerator.css';
 
-const SvgGenerator = () => {
-    // Tab State
-    const [activeTab, setActiveTab] = useState('waves'); // 'waves' or 'patterns'
+const WAVE_PRESETS = [
+  { id: 'smooth', name: 'Smooth', layers: 3, points: 5, amplitude: 60, smoothness: 80, spacing: 15, type: 'smooth', fillType: 'gradient' },
+  { id: 'gentle', name: 'Gentle', layers: 2, points: 4, amplitude: 35, smoothness: 90, spacing: 10, type: 'simple', fillType: 'gradient' },
+  { id: 'flowing', name: 'Flowing', layers: 4, points: 6, amplitude: 80, smoothness: 75, spacing: 18, type: 'smooth', fillType: 'gradient' },
+  { id: 'subtle', name: 'Subtle', layers: 2, points: 3, amplitude: 20, smoothness: 95, spacing: 8, type: 'simple', fillType: 'solid' },
+  { id: 'layered', name: 'Layered', layers: 5, points: 5, amplitude: 70, smoothness: 65, spacing: 20, type: 'smooth', fillType: 'gradient' },
+  { id: 'scallops', name: 'Scallops', layers: 3, points: 7, amplitude: 85, smoothness: 80, spacing: 15, type: 'scallops', fillType: 'gradient' },
+  { id: 'striped', name: 'Striped', layers: 3, points: 5, amplitude: 55, smoothness: 80, spacing: 12, type: 'smooth', fillType: 'striped', color1: '#fca5a5', color2: '#e5322d' },
+  { id: 'peaks', name: 'Peaks', layers: 3, points: 7, amplitude: 75, smoothness: 50, spacing: 16, type: 'peaks', fillType: 'gradient' },
+];
 
-    // Toast Notification
-    const [toastMessage, setToastMessage] = useState('');
-    const showToast = (msg) => {
-        setToastMessage(msg);
-        setTimeout(() => setToastMessage(''), 2500);
+const WAVE_TYPES = [
+  { id: 'smooth', label: 'Organic' },
+  { id: 'simple', label: 'Sine' },
+  { id: 'peaks', label: 'Peaks' },
+  { id: 'steps', label: 'Steps' },
+  { id: 'scallops', label: 'Scallops' },
+];
+
+const PATTERN_TYPES = [
+  { id: 'polka-dots', label: 'Polka Dots' },
+  { id: 'graph-grid', label: 'Graph Grid' },
+  { id: 'isometric-3d', label: 'Isometric 3D' },
+  { id: 'waves-stripe', label: 'Wave Stripes' },
+  { id: 'diagonal-lines', label: 'Diagonal Lines' },
+];
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function interpolateHex(colorStart, colorEnd, factor) {
+  const cS = /^#[0-9a-f]{6}$/i.test(colorStart) ? colorStart : '#e5322d';
+  const cE = /^#[0-9a-f]{6}$/i.test(colorEnd) ? colorEnd : '#fb923c';
+
+  const r1 = parseInt(cS.slice(1, 3), 16);
+  const g1 = parseInt(cS.slice(3, 5), 16);
+  const b1 = parseInt(cS.slice(5, 7), 16);
+
+  const r2 = parseInt(cE.slice(1, 3), 16);
+  const g2 = parseInt(cE.slice(3, 5), 16);
+  const b2 = parseInt(cE.slice(5, 7), 16);
+
+  const r = Math.round(r1 + factor * (r2 - r1));
+  const g = Math.round(g1 + factor * (g2 - g1));
+  const b = Math.round(b1 + factor * (b2 - b1));
+
+  const toHex = (val) => Math.max(0, Math.min(255, val)).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+export default function SvgGenerator() {
+  const [activeTab, setActiveTab] = useState('waves'); // 'waves' | 'patterns'
+  const [canvasTheme, setCanvasTheme] = useState('grid'); // 'grid' | 'light' | 'dark'
+  const [codeTab, setCodeTab] = useState('svg'); // 'svg' | 'css'
+
+  const [toastMessage, setToastMessage] = useState('');
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(''), 2400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
+  }, []);
 
-    // ----------------------------------------------------
-    // WAVES GENERATOR STATES & ARCHITECTURE
-    // ----------------------------------------------------
-    const [waveLayers, setWaveLayers] = useState(3);
-    const [wavePoints, setWavePoints] = useState(5); // Complexity
-    const [waveAmplitude, setWaveAmplitude] = useState(80); // Height
-    const [waveOpacity, setWaveOpacity] = useState(0.85); // Master Opacity
-    const [isTopWave, setIsTopWave] = useState(false); // Flip Axis
-    const [waveType, setWaveType] = useState('smooth'); // smooth, simple, peaks, steps, scallops
-    const [smoothness, setSmoothness] = useState(75); // Smoothness percentage
-    const [layerSpacing, setLayerSpacing] = useState(15); // Layer Spacing
-    const [direction, setDirection] = useState('vertical'); // vertical, horizontal, diagonal
-    const [randomSeed, setRandomSeed] = useState(1);
-    
-    // Animation tick state
-    const [animate, setAnimate] = useState(false);
+  // Wave Generator State
+  const [activePreset, setActivePreset] = useState('smooth');
+  const [waveLayers, setWaveLayers] = useState(3);
+  const [wavePoints, setWavePoints] = useState(5);
+  const [waveAmplitude, setWaveAmplitude] = useState(65);
+  const [waveOpacity, setWaveOpacity] = useState(0.85);
+  const [isTopWave, setIsTopWave] = useState(false);
+  const [waveType, setWaveType] = useState('smooth');
+  const [smoothness, setSmoothness] = useState(80);
+  const [layerSpacing, setLayerSpacing] = useState(16);
+  const [direction, setDirection] = useState('horizontal'); // horizontal (default), vertical, diagonal
+  const [randomSeed, setRandomSeed] = useState(1.2);
+  const [animate, setAnimate] = useState(false);
 
-    // Color & Fill states
-    const [fillType, setFillType] = useState('gradient'); // solid, gradient, rainbow
-    const [color1, setColor1] = useState('#4f46e5'); // var(--primary) Indigo
-    const [color2, setColor2] = useState('#10b981'); // var(--secondary) Emerald
-    const [canvasWidth, setCanvasWidth] = useState(1440); // 800px, 1200px, 1440px, 1920px
+  // Colors & Export
+  const [fillType, setFillType] = useState('gradient'); // solid | gradient | striped | rainbow
+  const [color1, setColor1] = useState('#e5322d');
+  const [color2, setColor2] = useState('#f97316');
+  const [canvasWidth, setCanvasWidth] = useState(1440);
 
-    // Animation Effect Loop (60fps requestAnimationFrame)
-    useEffect(() => {
-        if (!animate) return;
-        let animId;
-        const tick = () => {
-            setRandomSeed(prev => (prev + 0.006) % 100);
-            animId = requestAnimationFrame(tick);
-        };
-        animId = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(animId);
-    }, [animate]);
+  // Pattern Generator State
+  const [patternType, setPatternType] = useState('polka-dots');
+  const [patternSize, setPatternSize] = useState(40);
+  const [patternStroke, setPatternStroke] = useState(1.5);
+  const [patternDotRadius, setPatternDotRadius] = useState(4);
+  const [bgColor, setBgColor] = useState('#f8fafc');
+  const [patternColor, setPatternColor] = useState('#e5322d');
 
-    // Wave Presets Configuration
-    const presets = [
-        { id: 'SMOOT', name: 'Smooth', layers: 3, points: 5, amplitude: 60, smoothness: 80, spacing: 15, type: 'smooth', desc: 'Classic flowing curves' },
-        { id: 'GENTL', name: 'Gentle', layers: 2, points: 4, amplitude: 35, smoothness: 90, spacing: 10, type: 'simple', desc: 'Light symmetrical waves' },
-        { id: 'FLOWI', name: 'Flowing', layers: 4, points: 6, amplitude: 80, smoothness: 75, spacing: 18, type: 'smooth', desc: 'Deep fluid layers' },
-        { id: 'SUBTL', name: 'Subtle', layers: 2, points: 3, amplitude: 20, smoothness: 95, spacing: 8, type: 'simple', desc: 'Very soft flat waves' },
-        { id: 'LAYER', name: 'Layered', layers: 5, points: 5, amplitude: 70, smoothness: 65, spacing: 20, type: 'smooth', desc: 'Dense stacked curves' },
-        { id: 'CURVE', name: 'Curved', layers: 3, points: 7, amplitude: 90, smoothness: 80, spacing: 15, type: 'scallops', desc: 'Bubbly scalloped arches' },
-        { id: 'STRIP', name: 'Striped', layers: 3, points: 5, amplitude: 55, smoothness: 80, spacing: 12, type: 'smooth', fillType: 'striped', color1: '#a5b4fc', color2: '#2563eb', desc: 'Vertical striped color gradient' },
-        { id: 'SOFT', name: 'Soft', layers: 3, points: 5, amplitude: 50, smoothness: 85, spacing: 12, type: 'smooth', desc: 'Soft blended transitions' }
-    ];
-
-    const applyPreset = (preset) => {
-        setWaveLayers(preset.layers);
-        setWavePoints(preset.points);
-        setWaveAmplitude(preset.amplitude);
-        setSmoothness(preset.smoothness);
-        setLayerSpacing(preset.spacing);
-        setWaveType(preset.type);
-        if (preset.fillType) {
-            setFillType(preset.fillType);
-        } else {
-            setFillType('gradient');
-        }
-        if (preset.color1) {
-            setColor1(preset.color1);
-        }
-        if (preset.color2) {
-            setColor2(preset.color2);
-        }
-        showToast(`✨ Preset "${preset.name}" applied!`);
+  // Throttled smooth animation loop (~24fps)
+  useEffect(() => {
+    if (!animate || activeTab !== 'waves') return;
+    let animId;
+    let lastTick = 0;
+    const tick = (now) => {
+      if (now - lastTick >= 42) {
+        lastTick = now;
+        setRandomSeed((prev) => (prev + 0.03) % 100);
+      }
+      animId = requestAnimationFrame(tick);
     };
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
+  }, [animate, activeTab]);
 
-    // Calculate wave path
-    const generateWavePath = (layerIndex) => {
-        const width = 900;
-        const height = 300;
-        const points = [];
-        const step = width / (wavePoints - 1);
-        
-        // Add random variance using sine/cosine equations and layer shift seed
-        const layerSeed = randomSeed + (layerIndex * 15.7);
-        
-        for (let i = 0; i < wavePoints; i++) {
-            const x = i * step;
-            // Generate deterministic curves based on layerSeed (simple sine vs organic waves)
-            const waveFactor = waveType === 'simple' 
-                ? Math.sin(i + layerSeed) 
-                : Math.sin(i * 1.2 + layerSeed) * 0.4 + Math.cos(i * 0.8 - layerSeed) * 0.6;
-            
-            // Base height adjusted by flip axis and spacing vertical stacking offsets
-            const baseHeight = isTopWave ? (height * 0.25) : (height * 0.75);
-            // Dynamic vertical shift per layer
-            const spacingOffset = (layerIndex * layerSpacing) - (waveLayers * layerSpacing * 0.5);
-            const y = baseHeight + (waveFactor * waveAmplitude) + spacingOffset;
-            const constrainedY = Math.max(0, Math.min(height, y));
-            points.push({ x, y: constrainedY });
+  const applyPreset = (preset) => {
+    setActivePreset(preset.id);
+    setWaveLayers(preset.layers);
+    setWavePoints(preset.points);
+    setWaveAmplitude(preset.amplitude);
+    setSmoothness(preset.smoothness);
+    setLayerSpacing(preset.spacing);
+    setWaveType(preset.type);
+    setFillType(preset.fillType || 'gradient');
+    if (preset.color1) setColor1(preset.color1);
+    if (preset.color2) setColor2(preset.color2);
+    showToast(`Applied "${preset.name}" preset`);
+  };
+
+  const generateWavePath = useCallback(
+    (layerIndex) => {
+      const width = 900;
+      const height = 300;
+      const points = [];
+      const step = width / (wavePoints - 1);
+      const layerSeed = randomSeed + layerIndex * 15.7;
+
+      for (let i = 0; i < wavePoints; i++) {
+        const x = i * step;
+        const waveFactor =
+          waveType === 'simple'
+            ? Math.sin(i + layerSeed)
+            : Math.sin(i * 1.2 + layerSeed) * 0.45 + Math.cos(i * 0.8 - layerSeed) * 0.55;
+
+        const baseHeight = isTopWave ? height * 0.28 : height * 0.72;
+        const spacingOffset = layerIndex * layerSpacing - waveLayers * layerSpacing * 0.5;
+        const y = baseHeight + waveFactor * waveAmplitude + spacingOffset;
+        points.push({ x, y: Math.max(0, Math.min(height, y)) });
+      }
+
+      let d = `M 0,${isTopWave ? 0 : height} L ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+
+      if (waveType === 'smooth' || waveType === 'simple') {
+        const sFactor = smoothness / 100;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const cp1x = p0.x + (step * sFactor) / 2;
+          const cp2x = p1.x - (step * sFactor) / 2;
+          d += ` C ${cp1x.toFixed(1)},${p0.y.toFixed(1)} ${cp2x.toFixed(1)},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
         }
-        
-        // Build path instructions
-        let d = `M 0,${isTopWave ? 0 : height} L ${points[0].x},${points[0].y}`;
-        
-        if (waveType === 'smooth' || waveType === 'simple') {
-            for (let i = 0; i < points.length - 1; i++) {
-                const p0 = points[i];
-                const p1 = points[i + 1];
-                // Smoothness factor handles bezier controls spacing
-                const sFactor = smoothness / 100;
-                const cp1x = p0.x + (step * sFactor) / 2;
-                const cp1y = p0.y;
-                const cp2x = p1.x - (step * sFactor) / 2;
-                const cp2y = p1.y;
-                d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p1.x},${p1.y}`;
-            }
-        } else if (waveType === 'peaks') {
-            for (let i = 1; i < points.length; i++) {
-                d += ` L ${points[i].x},${points[i].y}`;
-            }
-        } else if (waveType === 'steps') {
-            for (let i = 0; i < points.length - 1; i++) {
-                const p0 = points[i];
-                const p1 = points[i + 1];
-                const midX = (p0.x + p1.x) / 2;
-                d += ` L ${midX},${p0.y} L ${midX},${p1.y} L ${p1.x},${p1.y}`;
-            }
-        } else if (waveType === 'scallops') {
-            for (let i = 0; i < points.length - 1; i++) {
-                const p0 = points[i];
-                const p1 = points[i + 1];
-                const midX = (p0.x + p1.x) / 2;
-                const cpY = isTopWave ? Math.max(0, Math.min(height, Math.min(p0.y, p1.y) - waveAmplitude * 0.5)) 
-                                      : Math.max(0, Math.min(height, Math.max(p0.y, p1.y) + waveAmplitude * 0.5));
-                d += ` Q ${midX},${cpY} ${p1.x},${p1.y}`;
-            }
+      } else if (waveType === 'peaks') {
+        for (let i = 1; i < points.length; i++) {
+          d += ` L ${points[i].x.toFixed(1)},${points[i].y.toFixed(1)}`;
         }
-        
-        d += ` L ${width},${isTopWave ? 0 : height} Z`;
-        return d;
-    };
-
-    // Helper to interpolate between two hex colors for segmented / striped waves
-    const interpolateColor = (colorStart, colorEnd, factor) => {
-        const cS = colorStart.startsWith('#') ? colorStart : '#4f46e5';
-        const cE = colorEnd.startsWith('#') ? colorEnd : '#10b981';
-        
-        const r1 = parseInt(cS.substring(1, 3), 16);
-        const g1 = parseInt(cS.substring(3, 5), 16);
-        const b1 = parseInt(cS.substring(5, 7), 16);
-        
-        const r2 = parseInt(cE.substring(1, 3), 16);
-        const g2 = parseInt(cE.substring(3, 5), 16);
-        const b2 = parseInt(cE.substring(5, 7), 16);
-        
-        const r = Math.round(r1 + factor * (r2 - r1));
-        const g = Math.round(g1 + factor * (g2 - g1));
-        const b = Math.round(b1 + factor * (b2 - b1));
-        
-        const toHex = (val) => val.toString(16).padStart(2, '0');
-        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-    };
-
-    // Helper to get fill colors per layer
-    const getLayerFill = (index) => {
-        if (fillType === 'solid') {
-            return color1;
-        } else if (fillType === 'gradient') {
-            return `url(#wave-grad-${index})`;
-        } else if (fillType === 'rainbow') {
-            const hue = (index * (360 / waveLayers)) % 360;
-            return `hsl(${hue}, 85%, 55%)`;
+      } else if (waveType === 'steps') {
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          d += ` L ${midX.toFixed(1)},${p0.y.toFixed(1)} L ${midX.toFixed(1)},${p1.y.toFixed(1)} L ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
         }
-        return color1;
-    };
+      } else if (waveType === 'scallops') {
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          const cpY = isTopWave
+            ? Math.max(0, Math.min(height, Math.min(p0.y, p1.y) - waveAmplitude * 0.5))
+            : Math.max(0, Math.min(height, Math.max(p0.y, p1.y) + waveAmplitude * 0.5));
+          d += ` Q ${midX.toFixed(1)},${cpY.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+        }
+      }
 
-    // Defs generation for gradients & striped clip-paths
-    const getDefsMarkup = () => {
-        let defs = '';
-        if (fillType === 'gradient') {
-            for (let i = 0; i < waveLayers; i++) {
-                defs += `    <linearGradient id="wave-grad-${i}" x1="0%" y1="0%" x2="100%" y2="0%">
+      d += ` L ${width},${isTopWave ? 0 : height} Z`;
+      return d;
+    },
+    [wavePoints, randomSeed, waveType, isTopWave, layerSpacing, waveLayers, waveAmplitude, smoothness]
+  );
+
+  const wavesSvgCode = useMemo(() => {
+    const width = 900;
+    const height = 300;
+    let defs = '';
+
+    if (fillType === 'gradient') {
+      for (let i = 0; i < waveLayers; i++) {
+        defs += `    <linearGradient id="wave-grad-${i}" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="${color1}" />
       <stop offset="100%" stop-color="${color2}" />
     </linearGradient>\n`;
-            }
-        } else if (fillType === 'striped') {
-            for (let i = 0; i < waveLayers; i++) {
-                const path = generateWavePath(i);
-                defs += `    <clipPath id="wave-clip-${i}">
-      <path d="${path}" />
+      }
+    } else if (fillType === 'striped') {
+      for (let i = 0; i < waveLayers; i++) {
+        defs += `    <clipPath id="wave-clip-${i}">
+      <path d="${generateWavePath(i)}" />
     </clipPath>\n`;
-            }
+      }
+    }
+
+    const defsBlock = defs ? `  <defs>\n${defs}  </defs>\n` : '';
+    let groupAttr = '';
+    if (direction === 'vertical') {
+      groupAttr = ' transform="translate(450 150) rotate(90) scale(0.36 3) translate(-450 -150)"';
+    } else if (direction === 'diagonal') {
+      groupAttr = ' transform="translate(450 150) rotate(-18) scale(1.32) translate(-450 -150)"';
+    }
+
+    let layersMarkup = '';
+    for (let i = 0; i < waveLayers; i++) {
+      const path = generateWavePath(i);
+      const opacityVal = Math.max(0.18, waveOpacity - i * (waveOpacity / (waveLayers + 1)));
+
+      if (fillType === 'striped') {
+        layersMarkup += `    <g clip-path="url(#wave-clip-${i})" opacity="${opacityVal.toFixed(2)}">\n`;
+        const numBars = 48;
+        const barWidth = width / numBars;
+        for (let j = 0; j < numBars; j++) {
+          const factor = j / (numBars - 1);
+          const shifted1 = interpolateHex(color1, '#ffffff', i * 0.06);
+          const shifted2 = interpolateHex(color2, '#0f172a', i * 0.06);
+          const col = interpolateHex(shifted1, shifted2, factor);
+          layersMarkup += `      <rect x="${(j * barWidth).toFixed(2)}" y="0" width="${(barWidth + 0.6).toFixed(2)}" height="${height}" fill="${col}" />\n`;
         }
-        return defs ? `  <defs>\n${defs}  </defs>\n` : '';
-    };
+        layersMarkup += `    </g>\n`;
+      } else {
+        let fill = color1;
+        if (fillType === 'gradient') fill = `url(#wave-grad-${i})`;
+        else if (fillType === 'rainbow') fill = `hsl(${Math.round((i * 360) / waveLayers)}, 80%, 56%)`;
+        layersMarkup += `    <path d="${path}" fill="${fill}" opacity="${opacityVal.toFixed(2)}" />\n`;
+      }
+    }
 
-    // Calculate transformation groups for horizontal/diagonal rotation
-    const getTransformGroup = () => {
-        if (direction === 'horizontal') return 'transform="rotate(90 450 150) scale(0.66 1.5)"';
-        if (direction === 'diagonal') return 'transform="rotate(30 450 150) scale(1.3)"';
-        return '';
-    };
-
-    // Generate Full Waves SVG Code
-    const getWavesSvgCode = () => {
-        const width = 900;
-        const height = 300;
-        const defs = getDefsMarkup();
-        const transform = getTransformGroup();
-        
-        let layersMarkup = '';
-        for (let i = 0; i < waveLayers; i++) {
-            const path = generateWavePath(i);
-            const fill = getLayerFill(i);
-            const opacityVal = waveOpacity - (i * (waveOpacity / (waveLayers + 1)));
-            const finalOpacity = Math.max(0.15, opacityVal);
-            
-            if (fillType === 'striped') {
-                layersMarkup += `    <g clip-path="url(#wave-clip-${i})" opacity="${finalOpacity.toFixed(2)}">\n`;
-                // Render 75 vertical color bands / stripes
-                const numBars = 75;
-                const barWidth = 900 / numBars;
-                for (let j = 0; j < numBars; j++) {
-                    const factor = j / (numBars - 1);
-                    // Create subtle 3D layered offsets
-                    const shiftedColor1 = interpolateColor(color1, '#ffffff', i * 0.05);
-                    const shiftedColor2 = interpolateColor(color2, '#000000', i * 0.05);
-                    const col = interpolateColor(shiftedColor1, shiftedColor2, factor);
-                    layersMarkup += `      <rect x="${j * barWidth}" y="0" width="${barWidth + 0.5}" height="300" fill="${col}" />\n`;
-                }
-                layersMarkup += `    </g>\n`;
-            } else {
-                layersMarkup += `    <path d="${path}" fill="${fill}" opacity="${finalOpacity.toFixed(2)}" />\n`;
-            }
-        }
-
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" height="100%">
-${defs}  <g ${transform}>
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" height="100%" preserveAspectRatio="none">
+${defsBlock}  <g${groupAttr}>
 ${layersMarkup}  </g>
 </svg>`;
-    };
+  }, [fillType, waveLayers, color1, color2, direction, waveOpacity, generateWavePath]);
 
-    // ----------------------------------------------------
-    // SEAMLESS PATTERNS STATES & GENERATION
-    // ----------------------------------------------------
-    const [patternType, setPatternType] = useState('polka-dots');
-    const [patternSize, setPatternSize] = useState(40);
-    const [patternStroke, setPatternStroke] = useState(1.5);
-    const [patternDotRadius, setPatternDotRadius] = useState(4);
-    const [bgColor, setBgColor] = useState('#f8fafc');
-    const [patternColor, setPatternColor] = useState('#4f46e5');
+  const patternSvgCode = useMemo(() => {
+    const size = patternSize;
+    const strokeWidth = patternStroke;
+    const radius = patternDotRadius;
+    let id = 'p-dot';
+    let patternDef = '';
 
-    const getPatternMarkup = () => {
-        const size = patternSize;
-        const strokeWidth = patternStroke;
-        const radius = patternDotRadius;
-        
-        switch (patternType) {
-            case 'polka-dots':
-                return `<pattern id="p-dot" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
+    if (patternType === 'polka-dots') {
+      id = 'p-dot';
+      patternDef = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
       <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="${patternColor}" />
     </pattern>`;
-            case 'graph-grid':
-                return `<pattern id="p-grid" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
+    } else if (patternType === 'graph-grid') {
+      id = 'p-grid';
+      patternDef = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
       <path d="M ${size} 0 L 0 0 0 ${size}" fill="none" stroke="${patternColor}" stroke-width="${strokeWidth}" />
     </pattern>`;
-            case 'isometric-3d':
-                const isoHeight = parseFloat((size * 1.732).toFixed(2));
-                const midX = size / 2;
-                const quarterHeight = parseFloat((isoHeight / 4).toFixed(2));
-                const threeQuarterHeight = parseFloat((isoHeight * 0.75).toFixed(2));
-                return `<pattern id="p-iso" width="${size}" height="${isoHeight}" patternUnits="userSpaceOnUse">
-      <path d="M 0 0 L ${midX} ${quarterHeight} L ${size} 0 M ${midX} ${quarterHeight} L ${midX} ${threeQuarterHeight} M 0 ${isoHeight / 2} L ${midX} ${threeQuarterHeight} L ${size} ${isoHeight / 2} M 0 ${isoHeight / 2} L 0 0 M ${size} ${isoHeight / 2} L ${size} 0" fill="none" stroke="${patternColor}" stroke-width="${strokeWidth}" />
+    } else if (patternType === 'isometric-3d') {
+      id = 'p-iso';
+      const isoHeight = Number((size * 1.732).toFixed(2));
+      const midX = size / 2;
+      const qH = Number((isoHeight / 4).toFixed(2));
+      const tqH = Number((isoHeight * 0.75).toFixed(2));
+      patternDef = `<pattern id="${id}" width="${size}" height="${isoHeight}" patternUnits="userSpaceOnUse">
+      <path d="M 0 0 L ${midX} ${qH} L ${size} 0 M ${midX} ${qH} L ${midX} ${tqH} M 0 ${isoHeight / 2} L ${midX} ${tqH} L ${size} ${isoHeight / 2} M 0 ${isoHeight / 2} L 0 0 M ${size} ${isoHeight / 2} L ${size} 0" fill="none" stroke="${patternColor}" stroke-width="${strokeWidth}" />
     </pattern>`;
-            case 'waves-stripe':
-                const half = size / 2;
-                return `<pattern id="p-stripe" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
+    } else if (patternType === 'waves-stripe') {
+      id = 'p-stripe';
+      const half = size / 2;
+      patternDef = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
       <path d="M 0 ${half} Q ${size / 4} ${half - 10}, ${half} ${half} T ${size} ${half}" fill="none" stroke="${patternColor}" stroke-width="${strokeWidth}" />
     </pattern>`;
-            default:
-                return '';
-        }
-    };
+    } else {
+      id = 'p-diag';
+      patternDef = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">
+      <path d="M -${size / 4} ${size / 4} l ${size / 2} -${size / 2} M 0 ${size} L ${size} 0 M ${(size * 3) / 4} ${(size * 5) / 4} l ${size / 2} -${size / 2}" fill="none" stroke="${patternColor}" stroke-width="${strokeWidth}" />
+    </pattern>`;
+    }
 
-    const getPatternId = () => {
-        switch (patternType) {
-            case 'polka-dots': return 'p-dot';
-            case 'graph-grid': return 'p-grid';
-            case 'isometric-3d': return 'p-iso';
-            case 'waves-stripe': return 'p-stripe';
-            default: return 'pattern';
-        }
-    };
-
-    const getPatternSvgCode = () => {
-        const markup = getPatternMarkup();
-        const patId = getPatternId();
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    ${markup}
+    ${patternDef}
   </defs>
   <rect width="100%" height="100%" fill="${bgColor}" />
-  <rect width="100%" height="100%" fill="url(#${patId})" />
+  <rect width="100%" height="100%" fill="url(#${id})" />
 </svg>`;
-    };
+  }, [patternType, patternSize, patternStroke, patternDotRadius, bgColor, patternColor]);
 
-    const getPatternCssCode = () => {
-        const svgCode = getPatternSvgCode();
-        const base64Svg = btoa(svgCode);
-        return `background-color: ${bgColor};\nbackground-image: url("data:image/svg+xml;base64,${base64Svg}");`;
-    };
+  const patternCssCode = useMemo(() => {
+    const base64 = toBase64Utf8(patternSvgCode);
+    return `background-color: ${bgColor};\nbackground-image: url("data:image/svg+xml;base64,${base64}");`;
+  }, [bgColor, patternSvgCode]);
 
-    // ----------------------------------------------------
-    // ACTIONS & EXPORTS (SVG, PNG, CSS)
-    // ----------------------------------------------------
-    const handleCopySvg = () => {
-        const code = activeTab === 'waves' ? getWavesSvgCode() : getPatternSvgCode();
-        navigator.clipboard.writeText(code);
-        showToast('📋 SVG Code copied to clipboard!');
-    };
+  const activeSvgCode = activeTab === 'waves' ? wavesSvgCode : patternSvgCode;
 
-    const handleCopyCss = () => {
-        if (activeTab === 'waves') return;
-        const code = getPatternCssCode();
-        navigator.clipboard.writeText(code);
-        showToast('🎨 CSS Background properties copied!');
-    };
+  const handleCopy = async (text, msg) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(msg);
+    } catch {
+      showToast('Clipboard permission denied');
+    }
+  };
 
-    const handleDownloadSvg = () => {
-        const code = activeTab === 'waves' ? getWavesSvgCode() : getPatternSvgCode();
-        const blob = new Blob([code], { type: 'image/svg+xml' });
-        const url = URL.createObjectURL(blob);
+  const handleDownloadSvg = () => {
+    const blob = new Blob([activeSvgCode], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = activeTab === 'waves' ? 'wittools-wave.svg' : 'wittools-pattern.svg';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('SVG file downloaded');
+  };
+
+  const handleDownloadPng = () => {
+    const targetH = activeTab === 'waves' ? Math.round(canvasWidth / 3) : Math.round(canvasWidth * 0.625);
+    let exportMarkup = activeSvgCode;
+
+    if (activeTab === 'waves') {
+      exportMarkup = exportMarkup.replace(
+        'width="100%" height="100%"',
+        `width="${canvasWidth}" height="${targetH}"`
+      );
+    } else {
+      exportMarkup = exportMarkup.replace(
+        'width="100%" height="100%"',
+        `viewBox="0 0 ${canvasWidth} ${targetH}" width="${canvasWidth}" height="${targetH}"`
+      );
+    }
+
+    const svgBlob = new Blob([exportMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(svgBlob);
+    const image = new Image();
+
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0, canvasWidth, targetH);
+
+      canvas.toBlob((pngBlob) => {
+        URL.revokeObjectURL(blobUrl);
+        if (!pngBlob) {
+          showToast('Could not generate PNG');
+          return;
+        }
+        const pngUrl = URL.createObjectURL(pngBlob);
         const link = document.createElement('a');
-        link.href = url;
-        link.download = activeTab === 'waves' ? 'vector-waves.svg' : 'vector-pattern.svg';
+        link.href = pngUrl;
+        link.download =
+          activeTab === 'waves'
+            ? `wittools-wave-${canvasWidth}w.png`
+            : `wittools-pattern-${canvasWidth}w.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast('💾 SVG downloaded successfully!');
+        URL.revokeObjectURL(pngUrl);
+        showToast(`PNG exported (${canvasWidth} × ${targetH})`);
+      }, 'image/png');
     };
 
-    // PNG Client-Side Render & Export
-    const handleDownloadPng = () => {
-        if (activeTab !== 'waves') return;
-        
-        const svgElement = document.querySelector('.waves-canvas-box svg');
-        if (!svgElement) {
-            showToast('⚠️ Preview not found!');
-            return;
-        }
-
-        const svgString = new XMLSerializer().serializeToString(svgElement);
-        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-        const URL = window.URL || window.webkitURL || window;
-        const blobURL = URL.createObjectURL(svgBlob);
-        
-        const image = new Image();
-        image.onload = () => {
-            const canvas = document.createElement('canvas');
-            // Scale according to user chosen Canvas Export Width
-            canvas.width = canvasWidth;
-            canvas.height = canvasWidth * (300 / 900); // preserve 3:1 aspect ratio
-            
-            const context = canvas.getContext('2d');
-            context.drawImage(image, 0, 0, canvas.width, canvas.height);
-            
-            const png = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.href = png;
-            link.download = 'organic-waves.png';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(blobURL);
-            showToast('📸 High-resolution PNG downloaded!');
-        };
-        image.src = blobURL;
+    image.onerror = () => {
+      URL.revokeObjectURL(blobUrl);
+      showToast('Failed to rasterize SVG to PNG');
     };
 
-    return (
-        <div className="tool-container svg-generator-page studio-brand-theme">
-            <div className="tool-header-card">
-                <h2>SVG Wave & Pattern Studio</h2>
-                <p>Design layered brand vectors, mathematical waves, and seamless background patterns.</p>
-            </div>
+    image.src = blobUrl;
+  };
 
-            {/* Notification Toast */}
-            {toastMessage && (
-                <div className="svg-studio-toast glow-brand-toast">
-                    {toastMessage}
-                </div>
-            )}
+  return (
+    <div className="tool-container svg-studio-page">
+      <div className="tool-header-card">
+        <h2>SVG Wave &amp; Pattern Studio</h2>
+        <p>Design layered vector waves and seamless CSS/SVG patterns for hero banners and UI backgrounds</p>
+      </div>
 
-            {/* Studio Navigation Tabs */}
-            <div className="studio-tabs">
-                <button 
-                    className={`studio-tab-btn ${activeTab === 'waves' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('waves')}
-                >
-                    🌊 Organic Wave Studio
-                </button>
-                <button 
-                    className={`studio-tab-btn ${activeTab === 'patterns' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('patterns')}
-                >
-                    🎨 Seamless Pattern Builder
-                </button>
-            </div>
-
-            <div className="studio-workspace">
-                {/* Left Side: Controls Sidebar */}
-                <div className="studio-sidebar tool-card">
-                    {activeTab === 'waves' ? (
-                        /* WAVES CONTROLS GRID */
-                        <div className="controls-group animate-fade">
-                            
-                            {/* Shape Presets Grid */}
-                            <div className="control-item">
-                                <label className="glow-title">WAVE PRESETS</label>
-                                <div className="presets-layout-grid">
-                                    {presets.map((preset) => (
-                                        <button 
-                                            key={preset.id}
-                                            className="preset-card-capsule"
-                                            onClick={() => applyPreset(preset)}
-                                        >
-                                            {/* Mini Wave Vector Thumbnail */}
-                                            <svg viewBox="0 0 80 25" className="preset-thumbnail">
-                                                {preset.type === 'smooth' && preset.id !== 'STRIP' && <path d="M 0,15 C 20,5 30,20 50,10 C 65,5 70,12 80,8" fill="none" stroke="currentColor" strokeWidth="2" />}
-                                                {preset.type === 'simple' && <path d="M 0,12 C 20,2 40,22 60,2 C 70,12 80,12 80,12" fill="none" stroke="currentColor" strokeWidth="2" />}
-                                                {preset.type === 'peaks' && <path d="M 0,15 L 20,5 L 40,20 L 60,5 L 80,15" fill="none" stroke="currentColor" strokeWidth="2" />}
-                                                {preset.type === 'steps' && <path d="M 0,20 L 20,20 L 20,8 L 40,8 L 40,20 L 60,20 L 60,8 L 80,8" fill="none" stroke="currentColor" strokeWidth="2" />}
-                                                {preset.type === 'scallops' && <path d="M 0,15 Q 15,2 30,15 Q 45,2 60,15 Q 70,5 80,12" fill="none" stroke="currentColor" strokeWidth="2" />}
-                                                {preset.id === 'STRIP' && (
-                                                    <g>
-                                                        <clipPath id={`thumb-clip-${preset.id}`}>
-                                                            <path d="M 0,15 C 20,5 30,20 50,10 C 65,5 70,12 80,8 L 80,25 L 0,25 Z" />
-                                                        </clipPath>
-                                                        <g clipPath={`url(#thumb-clip-${preset.id})`}>
-                                                            <rect x="0" y="0" width="10" height="25" fill="#a5b4fc" />
-                                                            <rect x="10" y="0" width="10" height="25" fill="#93c5fd" />
-                                                            <rect x="20" y="0" width="10" height="25" fill="#60a5fa" />
-                                                            <rect x="30" y="0" width="10" height="25" fill="#3b82f6" />
-                                                            <rect x="40" y="0" width="10" height="25" fill="#2563eb" />
-                                                            <rect x="50" y="0" width="10" height="25" fill="#1d4ed8" />
-                                                            <rect x="60" y="0" width="10" height="25" fill="#1e40af" />
-                                                            <rect x="70" y="0" width="10" height="25" fill="#1e3a8a" />
-                                                        </g>
-                                                        <path d="M 0,15 C 20,5 30,20 50,10 C 65,5 70,12 80,8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                                                    </g>
-                                                )}
-                                            </svg>
-                                            <span className="preset-code">{preset.id}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Wave Direction toggle */}
-                            <div className="control-item">
-                                <label>DIRECTION</label>
-                                <div className="toggle-container layout-three">
-                                    <button 
-                                        className={`toggle-btn ${direction === 'vertical' ? 'active' : ''}`}
-                                        onClick={() => setDirection('vertical')}
-                                    >
-                                        VERTICAL
-                                    </button>
-                                    <button 
-                                        className={`toggle-btn ${direction === 'horizontal' ? 'active' : ''}`}
-                                        onClick={() => setDirection('horizontal')}
-                                    >
-                                        HORIZONTAL
-                                    </button>
-                                    <button 
-                                        className={`toggle-btn ${direction === 'diagonal' ? 'active' : ''}`}
-                                        onClick={() => setDirection('diagonal')}
-                                    >
-                                        DIAGONAL
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Complexity Slider */}
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>COMPLEXITY</label>
-                                    <span className="green-bubble">{wavePoints - 1}</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="3" 
-                                    max="12" 
-                                    value={wavePoints} 
-                                    onChange={(e) => setWavePoints(parseInt(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {/* Height Slider */}
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>HEIGHT</label>
-                                    <span className="green-bubble">{waveAmplitude}</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="10" 
-                                    max="180" 
-                                    value={waveAmplitude} 
-                                    onChange={(e) => setWaveAmplitude(parseInt(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {/* Layers Slider */}
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>LAYERS</label>
-                                    <span className="green-bubble">{waveLayers}</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="1" 
-                                    max="6" 
-                                    value={waveLayers} 
-                                    onChange={(e) => setWaveLayers(parseInt(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {/* Smoothness Slider */}
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>SMOOTHNESS</label>
-                                    <span className="green-bubble">{smoothness}%</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="0" 
-                                    max="100" 
-                                    value={smoothness} 
-                                    onChange={(e) => setSmoothness(parseInt(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {/* Layer Spacing Slider */}
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>LAYER SPACING</label>
-                                    <span className="green-bubble">{layerSpacing}</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="0" 
-                                    max="50" 
-                                    value={layerSpacing} 
-                                    onChange={(e) => setLayerSpacing(parseInt(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {/* Color & Fill */}
-                            <div className="control-item border-top-divider">
-                                <label className="spacing-top">COLOR & FILL</label>
-                                <div className="toggle-container layout-four">
-                                    <button 
-                                        className={`toggle-btn ${fillType === 'solid' ? 'active' : ''}`}
-                                        onClick={() => setFillType('solid')}
-                                    >
-                                        SOLID
-                                    </button>
-                                    <button 
-                                        className={`toggle-btn ${fillType === 'gradient' ? 'active' : ''}`}
-                                        onClick={() => setFillType('gradient')}
-                                    >
-                                        GRADIENT
-                                    </button>
-                                    <button 
-                                        className={`toggle-btn ${fillType === 'striped' ? 'active' : ''}`}
-                                        onClick={() => setFillType('striped')}
-                                    >
-                                        STRIPED
-                                    </button>
-                                    <button 
-                                        className={`toggle-btn ${fillType === 'rainbow' ? 'active' : ''}`}
-                                        onClick={() => setFillType('rainbow')}
-                                    >
-                                        RAINBOW
-                                    </button>
-                                </div>
-                            </div>
-
-                            {fillType !== 'rainbow' && (
-                                <div className="color-pickers-split animate-fade">
-                                    <div className="control-item">
-                                        <label>COLOR 1</label>
-                                        <div className="color-field-capsule">
-                                            <input 
-                                                type="color" 
-                                                value={color1} 
-                                                onChange={(e) => setColor1(e.target.value)}
-                                            />
-                                            <span className="hex-indicator">{color1.toUpperCase()}</span>
-                                        </div>
-                                    </div>
-                                    {fillType === 'gradient' && (
-                                        <div className="control-item">
-                                            <label>COLOR 2</label>
-                                            <div className="color-field-capsule">
-                                                <input 
-                                                    type="color" 
-                                                    value={color2} 
-                                                    onChange={(e) => setColor2(e.target.value)}
-                                                />
-                                                <span className="hex-indicator">{color2.toUpperCase()}</span>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Extra Option Toggles */}
-                            <div className="options-checkbox-row">
-                                <label className="checkbox-capsule">
-                                    <input 
-                                        type="checkbox" 
-                                        checked={isTopWave} 
-                                        onChange={(e) => setIsTopWave(e.target.checked)}
-                                    />
-                                    <span className="checkbox-custom"></span>
-                                    FLIP AXIS
-                                </label>
-                                <label className="checkbox-capsule">
-                                    <input 
-                                        type="checkbox" 
-                                        checked={animate} 
-                                        onChange={(e) => setAnimate(e.target.checked)}
-                                    />
-                                    <span className="checkbox-custom"></span>
-                                    ANIMATE
-                                </label>
-                            </div>
-
-                            {/* Master Opacity Slider */}
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>MASTER OPACITY</label>
-                                    <span className="green-bubble">{Math.round(waveOpacity * 100)}%</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="0.1" 
-                                    max="1.0" 
-                                    step="0.05"
-                                    value={waveOpacity} 
-                                    onChange={(e) => setWaveOpacity(parseFloat(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {/* Canvas Width Export options */}
-                            <div className="control-item">
-                                <label>CANVAS WIDTH (EXPORT)</label>
-                                <div className="toggle-container size-options-grid">
-                                    {[800, 1200, 1440, 1920].map((width) => (
-                                        <button 
-                                            key={width}
-                                            className={`toggle-btn ${canvasWidth === width ? 'active' : ''}`}
-                                            onClick={() => setCanvasWidth(width)}
-                                        >
-                                            {width}px
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    ) : (
-                        /* PATTERN CONTROLS */
-                        <div className="controls-group animate-fade">
-                            <h3>Pattern Configurations</h3>
-
-                            <div className="control-item">
-                                <label>Grid Style</label>
-                                <select 
-                                    value={patternType}
-                                    onChange={(e) => setPatternType(e.target.value)}
-                                    className="studio-select"
-                                >
-                                    <option value="polka-dots">⚫ Polka Dots</option>
-                                    <option value="graph-grid">📐 Engineering Graph Grid</option>
-                                    <option value="isometric-3d">📦 3D Isometric Grid</option>
-                                    <option value="waves-stripe">〰️ Minimal Wave Stripe</option>
-                                </select>
-                            </div>
-
-                            <div className="control-item">
-                                <div className="label-row">
-                                    <label>Grid Size / Spacing</label>
-                                    <span className="green-bubble">{patternSize}px</span>
-                                </div>
-                                <input 
-                                    type="range" 
-                                    min="20" 
-                                    max="120" 
-                                    value={patternSize} 
-                                    onChange={(e) => setPatternSize(parseInt(e.target.value))}
-                                    className="custom-range"
-                                />
-                            </div>
-
-                            {patternType === 'polka-dots' ? (
-                                <div className="control-item">
-                                    <div className="label-row">
-                                        <label>Dot Radius</label>
-                                        <span className="green-bubble">{patternDotRadius}px</span>
-                                    </div>
-                                    <input 
-                                        type="range" 
-                                        min="1" 
-                                        max="15" 
-                                        value={patternDotRadius} 
-                                        onChange={(e) => setPatternDotRadius(parseInt(e.target.value))}
-                                        className="custom-range"
-                                    />
-                                </div>
-                            ) : (
-                                <div className="control-item">
-                                    <div className="label-row">
-                                        <label>Stroke Thickness</label>
-                                        <span className="green-bubble">{patternStroke}px</span>
-                                    </div>
-                                    <input 
-                                        type="range" 
-                                        min="0.5" 
-                                        max="6" 
-                                        step="0.5"
-                                        value={patternStroke} 
-                                        onChange={(e) => setPatternStroke(parseFloat(e.target.value))}
-                                        className="custom-range"
-                                    />
-                                </div>
-                            )}
-
-                            <div className="control-item">
-                                <label>Background Color</label>
-                                <div className="color-field-capsule">
-                                    <input 
-                                        type="color" 
-                                        value={bgColor} 
-                                        onChange={(e) => setBgColor(e.target.value)}
-                                    />
-                                    <span className="hex-indicator">{bgColor.toUpperCase()}</span>
-                                </div>
-                            </div>
-
-                            <div className="control-item">
-                                <label>Pattern Color</label>
-                                <div className="color-field-capsule">
-                                    <input 
-                                        type="color" 
-                                        value={patternColor} 
-                                        onChange={(e) => setPatternColor(e.target.value)}
-                                    />
-                                    <span className="hex-indicator">{patternColor.toUpperCase()}</span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Exporters buttons */}
-                    <div className="studio-exporters">
-                        {activeTab === 'waves' ? (
-                            <div className="dual-exporters-row">
-                                <button className="btn-primary exporter-btn download-svg-neon" onClick={handleDownloadSvg}>
-                                    📥 SVG
-                                </button>
-                                <button className="btn-primary exporter-btn download-png-neon" onClick={handleDownloadPng}>
-                                    📸 PNG
-                                </button>
-                            </div>
-                        ) : (
-                            <button className="btn-primary exporter-btn download-svg-neon" onClick={handleDownloadSvg}>
-                                📥 Download SVG
-                            </button>
-                        )}
-                        <button className="btn-secondary exporter-btn" onClick={handleCopySvg}>
-                            📋 Copy SVG Source
-                        </button>
-                        {activeTab === 'patterns' && (
-                            <button className="btn-secondary exporter-btn css-export-btn" onClick={handleCopyCss}>
-                                🎨 Copy Inline CSS Code
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                {/* Right Side: Live Canvas Area */}
-                <div className="studio-preview-area">
-                    <div className="preview-container tool-card">
-                        <div className="preview-header">
-                            <span className="preview-badge">LIVE VECTOR CANVAS</span>
-                            <span className="dimensions-indicator">
-                                {activeTab === 'waves' ? '900px × 300px' : 'Infinite Pattern Scaling'}
-                            </span>
-                        </div>
-                        
-                        <div className="preview-canvas-wrapper dark-canvas">
-                            {activeTab === 'waves' ? (
-                                <div className="waves-canvas-box" dangerouslySetInnerHTML={{ __html: getWavesSvgCode() }} />
-                            ) : (
-                                <div className="patterns-canvas-box" dangerouslySetInnerHTML={{ __html: getPatternSvgCode() }} />
-                            )}
-                        </div>
-                    </div>
-
-                    {/* SVG Code Output Preview Window */}
-                    <div className="code-output-window tool-card">
-                        <div className="code-header">
-                            <h4>Generated SVG XML Nodes</h4>
-                        </div>
-                        <pre className="code-box">
-                            <code>
-                                {activeTab === 'waves' ? getWavesSvgCode() : getPatternSvgCode()}
-                            </code>
-                        </pre>
-                    </div>
-                </div>
-            </div>
+      {toastMessage && (
+        <div className="svg-studio-toast" role="status">
+          {toastMessage}
         </div>
-    );
-};
+      )}
 
-export default SvgGenerator;
+      <div className="svg-mode-bar" role="tablist" aria-label="Studio mode">
+        <Button
+          variant={activeTab === 'waves' ? 'primary' : 'outline'}
+          size="md"
+          role="tab"
+          aria-selected={activeTab === 'waves'}
+          onClick={() => {
+            setActiveTab('waves');
+            setCodeTab('svg');
+          }}
+        >
+          Wave Generator
+        </Button>
+        <Button
+          variant={activeTab === 'patterns' ? 'primary' : 'outline'}
+          size="md"
+          role="tab"
+          aria-selected={activeTab === 'patterns'}
+          onClick={() => setActiveTab('patterns')}
+        >
+          Seamless Patterns
+        </Button>
+      </div>
+
+      <div className="svg-workspace">
+        {/* Left Controls Column */}
+        <aside className="svg-controls-panel">
+          {activeTab === 'waves' ? (
+            <div className="svg-controls-stack">
+              {/* Presets */}
+              <div className="svg-section">
+                <div className="svg-label-row">
+                  <span className="svg-label">Wave Presets</span>
+                  <button
+                    type="button"
+                    className="svg-text-action"
+                    onClick={() => setRandomSeed(Number((Math.random() * 50 + 1).toFixed(2)))}
+                  >
+                    Randomize Curve
+                  </button>
+                </div>
+                <div className="svg-presets-grid">
+                  {WAVE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`svg-preset-btn ${activePreset === preset.id ? 'active' : ''}`}
+                      onClick={() => applyPreset(preset)}
+                    >
+                      <svg viewBox="0 0 80 24" className="svg-preset-thumb" aria-hidden="true">
+                        {preset.type === 'smooth' && (
+                          <path d="M 0,15 C 20,5 30,20 50,10 C 65,5 70,12 80,8" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                        )}
+                        {preset.type === 'simple' && (
+                          <path d="M 0,12 C 20,2 40,22 60,2 C 70,12 80,12 80,12" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                        )}
+                        {preset.type === 'peaks' && (
+                          <path d="M 0,17 L 18,5 L 38,18 L 58,5 L 80,16" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                        )}
+                        {preset.type === 'scallops' && (
+                          <path d="M 0,16 Q 15,2 30,16 Q 45,2 60,16 Q 70,5 80,14" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                        )}
+                      </svg>
+                      <span>{preset.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Wave Geometry Style */}
+              <div className="svg-section">
+                <span className="svg-label">Wave Style</span>
+                <div className="svg-pill-grid">
+                  {WAVE_TYPES.map((wt) => (
+                    <button
+                      key={wt.id}
+                      type="button"
+                      className={`svg-seg-btn ${waveType === wt.id ? 'active' : ''}`}
+                      onClick={() => {
+                        setWaveType(wt.id);
+                        setActivePreset('');
+                      }}
+                    >
+                      {wt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Direction */}
+              <div className="svg-section">
+                <span className="svg-label">Orientation</span>
+                <div className="svg-seg-group">
+                  {['horizontal', 'vertical', 'diagonal'].map((dir) => (
+                    <button
+                      key={dir}
+                      type="button"
+                      className={`svg-seg-btn ${direction === dir ? 'active' : ''}`}
+                      onClick={() => setDirection(dir)}
+                    >
+                      {dir.charAt(0).toUpperCase() + dir.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sliders */}
+              <div className="svg-section">
+                <div className="svg-label-row">
+                  <span className="svg-label">Segments</span>
+                  <span className="svg-val-pill">{wavePoints - 1}</span>
+                </div>
+                <input
+                  type="range"
+                  min="3"
+                  max="12"
+                  value={wavePoints}
+                  onChange={(e) => setWavePoints(Number(e.target.value))}
+                  className="svg-range"
+                />
+              </div>
+
+              <div className="svg-section">
+                <div className="svg-label-row">
+                  <span className="svg-label">Wave Height</span>
+                  <span className="svg-val-pill">{waveAmplitude}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="10"
+                  max="160"
+                  value={waveAmplitude}
+                  onChange={(e) => setWaveAmplitude(Number(e.target.value))}
+                  className="svg-range"
+                />
+              </div>
+
+              <div className="svg-section">
+                <div className="svg-label-row">
+                  <span className="svg-label">Layers</span>
+                  <span className="svg-val-pill">{waveLayers}</span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="6"
+                  value={waveLayers}
+                  onChange={(e) => setWaveLayers(Number(e.target.value))}
+                  className="svg-range"
+                />
+              </div>
+
+              {(waveType === 'smooth' || waveType === 'simple') && (
+                <div className="svg-section">
+                  <div className="svg-label-row">
+                    <span className="svg-label">Curve Smoothness</span>
+                    <span className="svg-val-pill">{smoothness}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="10"
+                    max="100"
+                    value={smoothness}
+                    onChange={(e) => setSmoothness(Number(e.target.value))}
+                    className="svg-range"
+                  />
+                </div>
+              )}
+
+              {waveLayers > 1 && (
+                <div className="svg-section">
+                  <div className="svg-label-row">
+                    <span className="svg-label">Layer Spacing</span>
+                    <span className="svg-val-pill">{layerSpacing}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="50"
+                    value={layerSpacing}
+                    onChange={(e) => setLayerSpacing(Number(e.target.value))}
+                    className="svg-range"
+                  />
+                </div>
+              )}
+
+              {/* Fill Type */}
+              <div className="svg-section svg-divider-top">
+                <span className="svg-label">Fill Style</span>
+                <div className="svg-seg-group">
+                  {['solid', 'gradient', 'striped', 'rainbow'].map((ft) => (
+                    <button
+                      key={ft}
+                      type="button"
+                      className={`svg-seg-btn ${fillType === ft ? 'active' : ''}`}
+                      onClick={() => setFillType(ft)}
+                    >
+                      {ft.charAt(0).toUpperCase() + ft.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {fillType !== 'rainbow' && (
+                <div className="svg-color-pair">
+                  <div className="svg-section">
+                    <span className="svg-label">
+                      {fillType === 'solid' ? 'Wave Color' : 'Primary Color'}
+                    </span>
+                    <label className="svg-color-pill">
+                      <input
+                        type="color"
+                        value={color1}
+                        onChange={(e) => setColor1(e.target.value)}
+                      />
+                      <span>{color1.toUpperCase()}</span>
+                    </label>
+                  </div>
+
+                  {(fillType === 'gradient' || fillType === 'striped') && (
+                    <div className="svg-section">
+                      <span className="svg-label">Secondary Color</span>
+                      <label className="svg-color-pill">
+                        <input
+                          type="color"
+                          value={color2}
+                          onChange={(e) => setColor2(e.target.value)}
+                        />
+                        <span>{color2.toUpperCase()}</span>
+                      </label>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Opacity & Switches */}
+              <div className="svg-section">
+                <div className="svg-label-row">
+                  <span className="svg-label">Layer Opacity</span>
+                  <span className="svg-val-pill">{Math.round(waveOpacity * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0.15"
+                  max="1"
+                  step="0.05"
+                  value={waveOpacity}
+                  onChange={(e) => setWaveOpacity(Number(e.target.value))}
+                  className="svg-range"
+                />
+              </div>
+
+              <div className="svg-check-row">
+                <label className="svg-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={isTopWave}
+                    onChange={(e) => setIsTopWave(e.target.checked)}
+                  />
+                  <span>Flip to Top Edge</span>
+                </label>
+
+                <label className="svg-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={animate}
+                    onChange={(e) => setAnimate(e.target.checked)}
+                  />
+                  <span>Animate Motion</span>
+                </label>
+              </div>
+            </div>
+          ) : (
+            <div className="svg-controls-stack">
+              <div className="svg-section">
+                <span className="svg-label">Pattern Style</span>
+                <div className="svg-pill-grid">
+                  {PATTERN_TYPES.map((pt) => (
+                    <button
+                      key={pt.id}
+                      type="button"
+                      className={`svg-seg-btn ${patternType === pt.id ? 'active' : ''}`}
+                      onClick={() => setPatternType(pt.id)}
+                    >
+                      {pt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="svg-section">
+                <div className="svg-label-row">
+                  <span className="svg-label">Tile Size / Spacing</span>
+                  <span className="svg-val-pill">{patternSize}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="16"
+                  max="120"
+                  value={patternSize}
+                  onChange={(e) => setPatternSize(Number(e.target.value))}
+                  className="svg-range"
+                />
+              </div>
+
+              {patternType === 'polka-dots' ? (
+                <div className="svg-section">
+                  <div className="svg-label-row">
+                    <span className="svg-label">Dot Radius</span>
+                    <span className="svg-val-pill">{patternDotRadius}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="16"
+                    value={patternDotRadius}
+                    onChange={(e) => setPatternDotRadius(Number(e.target.value))}
+                    className="svg-range"
+                  />
+                </div>
+              ) : (
+                <div className="svg-section">
+                  <div className="svg-label-row">
+                    <span className="svg-label">Stroke Width</span>
+                    <span className="svg-val-pill">{patternStroke}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="6"
+                    step="0.5"
+                    value={patternStroke}
+                    onChange={(e) => setPatternStroke(Number(e.target.value))}
+                    className="svg-range"
+                  />
+                </div>
+              )}
+
+              <div className="svg-color-pair svg-divider-top">
+                <div className="svg-section">
+                  <span className="svg-label">Background</span>
+                  <label className="svg-color-pill">
+                    <input
+                      type="color"
+                      value={bgColor}
+                      onChange={(e) => setBgColor(e.target.value)}
+                    />
+                    <span>{bgColor.toUpperCase()}</span>
+                  </label>
+                </div>
+
+                <div className="svg-section">
+                  <span className="svg-label">Pattern Ink</span>
+                  <label className="svg-color-pill">
+                    <input
+                      type="color"
+                      value={patternColor}
+                      onChange={(e) => setPatternColor(e.target.value)}
+                    />
+                    <span>{patternColor.toUpperCase()}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Shared PNG Width + Export Actions */}
+          <div className="svg-export-section svg-divider-top">
+            <div className="svg-section">
+              <span className="svg-label">PNG Export Width</span>
+              <div className="svg-seg-group">
+                {[800, 1200, 1440, 1920].map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    className={`svg-seg-btn ${canvasWidth === w ? 'active' : ''}`}
+                    onClick={() => setCanvasWidth(w)}
+                  >
+                    {w}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="svg-export-grid">
+              <Button variant="primary" size="md" fullWidth onClick={handleDownloadSvg}>
+                Download SVG
+              </Button>
+              <Button variant="outline" size="md" fullWidth onClick={handleDownloadPng}>
+                Download PNG
+              </Button>
+            </div>
+
+            <div className="svg-export-actions">
+              <Button
+                variant="secondary"
+                size="md"
+                fullWidth
+                onClick={() => handleCopy(activeSvgCode, 'SVG markup copied to clipboard')}
+              >
+                Copy SVG Code
+              </Button>
+              {activeTab === 'patterns' && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  onClick={() => handleCopy(patternCssCode, 'CSS background code copied')}
+                >
+                  Copy CSS Background
+                </Button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Live Preview & Code Output */}
+        <div className="svg-preview-col">
+          <div className="svg-canvas-bar">
+            <div className="svg-canvas-meta">
+              <span className="svg-col-label">Live Vector Preview</span>
+              <span className="svg-dim-chip">
+                {activeTab === 'waves'
+                  ? `900 × 300 viewBox (${canvasWidth}px PNG)`
+                  : `Tileable ${patternSize}×${patternSize}px`}
+              </span>
+            </div>
+
+            {activeTab === 'waves' && (
+              <div className="svg-backdrop-switch" role="group" aria-label="Preview backdrop">
+                {['grid', 'light', 'dark'].map((theme) => (
+                  <button
+                    key={theme}
+                    type="button"
+                    className={`svg-backdrop-btn ${canvasTheme === theme ? 'active' : ''}`}
+                    onClick={() => setCanvasTheme(theme)}
+                  >
+                    {theme.charAt(0).toUpperCase() + theme.slice(1)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div
+            className={`svg-canvas-stage svg-stage-${
+              activeTab === 'patterns' ? 'light' : canvasTheme
+            }`}
+          >
+            <div
+              className={activeTab === 'waves' ? 'svg-waves-render' : 'svg-patterns-render'}
+              dangerouslySetInnerHTML={{ __html: activeSvgCode }}
+            />
+          </div>
+
+          {/* Clean Output Code Viewer */}
+          <div className="svg-code-panel">
+            <div className="svg-code-bar">
+              <div className="svg-code-tabs">
+                <button
+                  type="button"
+                  className={`svg-code-tab ${codeTab === 'svg' ? 'active' : ''}`}
+                  onClick={() => setCodeTab('svg')}
+                >
+                  SVG Markup
+                </button>
+                {activeTab === 'patterns' && (
+                  <button
+                    type="button"
+                    className={`svg-code-tab ${codeTab === 'css' ? 'active' : ''}`}
+                    onClick={() => setCodeTab('css')}
+                  >
+                    CSS Background
+                  </button>
+                )}
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  handleCopy(
+                    activeTab === 'patterns' && codeTab === 'css' ? patternCssCode : activeSvgCode,
+                    activeTab === 'patterns' && codeTab === 'css'
+                      ? 'CSS code copied'
+                      : 'SVG markup copied'
+                  )
+                }
+              >
+                Copy
+              </Button>
+            </div>
+
+            <pre className="svg-code-box">
+              <code>
+                {activeTab === 'patterns' && codeTab === 'css' ? patternCssCode : activeSvgCode}
+              </code>
+            </pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

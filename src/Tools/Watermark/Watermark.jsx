@@ -1,464 +1,958 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
-
-// Use worker from public folder
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 import Upload from '../../components/Common/Upload/Upload';
+import Button from '../../components/Common/Button/Button';
+import {
+  drawWatermarkOnCanvas,
+  renderPdfPagePreview,
+  exportWatermarkedImageBlob,
+  exportWatermarkedPdfBlob,
+} from './watermarkEngine';
 import './Watermark.css';
 
-const Watermark = () => {
-    const [activeTab, setActiveTab] = useState('image'); // 'image' or 'pdf'
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
-    // File State
-    const [file, setFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState(null); // For Image mode
-    const [pdfDoc, setPdfDoc] = useState(null); // Loaded PDF Document (pdf-lib)
-    const [pdfPagePreview, setPdfPagePreview] = useState(null); // Canvas data URL for PDF preview
+const POSITION_PRESETS = [
+  { id: 'tl', label: 'TL', x: 15, y: 15 },
+  { id: 'tc', label: 'TC', x: 50, y: 15 },
+  { id: 'tr', label: 'TR', x: 85, y: 15 },
+  { id: 'ml', label: 'ML', x: 15, y: 50 },
+  { id: 'mc', label: 'Center', x: 50, y: 50 },
+  { id: 'mr', label: 'MR', x: 85, y: 50 },
+  { id: 'bl', label: 'BL', x: 15, y: 85 },
+  { id: 'bc', label: 'BC', x: 50, y: 85 },
+  { id: 'br', label: 'BR', x: 85, y: 85 },
+];
 
-    // Watermark State
-    const [wmType, setWmType] = useState('text'); // 'text' or 'image'
-    const [wmText, setWmText] = useState('Confidential');
-    const [wmImage, setWmImage] = useState(null);
+const ANGLE_OPTIONS = [-90, -60, -45, -35, -30, -15, 0, 15, 30, 45, 60, 90, 180];
+const COLOR_PRESETS = ['#000000', '#FFFFFF', '#EB241E', '#0F172A', '#64748B'];
 
-    // Layout State
-    const [layout, setLayout] = useState('single'); // 'single' or 'tile'
+const IMAGE_OUTPUT_FORMATS = [
+  { mime: 'image/png', ext: 'png', label: 'PNG' },
+  { mime: 'image/jpeg', ext: 'jpg', label: 'JPG' },
+  { mime: 'image/webp', ext: 'webp', label: 'WebP' },
+];
 
-    // Properties
-    const [x, setX] = useState(50); // Percentage 0-100 (Single only)
-    const [y, setY] = useState(50); // Percentage 0-100 (Single only)
-    const [opacity, setOpacity] = useState(0.5);
-    const [scale, setScale] = useState(1);
-    const [rotation, setRotation] = useState(-45); // Default to diagonal for tile appeal
-    const [color, setColor] = useState('#000000');
-    const [fontSize, setFontSize] = useState(48);
-    const [gapX, setGapX] = useState(200); // Spacing X for tile mode
-    const [gapY, setGapY] = useState(200); // Spacing Y for tile mode
-    const [font, setFont] = useState('Helvetica'); // Font Family
+function formatBytes(bytes) {
+  if (!bytes) return '0 KB';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(0)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
 
-    const canvasRef = useRef(null);
-    const [isProcessing, setIsProcessing] = useState(false);
+function getDefaultOutputBase(name) {
+  const base = (name || 'file').replace(/\.[^/.]+$/, '').trim();
+  return `${base || 'file'}-watermarked`;
+}
 
-    // --- File Handling ---
-    const handleFileChange = async (e) => {
-        const selected = e.target.files[0];
-        if (!selected) return;
+function loadImageElement(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not decode image file.'));
+    img.src = src;
+  });
+}
 
-        setFile(selected);
+export default function Watermark() {
+  const [activeTab, setActiveTab] = useState('image'); // 'image' | 'pdf'
+  const [file, setFile] = useState(null);
+  const [outputName, setOutputName] = useState('file-watermarked');
+  const [outputMime, setOutputMime] = useState('image/png');
+  const [fileDims, setFileDims] = useState({ w: 0, h: 0 });
+  const [previewScale, setPreviewScale] = useState(1);
 
-        if (activeTab === 'image') {
-            const url = URL.createObjectURL(selected);
-            setPreviewUrl(url);
-        } else {
-            // PDF Handling
-            const arrayBuffer = await selected.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  // PDF state
+  const [pdfBuffer, setPdfBuffer] = useState(null);
+  const [pdfPageCount, setPdfPageCount] = useState(0);
+  const [previewPage, setPreviewPage] = useState(1);
+  const [pdfApplyScope, setPdfApplyScope] = useState('all'); // 'all' | 'current'
 
-            // Render first page for preview
-            const page = await pdf.getPage(1);
-            const viewport = page.getViewport({ scale: 1.0 });
+  // Watermark options
+  const [wmType, setWmType] = useState('text'); // 'text' | 'image'
+  const [wmText, setWmText] = useState('CONFIDENTIAL');
+  const [wmImage, setWmImage] = useState(null);
+  const [wmLogoPreview, setWmLogoPreview] = useState(null);
+  const [layout, setLayout] = useState('single'); // 'single' | 'tile'
+  const [x, setX] = useState(50);
+  const [y, setY] = useState(50);
+  const [opacity, setOpacity] = useState(0.45);
+  const [scale, setScale] = useState(1);
+  const [rotation, setRotation] = useState(-35);
+  const [color, setColor] = useState('#0F172A');
+  const [fontSize, setFontSize] = useState(48);
+  const [gapX, setGapX] = useState(160);
+  const [gapY, setGapY] = useState(160);
+  const [font, setFont] = useState('Helvetica');
 
-            const canvas = document.createElement('canvas');
-            const context = canvas.getContext('2d');
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
+  const [isLoadingFile, setIsLoadingFile] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [error, setError] = useState('');
 
-            await page.render({ canvasContext: context, viewport }).promise;
-            setPdfPagePreview(canvas.toDataURL());
-            setPdfDoc(arrayBuffer); // Store raw buffer for later processing
-        }
+  const canvasRef = useRef(null);
+  const bgImgRef = useRef(null);
+  const pdfProxyRef = useRef(null);
+  const previewUrlRef = useRef(null);
+  const logoUrlRef = useRef(null);
+  const isDraggingRef = useRef(false);
+
+  const revokePreviewUrl = useCallback(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+  }, []);
+
+  const revokeLogoUrl = useCallback(() => {
+    if (logoUrlRef.current) {
+      URL.revokeObjectURL(logoUrlRef.current);
+      logoUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      revokePreviewUrl();
+      revokeLogoUrl();
+      pdfProxyRef.current?.destroy?.();
+    };
+  }, [revokePreviewUrl, revokeLogoUrl]);
+
+  const redrawCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    const bgImg = bgImgRef.current;
+    if (!canvas || !bgImg) return;
+
+    const targetW = Math.max(1, Math.round((bgImg.naturalWidth || bgImg.width) * previewScale));
+    const targetH = Math.max(1, Math.round((bgImg.naturalHeight || bgImg.height) * previewScale));
+    const safeCanvasScale =
+      activeTab === 'pdf'
+        ? previewScale
+        : Math.min(1, 1100 / Math.max(bgImg.naturalWidth || 1, bgImg.naturalHeight || 1));
+
+    if (activeTab === 'image') {
+      canvas.width = Math.max(1, Math.round((bgImg.naturalWidth || bgImg.width) * safeCanvasScale));
+      canvas.height = Math.max(1, Math.round((bgImg.naturalHeight || bgImg.height) * safeCanvasScale));
+    } else {
+      canvas.width = Math.max(1, bgImg.naturalWidth || bgImg.width || targetW);
+      canvas.height = Math.max(1, bgImg.naturalHeight || bgImg.height || targetH);
+    }
+
+    drawWatermarkOnCanvas(canvas, bgImg, {
+      wmType,
+      wmText,
+      wmImage,
+      layout,
+      x,
+      y,
+      opacity,
+      scale,
+      rotation,
+      color,
+      fontSize,
+      gapX,
+      gapY,
+      font,
+      baseScale: safeCanvasScale,
+    });
+  }, [
+    activeTab,
+    previewScale,
+    wmType,
+    wmText,
+    wmImage,
+    layout,
+    x,
+    y,
+    opacity,
+    scale,
+    rotation,
+    color,
+    fontSize,
+    gapX,
+    gapY,
+    font,
+  ]);
+
+  useEffect(() => {
+    redrawCanvas();
+  }, [redrawCanvas, file, previewPage, isLoadingFile]);
+
+  const loadPdfPage = async (pdfProxy, pageNum) => {
+    const rendered = await renderPdfPagePreview(pdfProxy, pageNum, 1.5);
+    const img = await loadImageElement(rendered.dataUrl);
+    bgImgRef.current = img;
+    setFileDims({
+      w: Math.round(rendered.pdfWidth),
+      h: Math.round(rendered.pdfHeight),
+    });
+    setPreviewScale(rendered.previewScale);
+  };
+
+  const handleUpload = async (selectedFile) => {
+    if (!selectedFile) return;
+
+    const isPdf =
+      selectedFile.type === 'application/pdf' || /\.pdf$/i.test(selectedFile.name || '');
+    const isImg =
+      selectedFile.type?.startsWith('image/') ||
+      /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(selectedFile.name || '');
+
+    if (!isPdf && !isImg) {
+      setError('Unsupported file format. Please upload a JPG, PNG, WebP image or a PDF document.');
+      return;
+    }
+
+    setError('');
+    setStatusMessage('');
+    setIsLoadingFile(true);
+    revokePreviewUrl();
+    pdfProxyRef.current?.destroy?.();
+    pdfProxyRef.current = null;
+    bgImgRef.current = null;
+
+    const targetMode = isPdf ? 'pdf' : 'image';
+    setActiveTab(targetMode);
+    setFile(selectedFile);
+    setOutputName(getDefaultOutputBase(selectedFile.name));
+
+    try {
+      if (targetMode === 'image') {
+        if (selectedFile.type === 'image/jpeg') setOutputMime('image/jpeg');
+        else if (selectedFile.type === 'image/webp') setOutputMime('image/webp');
+        else setOutputMime('image/png');
+
+        const url = URL.createObjectURL(selectedFile);
+        previewUrlRef.current = url;
+        const img = await loadImageElement(url);
+        bgImgRef.current = img;
+
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        setFileDims({ w: natW, h: natH });
+        setPreviewScale(1);
+
+        // Scale initial font size and spacing proportionally to image dimensions
+        const minSide = Math.min(natW, natH);
+        setFontSize(Math.max(20, Math.min(180, Math.round(minSide * 0.08))));
+        const smartGap = Math.max(80, Math.min(500, Math.round(minSide * 0.25)));
+        setGapX(smartGap);
+        setGapY(smartGap);
+      } else {
+        const buffer = await selectedFile.arrayBuffer();
+        const pdfProxy = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+        pdfProxyRef.current = pdfProxy;
+
+        setPdfBuffer(buffer);
+        setPdfPageCount(pdfProxy.numPages);
+        setPreviewPage(1);
+        setPdfApplyScope('all');
+
+        await loadPdfPage(pdfProxy, 1);
+
+        const page = await pdfProxy.getPage(1);
+        const vp = page.getViewport({ scale: 1 });
+        const minSide = Math.min(vp.width, vp.height);
+        setFontSize(Math.max(24, Math.min(96, Math.round(minSide * 0.075))));
+        setGapX(160);
+        setGapY(160);
+      }
+    } catch (err) {
+      setError(
+        err?.name === 'PasswordException'
+          ? 'This PDF is password-protected. Unlock it in PDF Lock & Unlock first.'
+          : err?.message || 'Failed to load file for watermarking.'
+      );
+      setFile(null);
+    } finally {
+      setIsLoadingFile(false);
+    }
+  };
+
+  const handlePageSwitch = async (nextPage) => {
+    if (!pdfProxyRef.current || nextPage < 1 || nextPage > pdfPageCount) return;
+    setIsLoadingFile(true);
+    setError('');
+    try {
+      setPreviewPage(nextPage);
+      await loadPdfPage(pdfProxyRef.current, nextPage);
+    } catch (err) {
+      setError(err?.message || 'Could not render PDF page preview.');
+    } finally {
+      setIsLoadingFile(false);
+    }
+  };
+
+  const handleLogoUpload = async (e) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    setError('');
+    try {
+      revokeLogoUrl();
+      const url = URL.createObjectURL(selected);
+      logoUrlRef.current = url;
+      const img = await loadImageElement(url);
+      setWmImage(img);
+      setWmLogoPreview(url);
+    } catch {
+      setError('Could not read the selected logo image.');
+    }
+  };
+
+  const updatePositionFromPointer = (clientX, clientY) => {
+    if (layout !== 'single' || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nextX = Math.round(Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)));
+    const nextY = Math.round(Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)));
+    setX(nextX);
+    setY(nextY);
+  };
+
+  const handleCanvasPointerDown = (e) => {
+    if (layout !== 'single') return;
+    isDraggingRef.current = true;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    updatePositionFromPointer(e.clientX, e.clientY);
+  };
+
+  const handleCanvasPointerMove = (e) => {
+    if (!isDraggingRef.current || layout !== 'single') return;
+    updatePositionFromPointer(e.clientX, e.clientY);
+  };
+
+  const handleCanvasPointerUp = (e) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
+
+  const triggerDownload = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+
+  const handleDownload = async () => {
+    if (!file) return;
+    if (wmType === 'text' && !wmText.trim()) {
+      setError('Enter watermark text before downloading.');
+      return;
+    }
+    if (wmType === 'image' && !wmImage) {
+      setError('Upload a logo image before downloading.');
+      return;
+    }
+
+    setIsProcessing(true);
+    setError('');
+    setStatusMessage('');
+
+    const safeBase = (outputName || 'watermarked').trim() || 'watermarked';
+    const wmOptions = {
+      wmType,
+      wmText,
+      wmImage,
+      layout,
+      x,
+      y,
+      opacity,
+      scale,
+      rotation,
+      color,
+      fontSize,
+      gapX,
+      gapY,
+      font,
     };
 
-    const handleWmImageChange = (e) => {
-        const selected = e.target.files[0];
-        if (selected) {
-            const url = URL.createObjectURL(selected);
-            const img = new Image();
-            img.src = url;
-            img.onload = () => {
-                setWmImage(img);
-            }
-        }
-    };
+    try {
+      if (activeTab === 'image') {
+        if (!bgImgRef.current) throw new Error('Image is still loading.');
+        const blob = await exportWatermarkedImageBlob(bgImgRef.current, wmOptions, outputMime);
+        const fmt = IMAGE_OUTPUT_FORMATS.find((f) => f.mime === outputMime) || IMAGE_OUTPUT_FORMATS[0];
+        triggerDownload(blob, `${safeBase}.${fmt.ext}`);
+        setStatusMessage(`Downloaded ${safeBase}.${fmt.ext} (${formatBytes(blob.size)})`);
+      } else {
+        if (!pdfBuffer) throw new Error('PDF is still loading.');
+        const blob = await exportWatermarkedPdfBlob(pdfBuffer, {
+          ...wmOptions,
+          targetPageIndex: pdfApplyScope === 'current' ? previewPage - 1 : null,
+        });
+        triggerDownload(blob, `${safeBase}.pdf`);
+        setStatusMessage(
+          `Downloaded ${safeBase}.pdf (${pdfApplyScope === 'current' ? `page ${previewPage}` : `all ${pdfPageCount} pages`} · ${formatBytes(blob.size)})`
+        );
+      }
+    } catch (err) {
+      setError(
+        err?.message?.includes('encrypted')
+          ? 'This PDF is encrypted. Unlock it in PDF Lock & Unlock before watermarking.'
+          : err?.message || 'Failed to export watermarked file.'
+      );
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
-    const getCanvasFont = () => {
-        switch (font) {
-            case 'Times Roman': return `bold ${fontSize}px "Times New Roman", Times, serif`;
-            case 'Courier': return `bold ${fontSize}px "Courier New", Courier, monospace`;
-            case 'Helvetica':
-            default: return `bold ${fontSize}px Helvetica, Arial, sans-serif`;
-        }
-    };
+  const handleReset = () => {
+    revokePreviewUrl();
+    pdfProxyRef.current?.destroy?.();
+    pdfProxyRef.current = null;
+    bgImgRef.current = null;
+    setFile(null);
+    setPdfBuffer(null);
+    setPdfPageCount(0);
+    setPreviewPage(1);
+    setFileDims({ w: 0, h: 0 });
+    setStatusMessage('');
+    setError('');
+  };
 
-    useEffect(() => {
-        drawPreview();
-    }, [file, previewUrl, pdfPagePreview, wmType, wmText, wmImage, layout, x, y, opacity, scale, rotation, color, fontSize, gapX, gapY, font]);
+  const activeExt =
+    activeTab === 'pdf'
+      ? 'pdf'
+      : (IMAGE_OUTPUT_FORMATS.find((f) => f.mime === outputMime) || IMAGE_OUTPUT_FORMATS[0]).ext;
 
-    const drawPreview = () => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
+  const isMissingWatermark =
+    (wmType === 'text' && !wmText.trim()) || (wmType === 'image' && !wmImage);
 
-        const bgImage = new Image();
-        if (activeTab === 'image' && previewUrl) {
-            bgImage.src = previewUrl;
-        } else if (activeTab === 'pdf' && pdfPagePreview) {
-            bgImage.src = pdfPagePreview;
-        } else {
-            return;
-        }
+  return (
+    <div className="tool-container wm-page">
+      <div className="tool-header-card">
+        <h2>Watermark Tool</h2>
+        <p>Protect images and PDFs with custom text or logo watermarks locally in your browser</p>
+      </div>
 
-        bgImage.onload = () => {
-            canvas.width = bgImage.width;
-            canvas.height = bgImage.height;
-            ctx.drawImage(bgImage, 0, 0);
+      {!file ? (
+        <div className="wm-upload-wrap">
+          <div className="wm-mode-bar" role="tablist" aria-label="Watermark file type">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'image'}
+              className={`wm-mode-tab ${activeTab === 'image' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('image');
+                setError('');
+              }}
+            >
+              Image Watermark
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'pdf'}
+              className={`wm-mode-tab ${activeTab === 'pdf' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('pdf');
+                setError('');
+              }}
+            >
+              PDF Watermark
+            </button>
+          </div>
 
-            let itemWidth = 0;
-            let itemHeight = 0;
+          {error && (
+            <div className="wm-error-banner" role="alert">
+              <span>{error}</span>
+              <Button variant="ghost" size="sm" onClick={() => setError('')}>
+                Dismiss
+              </Button>
+            </div>
+          )}
 
-            ctx.save();
-            ctx.font = getCanvasFont();
-            if (wmType === 'text') {
-                const metrics = ctx.measureText(wmText);
-                itemWidth = metrics.width * scale;
-                itemHeight = fontSize * scale;
-            } else if (wmType === 'image' && wmImage) {
-                itemWidth = wmImage.width * scale;
-                itemHeight = wmImage.height * scale;
-            }
+          <Upload
+            id="wm-upload"
+            accept="image/*,.pdf,application/pdf"
+            onUpload={handleUpload}
+            title={`Upload ${activeTab === 'image' ? 'Image' : 'PDF'} to Watermark`}
+            subtitle="Supports JPG, PNG, WebP images and PDF documents"
+            limitText="100% browser-side · Single or tiled text & logo watermarks"
+          />
+        </div>
+      ) : (
+        <section className="wm-workspace">
+          <div className="wm-topbar">
+            <div className="wm-file-meta">
+              <span className="wm-badge">
+                {activeTab === 'pdf' ? 'PDF' : 'IMAGE'}
+                {fileDims.w > 0
+                  ? activeTab === 'pdf'
+                    ? ` · ${fileDims.w} × ${fileDims.h} pt`
+                    : ` · ${fileDims.w} × ${fileDims.h} px`
+                  : ''}
+                {activeTab === 'pdf' && pdfPageCount > 0
+                  ? ` · ${pdfPageCount} ${pdfPageCount === 1 ? 'page' : 'pages'}`
+                  : ''}
+                {` · ${formatBytes(file.size)}`}
+              </span>
 
-            const drawContent = (posX, posY) => {
-                ctx.save();
-                ctx.translate(posX, posY);
-                ctx.rotate((rotation * Math.PI) / 180);
-                ctx.globalAlpha = opacity;
-                ctx.scale(scale, scale);
-
-                if (wmType === 'text') {
-                    ctx.font = getCanvasFont();
-                    ctx.fillStyle = color;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(wmText, 0, 0);
-                } else if (wmType === 'image' && wmImage) {
-                    ctx.drawImage(wmImage, -wmImage.width / 2, -wmImage.height / 2);
-                }
-                ctx.restore();
-            };
-
-            if (layout === 'single') {
-                const posX = (canvas.width * x) / 100;
-                const posY = (canvas.height * y) / 100;
-                drawContent(posX, posY);
-            } else {
-                const stepX = itemWidth + gapX;
-                const stepY = itemHeight + gapY;
-
-                for (let currX = -stepX; currX < canvas.width + stepX; currX += stepX) {
-                    for (let currY = -stepY; currY < canvas.height + stepY; currY += stepY) {
-                        let drawX = currX;
-                        if (Math.floor(currY / stepY) % 2 !== 0) {
-                            drawX += stepX / 2;
-                        }
-                        drawContent(drawX, currY);
-                    }
-                }
-            }
-
-            ctx.restore();
-        };
-    };
-
-    const handleDownload = async () => {
-        if (!file) return;
-        setIsProcessing(true);
-
-        try {
-            if (activeTab === 'image') {
-                const canvas = canvasRef.current;
-                const url = canvas.toDataURL('image/png');
-                downloadUrl(url, `watermarked_${file.name}`);
-            } else {
-                const pdfDocLoaded = await PDFDocument.load(pdfDoc);
-                const pages = pdfDocLoaded.getPages();
-
-                let wmObj;
-                let dims = { width: 0, height: 0 };
-
-                if (wmType === 'text') {
-                    let standardFont;
-                    switch (font) {
-                        case 'Times Roman': standardFont = StandardFonts.TimesRoman; break;
-                        case 'Courier': standardFont = StandardFonts.Courier; break;
-                        case 'Helvetica':
-                        default: standardFont = StandardFonts.Helvetica; break;
-                    }
-                    wmObj = await pdfDocLoaded.embedFont(standardFont);
-                } else if (wmType === 'image' && wmImage) {
-                    const imgBytes = await fetch(wmImage.src).then(res => res.arrayBuffer());
-                    try {
-                        wmObj = await pdfDocLoaded.embedPng(imgBytes);
-                    } catch (e) {
-                        wmObj = await pdfDocLoaded.embedJpg(imgBytes);
-                    }
-                    dims = wmObj.scale(scale);
-                }
-
-                for (const page of pages) {
-                    const { width, height } = page.getSize();
-                    let itemWidth = 0;
-                    let itemHeight = 0;
-
-                    if (wmType === 'text') {
-                        const textWidth = wmObj.widthOfTextAtSize(wmText, fontSize * scale);
-                        const textHeight = wmObj.heightAtSize(fontSize * scale);
-                        itemWidth = textWidth;
-                        itemHeight = textHeight;
-                    } else {
-                        itemWidth = dims.width;
-                        itemHeight = dims.height;
-                    }
-
-                    const drawPdfItem = (posX, pdfPosY) => {
-                        if (wmType === 'text') {
-                            const r = parseInt(color.slice(1, 3), 16) / 255;
-                            const g = parseInt(color.slice(3, 5), 16) / 255;
-                            const b = parseInt(color.slice(5, 7), 16) / 255;
-
-                            page.drawText(wmText, {
-                                x: posX,
-                                y: pdfPosY,
-                                size: fontSize * scale,
-                                font: wmObj,
-                                color: rgb(r, g, b),
-                                opacity: opacity,
-                                rotate: degrees(rotation),
-                            });
-                        } else if (wmType === 'image' && wmObj) {
-                            page.drawImage(wmObj, {
-                                x: posX - (dims.width / 2),
-                                y: pdfPosY - (dims.height / 2),
-                                width: dims.width,
-                                height: dims.height,
-                                opacity: opacity,
-                                rotate: degrees(rotation),
-                            });
-                        }
-                    };
-
-                    if (layout === 'single') {
-                        const posX = (width * x) / 100;
-                        const posY = height - ((height * y) / 100);
-                        drawPdfItem(posX, posY);
-                    } else {
-                        const stepX = itemWidth + gapX;
-                        const stepY = itemHeight + gapY;
-
-                        for (let currX = -stepX; currX < width + stepX; currX += stepX) {
-                            for (let currY = -stepY; currY < height + stepY; currY += stepY) {
-                                let drawX = currX;
-                                if (Math.floor(currY / stepY) % 2 !== 0) {
-                                    drawX += stepX / 2;
-                                }
-                                const pdfY = height - currY;
-                                drawPdfItem(drawX, pdfY);
-                            }
-                        }
-                    }
-                }
-
-                const pdfBytes = await pdfDocLoaded.save();
-                const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-                const url = URL.createObjectURL(blob);
-                downloadUrl(url, `watermarked_${file.name}`);
-            }
-        } catch (error) {
-            console.error("Export failed:", error);
-            alert("Export failed.");
-        } finally {
-            setIsProcessing(false);
-        }
-    };
-
-    const downloadUrl = (url, filename) => {
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
-
-    return (
-        <div className="tool-container watermark-tool-container">
-            <div className="tool-header-card">
-                <h2>Watermark Tool</h2>
-                <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>Protect Images & PDFs with custom watermarks</p>
+              <label className="wm-rename-field" title="Output file name">
+                <input
+                  type="text"
+                  className="wm-filename-input"
+                  value={outputName}
+                  onChange={(e) => setOutputName(e.target.value)}
+                  placeholder="Output file name"
+                  aria-label="Output file name"
+                />
+                <span className="wm-ext-chip">.{activeExt}</span>
+              </label>
             </div>
 
-            <div className={`tool-card ${!file ? 'no-hover-arrow' : ''}`}>
-                <div className="tabs">
+            <div className="wm-top-actions">
+              <Button variant="secondary" size="md" onClick={handleReset}>
+                New File
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={handleDownload}
+                disabled={isProcessing || isLoadingFile || isMissingWatermark}
+              >
+                {isProcessing ? 'Exporting...' : `Download .${activeExt.toUpperCase()}`}
+              </Button>
+            </div>
+          </div>
+
+          {error && (
+            <div className="wm-error-banner" role="alert">
+              <span>{error}</span>
+              <Button variant="ghost" size="sm" onClick={() => setError('')}>
+                Dismiss
+              </Button>
+            </div>
+          )}
+
+          {statusMessage && (
+            <div className="wm-success-banner" role="status">
+              {statusMessage}
+            </div>
+          )}
+
+          <div className="wm-studio-grid">
+            {/* Left Column: Live Interactive Canvas Preview */}
+            <div className="wm-preview-col">
+              <div className="wm-col-head">
+                <span className="wm-col-label">
+                  {layout === 'single' ? 'Live Preview (Drag to Position)' : 'Live Tiled Preview'}
+                </span>
+
+                {activeTab === 'pdf' && pdfPageCount > 1 && (
+                  <div className="wm-page-nav">
                     <button
-                        className={`tab-link ${activeTab === 'image' ? 'active' : ''}`}
-                        onClick={() => { setActiveTab('image'); setFile(null); setPreviewUrl(null); }}
+                      type="button"
+                      className="wm-mini-btn"
+                      onClick={() => handlePageSwitch(previewPage - 1)}
+                      disabled={previewPage <= 1 || isLoadingFile}
                     >
-                        Image Watermark
+                      Prev
+                    </button>
+                    <span className="wm-page-ind">
+                      Page {previewPage} / {pdfPageCount}
+                    </span>
+                    <button
+                      type="button"
+                      className="wm-mini-btn"
+                      onClick={() => handlePageSwitch(previewPage + 1)}
+                      disabled={previewPage >= pdfPageCount || isLoadingFile}
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="wm-canvas-stage">
+                <canvas
+                  ref={canvasRef}
+                  className={`wm-preview-canvas ${layout === 'single' ? 'is-draggable' : ''}`}
+                  onPointerDown={handleCanvasPointerDown}
+                  onPointerMove={handleCanvasPointerMove}
+                  onPointerUp={handleCanvasPointerUp}
+                  onPointerCancel={handleCanvasPointerUp}
+                />
+              </div>
+
+              {layout === 'single' && (
+                <div className="wm-quick-pos">
+                  <span className="wm-sub-label">Quick Position</span>
+                  <div className="wm-pos-grid">
+                    {POSITION_PRESETS.map((pos) => {
+                      const active = Math.abs(x - pos.x) <= 2 && Math.abs(y - pos.y) <= 2;
+                      return (
+                        <button
+                          key={pos.id}
+                          type="button"
+                          className={`wm-mini-btn ${active ? 'active' : ''}`}
+                          onClick={() => {
+                            setX(pos.x);
+                            setY(pos.y);
+                          }}
+                        >
+                          {pos.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Watermark Settings */}
+            <div className="wm-controls-col">
+              <div className="wm-seg-row">
+                <div className="wm-control-block">
+                  <span className="wm-field-label">Watermark Type</span>
+                  <div className="wm-seg-group">
+                    <button
+                      type="button"
+                      className={`wm-seg-btn ${wmType === 'text' ? 'active' : ''}`}
+                      onClick={() => setWmType('text')}
+                    >
+                      Text
                     </button>
                     <button
-                        className={`tab-link ${activeTab === 'pdf' ? 'active' : ''}`}
-                        onClick={() => { setActiveTab('pdf'); setFile(null); setPdfPagePreview(null); }}
+                      type="button"
+                      className={`wm-seg-btn ${wmType === 'image' ? 'active' : ''}`}
+                      onClick={() => setWmType('image')}
                     >
-                        PDF Watermark
+                      Logo Image
                     </button>
+                  </div>
                 </div>
 
-                    {!file ? (
-                        <Upload
-                            id="wm-upload"
-                            accept={activeTab === 'image' ? "image/*" : "application/pdf"}
-                            onUpload={handleFileChange}
-                            title={`Click to Upload ${activeTab === 'image' ? 'Image' : 'PDF'}`}
-                            subtitle={`Protect your ${activeTab === 'image' ? 'creative work' : 'documents'}`}
-                            limitText="Text or Image watermarks supported"
-                        />
-                    ) : (
-                    <div className="workspace-flex">
-                        <div className="preview-section">
-                            <div className="canvas-wrapper">
-                                <canvas ref={canvasRef} className="preview-canvas" />
-                            </div>
-                        </div>
+                <div className="wm-control-block">
+                  <span className="wm-field-label">Layout</span>
+                  <div className="wm-seg-group">
+                    <button
+                      type="button"
+                      className={`wm-seg-btn ${layout === 'single' ? 'active' : ''}`}
+                      onClick={() => setLayout('single')}
+                    >
+                      Single
+                    </button>
+                    <button
+                      type="button"
+                      className={`wm-seg-btn ${layout === 'tile' ? 'active' : ''}`}
+                      onClick={() => setLayout('tile')}
+                    >
+                      Tile Grid
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-                        <div className="controls-grid">
-                            <div className="control-group">
-                                <label className="control-label">Watermark Type</label>
-                                <div className="button-group">
-                                    <button 
-                                        className={`btn-toggle ${wmType === 'text' ? 'active' : ''}`}
-                                        onClick={() => setWmType('text')}
-                                    >Text</button>
-                                    <button 
-                                        className={`btn-toggle ${wmType === 'image' ? 'active' : ''}`}
-                                        onClick={() => setWmType('image')}
-                                    >Logo</button>
-                                </div>
-                            </div>
+              {wmType === 'text' ? (
+                <div className="wm-control-block">
+                  <label htmlFor="wm-text-input" className="wm-field-label">
+                    Watermark Text
+                  </label>
+                  <input
+                    id="wm-text-input"
+                    type="text"
+                    className="input-field wm-input"
+                    value={wmText}
+                    onChange={(e) => setWmText(e.target.value)}
+                    placeholder="e.g. CONFIDENTIAL or © Your Brand"
+                  />
+                </div>
+              ) : (
+                <div className="wm-control-block">
+                  <span className="wm-field-label">Logo Image (PNG, JPG, WebP, SVG)</span>
+                  <div className="wm-logo-picker">
+                    {wmLogoPreview && (
+                      <img src={wmLogoPreview} alt="Logo watermark" className="wm-logo-thumb" />
+                    )}
+                    <label htmlFor="wm-logo-upload" className="wm-upload-label">
+                      {wmImage ? 'Change Logo Image' : 'Choose Logo Image'}
+                    </label>
+                    <input
+                      id="wm-logo-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoUpload}
+                      hidden
+                    />
+                  </div>
+                </div>
+              )}
 
-                            {wmType === 'text' ? (
-                                <div className="control-group">
-                                    <label className="control-label">Watermark Text</label>
-                                    <input
-                                        type="text"
-                                        className="input-field"
-                                        value={wmText}
-                                        onChange={(e) => setWmText(e.target.value)}
-                                    />
-                                </div>
-                            ) : (
-                                <div className="control-group">
-                                    <label className="control-label">Logo Image</label>
-                                    <label htmlFor="logo-upload" className="btn-secondary" style={{ display: 'block', textAlign: 'center' }}>
-                                        {wmImage ? "Change Logo" : "Upload Logo"}
-                                    </label>
-                                    <input
-                                        id="logo-upload"
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={handleWmImageChange}
-                                        style={{ display: 'none' }}
-                                    />
-                                </div>
-                            )}
-
-                            <div className="control-group">
-                                <label className="control-label">Layout</label>
-                                <div className="button-group">
-                                    <button 
-                                        className={`btn-toggle ${layout === 'single' ? 'active' : ''}`}
-                                        onClick={() => setLayout('single')}
-                                    >Single</button>
-                                    <button 
-                                        className={`btn-toggle ${layout === 'tile' ? 'active' : ''}`}
-                                        onClick={() => setLayout('tile')}
-                                    >Tile</button>
-                                </div>
-                            </div>
-
-                            <div className="props-grid">
-                                {layout === 'single' ? (
-                                    <>
-                                        <div className="control-group">
-                                            <label className="control-label">Position X %</label>
-                                            <input type="number" className="input-field" value={x} onChange={(e) => setX(parseInt(e.target.value) || 0)} />
-                                        </div>
-                                        <div className="control-group">
-                                            <label className="control-label">Position Y %</label>
-                                            <input type="number" className="input-field" value={y} onChange={(e) => setY(parseInt(e.target.value) || 0)} />
-                                        </div>
-                                    </>
-                                ) : (
-                                    <>
-                                        <div className="control-group">
-                                            <label className="control-label">Gap X (px)</label>
-                                            <input type="number" className="input-field" value={gapX} onChange={(e) => setGapX(parseInt(e.target.value) || 0)} />
-                                        </div>
-                                        <div className="control-group">
-                                            <label className="control-label">Gap Y (px)</label>
-                                            <input type="number" className="input-field" value={gapY} onChange={(e) => setGapY(parseInt(e.target.value) || 0)} />
-                                        </div>
-                                    </>
-                                )}
-                                <div className="control-group">
-                                    <label className="control-label">Scale</label>
-                                    <input type="number" step="0.1" className="input-field" value={scale} onChange={(e) => setScale(parseFloat(e.target.value) || 1)} />
-                                </div>
-                                <div className="control-group">
-                                    <label className="control-label">Rotate</label>
-                                    <input type="number" className="input-field" value={rotation} onChange={(e) => setRotation(parseInt(e.target.value) || 0)} />
-                                </div>
-                            </div>
-
-                            <div className="control-group">
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <label className="control-label">Opacity</label>
-                                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{Math.round(opacity * 100)}%</span>
-                                </div>
-                                <input type="range" min="0" max="100" value={opacity * 100} onChange={(e) => setOpacity(e.target.value / 100)} style={{ width: '100%' }} />
-                            </div>
-
-                            {wmType === 'text' && (
-                                <div className="props-grid">
-                                    <div className="control-group">
-                                        <label className="control-label">Color</label>
-                                        <input type="color" className="input-field" style={{ height: '42px', padding: '4px' }} value={color} onChange={(e) => setColor(e.target.value)} />
-                                    </div>
-                                    <div className="control-group">
-                                        <label className="control-label">Size</label>
-                                        <input type="number" className="input-field" value={fontSize} onChange={(e) => setFontSize(parseInt(e.target.value))} />
-                                    </div>
-                                    <div className="control-group" style={{ gridColumn: 'span 2' }}>
-                                        <label className="control-label">Font</label>
-                                        <select className="input-field" value={font} onChange={(e) => setFont(e.target.value)}>
-                                            <option value="Helvetica">Helvetica</option>
-                                            <option value="Times Roman">Times Roman</option>
-                                            <option value="Courier">Courier</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="action-buttons-group" style={{ marginTop: 'auto', paddingBottom: '1rem' }}>
-                                <button className="btn-primary" style={{ width: '100%' }} onClick={handleDownload} disabled={isProcessing}>
-                                    {isProcessing ? 'Processing...' : 'Download File'}
-                                </button>
-                                <button className="btn-secondary" style={{ width: '100%', marginTop: '0.5rem' }} onClick={() => setFile(null)}>Change File</button>
-                            </div>
-                        </div>
+              <div className="wm-props-grid">
+                {layout === 'single' ? (
+                  <>
+                    <div className="wm-control-block">
+                      <label htmlFor="wm-x" className="wm-field-label">
+                        Position X (%)
+                      </label>
+                      <input
+                        id="wm-x"
+                        type="number"
+                        min="0"
+                        max="100"
+                        className="input-field wm-input"
+                        value={x}
+                        onChange={(e) =>
+                          setX(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
+                        }
+                      />
                     </div>
+                    <div className="wm-control-block">
+                      <label htmlFor="wm-y" className="wm-field-label">
+                        Position Y (%)
+                      </label>
+                      <input
+                        id="wm-y"
+                        type="number"
+                        min="0"
+                        max="100"
+                        className="input-field wm-input"
+                        value={y}
+                        onChange={(e) =>
+                          setY(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
+                        }
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="wm-control-block">
+                      <label htmlFor="wm-gapx" className="wm-field-label">
+                        Horizontal Gap (px)
+                      </label>
+                      <input
+                        id="wm-gapx"
+                        type="number"
+                        min="20"
+                        max="1200"
+                        className="input-field wm-input"
+                        value={gapX}
+                        onChange={(e) => setGapX(Math.max(20, Number(e.target.value) || 20))}
+                      />
+                    </div>
+                    <div className="wm-control-block">
+                      <label htmlFor="wm-gapy" className="wm-field-label">
+                        Vertical Gap (px)
+                      </label>
+                      <input
+                        id="wm-gapy"
+                        type="number"
+                        min="20"
+                        max="1200"
+                        className="input-field wm-input"
+                        value={gapY}
+                        onChange={(e) => setGapY(Math.max(20, Number(e.target.value) || 20))}
+                      />
+                    </div>
+                  </>
                 )}
-            </div>
-        </div>
-    );
-};
 
-export default Watermark;
+                <div className="wm-control-block">
+                  <label htmlFor="wm-opacity" className="wm-field-label">
+                    Opacity (%)
+                  </label>
+                  <input
+                    id="wm-opacity"
+                    type="number"
+                    min="1"
+                    max="100"
+                    className="input-field wm-input"
+                    value={Math.round(opacity * 100)}
+                    onChange={(e) => {
+                      const pct = Math.max(1, Math.min(100, Number(e.target.value) || 1));
+                      setOpacity(pct / 100);
+                    }}
+                  />
+                </div>
+
+                <div className="wm-control-block">
+                  <label htmlFor="wm-scale" className="wm-field-label">
+                    Scale (×)
+                  </label>
+                  <input
+                    id="wm-scale"
+                    type="number"
+                    min="0.1"
+                    max="5"
+                    step="0.1"
+                    className="input-field wm-input"
+                    value={scale}
+                    onChange={(e) =>
+                      setScale(Math.max(0.1, Math.min(5, Number(e.target.value) || 0.1)))
+                    }
+                  />
+                </div>
+
+                <div className="wm-control-block">
+                  <label htmlFor="wm-angle-select" className="wm-field-label">
+                    Angle Preset
+                  </label>
+                  <select
+                    id="wm-angle-select"
+                    className="input-field wm-input"
+                    value={ANGLE_OPTIONS.includes(rotation) ? String(rotation) : 'custom'}
+                    onChange={(e) => {
+                      if (e.target.value !== 'custom') {
+                        setRotation(Number(e.target.value));
+                      }
+                    }}
+                  >
+                    {ANGLE_OPTIONS.map((deg) => (
+                      <option key={deg} value={String(deg)}>
+                        {deg}°{deg === 0 ? ' (Horizontal)' : deg === -35 || deg === -45 ? ' (Diagonal)' : ''}
+                      </option>
+                    ))}
+                    {!ANGLE_OPTIONS.includes(rotation) && (
+                      <option value="custom">Custom ({rotation}°)</option>
+                    )}
+                  </select>
+                </div>
+
+                <div className="wm-control-block">
+                  <label htmlFor="wm-rotation" className="wm-field-label">
+                    Angle Value (°)
+                  </label>
+                  <input
+                    id="wm-rotation"
+                    type="number"
+                    min="-180"
+                    max="180"
+                    className="input-field wm-input"
+                    value={rotation}
+                    onChange={(e) =>
+                      setRotation(Math.max(-180, Math.min(180, Number(e.target.value) || 0)))
+                    }
+                  />
+                </div>
+              </div>
+
+              {wmType === 'text' && (
+                <div className="wm-props-grid">
+                  <div className="wm-control-block">
+                    <label htmlFor="wm-color" className="wm-field-label">
+                      Text Color
+                    </label>
+                    <div className="wm-color-row">
+                      <input
+                        id="wm-color"
+                        type="color"
+                        className="wm-color-input"
+                        value={color}
+                        onChange={(e) => setColor(e.target.value)}
+                      />
+                      <div className="wm-swatches">
+                        {COLOR_PRESETS.map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            className={`wm-swatch-btn ${color.toUpperCase() === hex ? 'active' : ''}`}
+                            style={{ backgroundColor: hex }}
+                            onClick={() => setColor(hex)}
+                            aria-label={`Color ${hex}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="wm-control-block">
+                    <label htmlFor="wm-fontsize" className="wm-field-label">
+                      Font Size
+                    </label>
+                    <input
+                      id="wm-fontsize"
+                      type="number"
+                      min="8"
+                      max="300"
+                      className="input-field wm-input"
+                      value={fontSize}
+                      onChange={(e) => setFontSize(Math.max(8, Number(e.target.value) || 8))}
+                    />
+                  </div>
+
+                  <div className="wm-control-block wm-span-2">
+                    <label htmlFor="wm-font" className="wm-field-label">
+                      Font Family
+                    </label>
+                    <select
+                      id="wm-font"
+                      className="input-field wm-input"
+                      value={font}
+                      onChange={(e) => setFont(e.target.value)}
+                    >
+                      <option value="Helvetica">Helvetica (Sans-serif)</option>
+                      <option value="Times Roman">Times Roman (Serif)</option>
+                      <option value="Courier">Courier (Monospace)</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'pdf' && pdfPageCount > 1 && (
+                <div className="wm-control-block">
+                  <span className="wm-field-label">Apply PDF Watermark To</span>
+                  <div className="wm-seg-group">
+                    <button
+                      type="button"
+                      className={`wm-seg-btn ${pdfApplyScope === 'all' ? 'active' : ''}`}
+                      onClick={() => setPdfApplyScope('all')}
+                    >
+                      All {pdfPageCount} Pages
+                    </button>
+                    <button
+                      type="button"
+                      className={`wm-seg-btn ${pdfApplyScope === 'current' ? 'active' : ''}`}
+                      onClick={() => setPdfApplyScope('current')}
+                    >
+                      Page {previewPage} Only
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'image' && (
+                <div className="wm-control-block">
+                  <span className="wm-field-label">Export Format</span>
+                  <div className="wm-seg-group">
+                    {IMAGE_OUTPUT_FORMATS.map((fmt) => (
+                      <button
+                        key={fmt.mime}
+                        type="button"
+                        className={`wm-seg-btn ${outputMime === fmt.mime ? 'active' : ''}`}
+                        onClick={() => setOutputMime(fmt.mime)}
+                      >
+                        {fmt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="wm-actions-stack">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  onClick={handleDownload}
+                  disabled={isProcessing || isLoadingFile || isMissingWatermark}
+                >
+                  {isProcessing
+                    ? 'Exporting File...'
+                    : `Download Watermarked .${activeExt.toUpperCase()}`}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

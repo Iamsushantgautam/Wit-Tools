@@ -23,6 +23,7 @@ const QrGenerator = lazy(() => import('./Tools/QrGenerator/QrGenerator'));
 const BgRemover = lazy(() => import('./Tools/BgRemover/BgRemover'));
 const ImgUpscaler = lazy(() => import('./Tools/ImgUpscaler/ImgUpscaler'));
 const ImgGenerator = lazy(() => import('./Tools/ImgGenerator/ImgGenerator'));
+const ImageColorExtractor = lazy(() => import('./Tools/ImageColorExtractor/ImageColorExtractor'));
 const ImgCompressor = lazy(() => import('./Tools/ImgCompressor/ImgCompressor'));
 const PdfCompressor = lazy(() => import('./Tools/PdfCompressor/PdfCompressor'));
 const PdfMerge = lazy(() => import('./Tools/PdfMerge/PdfMerge'));
@@ -39,9 +40,13 @@ const PptToPdf = lazy(() => import('./Tools/PptToPdf/PptToPdf'));
 const WordToPdf = lazy(() => import('./Tools/WordToPdf/WordToPdf'));
 const PdfToMarkdown = lazy(() => import('./Tools/PdfToMarkdown/PdfToMarkdown'));
 const PdfPageNumber = lazy(() => import('./Tools/PdfPageNumber/PdfPageNumber'));
+const PdfPageArranger = lazy(() => import('./Tools/PdfPageArranger/PdfPageArranger'));
 const YTVideoScreenshot = lazy(() => import('./Tools/YTVideoScreenshot/YTVideoScreenshot'));
 const SvgGenerator = lazy(() => import('./Tools/SvgGenerator/SvgGenerator'));
 const PngToWebp = lazy(() => import('./Tools/PngToWebp/PngToWebp'));
+const MetadataRemover = lazy(() => import('./Tools/MetadataRemover/MetadataRemover'));
+const MetadataEditor = lazy(() => import('./Tools/MetadataEditor/MetadataEditor'));
+const MetadataViewer = lazy(() => import('./Tools/MetadataViewer/MetadataViewer'));
 const GooglDriveLinkConvertTODownoaldable = lazy(() => import('./Tools/GooglDriveLinkConvertTODownoaldable/GooglDriveLinkConvertTODownoaldable'));
 
 const PrivacyPolicy = lazy(() => import('./pages/Legal/PrivacyPolicy'));
@@ -89,15 +94,22 @@ function App() {
             <Route path="/bg-remover" element={<BgRemover />} />
             <Route path="/img-upscaler" element={<ImgUpscaler />} />
             <Route path="/img-generator" element={<ImgGenerator />} />
+            <Route path="/img-color-extractor" element={<ImageColorExtractor />} />
+            <Route path="/image-color-extractor" element={<ImageColorExtractor />} />
             <Route path="/pdf-to-img" element={<PdfToImg />} />
             <Route path="/pdf-to-word" element={<PdfToWord />} />
             <Route path="/ppt-to-pdf" element={<PptToPdf />} />
             <Route path="/word-to-pdf" element={<WordToPdf />} />
             <Route path="/pdf-to-markdown" element={<PdfToMarkdown />} />
             <Route path="/pdf-page-number" element={<PdfPageNumber />} />
+            <Route path="/pdf-page-arranger" element={<PdfPageArranger />} />
+            <Route path="/pdf-organizer" element={<PdfPageArranger />} />
             <Route path="/yt-screenshot" element={<YTVideoScreenshot />} />
             <Route path="/svg-generator" element={<SvgGenerator />} />
             <Route path="/png-to-webp" element={<PngToWebp />} />
+            <Route path="/metadata-remover" element={<MetadataRemover />} />
+            <Route path="/metadata-editor" element={<MetadataEditor />} />
+            <Route path="/metadata-viewer" element={<MetadataViewer />} />
             <Route path="/google-drive-downloader" element={<GooglDriveLinkConvertTODownoaldable />} />
 
             <Route path="/privacy" element={<PrivacyPolicy />} />

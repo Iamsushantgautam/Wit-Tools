@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Extract colors from image">
+ <defs><clipPath id="pic"><rect x="4" y="5" width="45" height="42" rx="5"/></clipPath></defs>
+ <rect x="4" y="5" width="45" height="42" rx="5" fill="#DDEEF8"/>
+ <g clip-path="url(#pic)">
+  <circle cx="17" cy="18" r="6" fill="#F1B74E"/>
+  <path d="M4 37l14-13 8 9 11-14 12 13v16H4Z" fill="#4BA5A0"/>
+  <path d="M4 44l13-8 10 7 10-8 13 8v6H4Z" fill="#346AA5"/>
+ </g>
+ <rect x="4" y="5" width="45" height="42" rx="5" fill="none" stroke="#68A2BE" stroke-width="1.9"/>
+ <g stroke="#fff" stroke-width="1.7">
+  <rect x="17" y="42" width="15" height="18" rx="3" fill="#F1B74E"/>
+  <rect x="31" y="42" width="15" height="18" rx="3" fill="#4BA5A0"/>
+  <rect x="45" y="42" width="15" height="18" rx="3" fill="#346AA5"/>
+ </g>
+</svg>

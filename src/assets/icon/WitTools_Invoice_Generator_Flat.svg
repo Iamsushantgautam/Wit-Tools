@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Invoice generator">
+ <path d="M11 5h33l8 8v45l-5-3-5 3-5-3-5 3-5-3-5 3-5-3-6 3z" fill="#DEF4EB" stroke="#25966F" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M44 5v8h8" stroke="#25966F" stroke-width="2" fill="none" stroke-linejoin="round"/>
+ <g stroke="#25966F" stroke-width="2.3" stroke-linecap="round">
+  <path d="M18 16h19M18 25h17m-17 8h17m-17 8h10M42 25h3m-3 8h3"/>
+ </g>
+ <circle cx="47" cy="47" r="13" fill="#25966F" stroke="#fff" stroke-width="2.5"/>
+ <path d="M42 40h10m-10 4h10m-9-4c7 0 7 8 0 8h-1l9 7" stroke="white" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

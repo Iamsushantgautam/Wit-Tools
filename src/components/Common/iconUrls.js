@@ -4,14 +4,19 @@ import chatgptToolsSvg from '../../assets/icon/chatgpt-tools.svg';
 import googleDriveSvg from '../../assets/icon/google-drive-downloader.svg';
 import imgCompressorSvg from '../../assets/icon/img-compressor.svg';
 import imgConverterSvg from '../../assets/icon/img-converter.svg';
+import imgColorExtractorSvg from '../../assets/icon/img-color-extractor.svg';
 import imgGeneratorSvg from '../../assets/icon/img-generator.svg';
 import imgOptimizerSvg from '../../assets/icon/img-optimizer.svg';
 import imgResizerSvg from '../../assets/icon/img-resizer.svg';
 import imgToPdfSvg from '../../assets/icon/img-to-pdf.svg';
 import imgUpscalerSvg from '../../assets/icon/img-upscaler.svg';
+import metadataEditorSvg from '../../assets/icon/metadata-editor.svg';
+import metadataRemoverSvg from '../../assets/icon/metadata-remover.svg';
+import metadataViewerSvg from '../../assets/icon/metadata-viewer.svg';
 import passportPhotoSvg from '../../assets/icon/passport-photo-maker.svg';
 import pdfCompressorSvg from '../../assets/icon/pdf-compressor.svg';
 import pdfMergeSvg from '../../assets/icon/pdf-merge.svg';
+import pdfPageArrangerSvg from '../../assets/icon/pdf-page-arranger.svg';
 import pdfPageNumberSvg from '../../assets/icon/pdf-page-number.svg';
 import pdfSecuritySvg from '../../assets/icon/pdf-security.svg';
 import pdfSplitSvg from '../../assets/icon/pdf-split.svg';
@@ -33,14 +38,19 @@ export const TOOL_ICON_URLS = {
     'google-drive-downloader': googleDriveSvg,
     'img-compressor': imgCompressorSvg,
     'img-converter': imgConverterSvg,
+    'img-color-extractor': imgColorExtractorSvg,
     'img-generator': imgGeneratorSvg,
     'img-optimizer': imgOptimizerSvg,
     'img-resizer': imgResizerSvg,
     'img-to-pdf': imgToPdfSvg,
     'img-upscaler': imgUpscalerSvg,
+    'metadata-editor': metadataEditorSvg,
+    'metadata-remover': metadataRemoverSvg,
+    'metadata-viewer': metadataViewerSvg,
     'passport-photo-maker': passportPhotoSvg,
     'pdf-compressor': pdfCompressorSvg,
     'pdf-merge': pdfMergeSvg,
+    'pdf-page-arranger': pdfPageArrangerSvg,
     'pdf-page-number': pdfPageNumberSvg,
     'pdf-security': pdfSecuritySvg,
     'pdf-split': pdfSplitSvg,

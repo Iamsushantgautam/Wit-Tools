@@ -1,14 +1,19 @@
 import React from 'react';
 import {
     IconMerge,
+    IconPdfArranger,
     IconSplit,
     IconPdfCompressor,
     IconImgCompressor,
     IconImgOptimizer,
     IconImgGenerator,
+    IconColorExtractor,
     IconImgResizer,
     IconPassportPhoto,
     IconSvgGenerator,
+    IconMetadataEditor,
+    IconMetadataRemover,
+    IconMetadataViewer,
     IconWitPin,
     IconPdfToWord,
     IconPptToPdf,
@@ -72,6 +77,7 @@ export const NAV_TOOL_CATEGORIES = [
         items: [
             { title: 'Merge PDF', path: '/pdf-merge', iconBadgeClass: 'badge-red', icon: <IconMerge /> },
             { title: 'Split PDF', path: '/pdf-split', iconBadgeClass: 'badge-red', icon: <IconSplit /> },
+            { title: 'Arrange PDF Pages', path: '/pdf-page-arranger', iconBadgeClass: 'badge-red', icon: <IconPdfArranger /> },
             { title: 'Compress PDF', path: '/pdf-compressor', iconBadgeClass: 'badge-red', icon: <IconPdfCompressor /> },
             { title: 'Image to PDF', path: '/img-to-pdf', iconBadgeClass: 'badge-red', icon: <IconImgToPdf /> },
             { title: 'Word to PDF', path: '/word-to-pdf', iconBadgeClass: 'badge-red', icon: <IconWordToPdf /> },
@@ -96,6 +102,8 @@ export const NAV_TOOL_CATEGORIES = [
             { title: 'Remove Background', path: '/bg-remover', iconBadgeClass: 'badge-cyan', icon: <IconBgRemover /> },
             { title: 'Image Upscaler', path: '/img-upscaler', iconBadgeClass: 'badge-cyan', icon: <IconImgUpscaler /> },
             { title: 'AI Image Generator', path: '/img-generator', iconBadgeClass: 'badge-cyan', icon: <IconImgGenerator /> },
+            { title: 'Color Extractor', path: '/img-color-extractor', iconBadgeClass: 'badge-cyan', icon: <IconColorExtractor /> },
+            { title: 'Add Watermark', path: '/watermark', iconBadgeClass: 'badge-cyan', icon: <IconWatermark /> },
             { title: 'Passport Photo Maker', path: '/passport-photo-maker', iconBadgeClass: 'badge-cyan', icon: <IconPassportPhoto /> }
         ]
     },
@@ -104,7 +112,9 @@ export const NAV_TOOL_CATEGORIES = [
         categoryTitle: 'UTILITIES & MEDIA',
         titleClass: 'title-purple',
         items: [
-            { title: 'Add Watermark', path: '/watermark', iconBadgeClass: 'badge-purple', icon: <IconWatermark /> },
+            { title: 'Metadata Remover', path: '/metadata-remover', iconBadgeClass: 'badge-purple', icon: <IconMetadataRemover /> },
+            { title: 'Metadata Editor', path: '/metadata-editor', iconBadgeClass: 'badge-purple', icon: <IconMetadataEditor /> },
+            { title: 'Metadata Viewer', path: '/metadata-viewer', iconBadgeClass: 'badge-purple', icon: <IconMetadataViewer /> },
             { title: 'QR Generator', path: '/qr-generator', iconBadgeClass: 'badge-purple', icon: <IconQr /> },
             { title: 'SVG Wave & Pattern', path: '/svg-generator', iconBadgeClass: 'badge-purple', icon: <IconSvgGenerator /> },
             { title: 'Video Screenshot', path: '/yt-screenshot', iconBadgeClass: 'badge-purple', icon: <IconVideo /> },

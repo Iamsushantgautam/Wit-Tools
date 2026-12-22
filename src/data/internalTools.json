@@ -129,16 +129,100 @@
     "isVisible": true
   },
   {
-    "id": "passport-photo-maker",
-    "title": "Passport Photo Maker",
-    "desc": "Create professional avatars with AI.",
-    "icon": "IconPassportPhoto",
-    "category": "Utility Tools",
-    "color": "icon-orange",
+    "id": "img-color-extractor",
+    "title": "Image Color Extractor",
+    "desc": "Extract dominant color palettes, HEX/RGB/HSL codes, and eyedropper swatches.",
+    "icon": "IconColorExtractor",
+    "category": "Image Tools",
+    "color": "icon-cyan",
     "tags": [
-      "AI",
-      "Avatar",
+      "Color",
+      "Palette",
+      "HEX",
+      "RGB",
+      "Eyedropper",
       "Image"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "watermark",
+    "title": "Watermark",
+    "desc": "Add stamps to your Photos & PDFs.",
+    "icon": "IconWatermark",
+    "category": "Image Tools",
+    "color": "icon-cyan",
+    "tags": [
+      "Watermark",
+      "Security",
+      "Branding",
+      "Image",
+      "PDF"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "metadata-remover",
+    "title": "Metadata Remover",
+    "desc": "Strip EXIF, GPS location, and hidden metadata from images & PDFs.",
+    "icon": "IconMetadataRemover",
+    "category": "Utility Tools",
+    "color": "icon-purple",
+    "tags": [
+      "Metadata",
+      "Remover",
+      "EXIF",
+      "GPS",
+      "Privacy",
+      "Strip"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "metadata-editor",
+    "title": "Metadata Editor",
+    "desc": "Edit EXIF tags, author, copyright, and PDF properties locally.",
+    "icon": "IconMetadataEditor",
+    "category": "Utility Tools",
+    "color": "icon-purple",
+    "tags": [
+      "Metadata",
+      "Editor",
+      "EXIF",
+      "Author",
+      "Copyright",
+      "PDF"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "metadata-viewer",
+    "title": "Metadata Viewer",
+    "desc": "Inspect EXIF, GPS coordinates, AI tags, and PDF properties with JSON export.",
+    "icon": "IconMetadataViewer",
+    "category": "Utility Tools",
+    "color": "icon-purple",
+    "tags": [
+      "Metadata",
+      "Viewer",
+      "Inspector",
+      "EXIF",
+      "GPS",
+      "JSON"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "qr-generator",
+    "title": "QR Generator",
+    "desc": "Generate custom QR codes instantly.",
+    "icon": "IconQr",
+    "category": "Utility Tools",
+    "color": "icon-purple",
+    "tags": [
+      "QR",
+      "Generator",
+      "Utility"
     ],
     "isVisible": true
   },
@@ -181,6 +265,23 @@
       "PDF",
       "Split",
       "Extract"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "pdf-page-arranger",
+    "title": "PDF Page Arranger",
+    "desc": "Reorder, rotate, duplicate, or delete PDF pages visually.",
+    "icon": "IconPdfArranger",
+    "category": "PDF Tools",
+    "color": "icon-red",
+    "tags": [
+      "PDF",
+      "Arrange",
+      "Reorder",
+      "Organize",
+      "Rotate",
+      "Delete"
     ],
     "isVisible": true
   },
@@ -288,30 +389,16 @@
     "isVisible": true
   },
   {
-    "id": "watermark",
-    "title": "Watermark",
-    "desc": "Add stamps to your Photos & PDFs.",
-    "icon": "IconWatermark",
+    "id": "passport-photo-maker",
+    "title": "Passport Photo Maker",
+    "desc": "Create professional avatars with AI.",
+    "icon": "IconPassportPhoto",
     "category": "Utility Tools",
-    "color": "icon-purple",
+    "color": "icon-orange",
     "tags": [
-      "Watermark",
-      "Security",
-      "Branding"
-    ],
-    "isVisible": true
-  },
-  {
-    "id": "qr-generator",
-    "title": "QR Generator",
-    "desc": "Generate custom QR codes instantly.",
-    "icon": "IconQr",
-    "category": "Utility Tools",
-    "color": "icon-purple",
-    "tags": [
-      "QR",
-      "Generator",
-      "Utility"
+      "AI",
+      "Avatar",
+      "Image"
     ],
     "isVisible": true
   },
