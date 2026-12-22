@@ -99,6 +99,36 @@
     "isVisible": true
   },
   {
+    "id": "img-upscaler",
+    "title": "Image Upscaler",
+    "desc": "AI super-resolution image upscaling up to 4x.",
+    "icon": "IconImage",
+    "category": "Image Tools",
+    "color": "icon-cyan",
+    "tags": [
+      "AI",
+      "Upscale",
+      "HD",
+      "Image"
+    ],
+    "isVisible": true
+  },
+  {
+    "id": "img-generator",
+    "title": "AI Image Generator",
+    "desc": "Generate studio images, ad creatives, and visuals from prompts.",
+    "icon": "IconImage",
+    "category": "Image Tools",
+    "color": "icon-purple",
+    "tags": [
+      "AI",
+      "Generate",
+      "Creative",
+      "Image"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "passport-photo-maker ",
     "title": "Passport Photo Maker",
     "desc": "Create professional avatars with AI.",

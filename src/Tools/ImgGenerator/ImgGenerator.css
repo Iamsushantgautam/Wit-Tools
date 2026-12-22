@@ -1,0 +1,761 @@
+.igen-page {
+  position: relative;
+  min-height: calc(100vh - 140px);
+  width: 100%;
+  background: #ffffff;
+  overflow: hidden;
+  padding: 56px 20px 72px;
+}
+
+.igen-ambient-glow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 460px;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 75% at 18% 0%, rgba(214, 200, 255, 0.52) 0%, rgba(214, 200, 255, 0) 70%),
+    radial-gradient(58% 75% at 84% 0%, rgba(251, 213, 236, 0.45) 0%, rgba(251, 213, 236, 0) 72%),
+    linear-gradient(180deg, rgba(244, 240, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
+  z-index: 0;
+}
+
+.igen-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.igen-hero {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.igen-hero-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #181b25;
+}
+
+/* Main Floating Prompt Composer */
+.igen-composer {
+  width: 100%;
+  max-width: 780px;
+  background: #ffffff;
+  border: 1px solid #e6e7f0;
+  border-radius: 22px;
+  padding: 18px 20px 14px;
+  box-shadow: 0 10px 30px rgba(24, 24, 52, 0.045);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.igen-composer:focus-within {
+  border-color: #d0d3e4;
+  box-shadow: 0 14px 36px rgba(24, 24, 52, 0.07);
+}
+
+.igen-composer.is-dragging {
+  border-color: var(--primary);
+  background: #fff9f9;
+}
+
+.igen-ref-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.igen-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid #e6e7f0;
+  background: #f8f8fc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #363a47;
+}
+
+.igen-ref-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.igen-ref-remove {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.igen-workflow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f2f1fb;
+  color: #4f46e5;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.igen-workflow-tag button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.igen-prompt-input {
+  width: 100%;
+  border: none;
+  outline: none !important;
+  resize: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1f2430;
+  min-height: 68px;
+  padding: 2px 0;
+}
+
+.igen-prompt-input::placeholder {
+  color: #8c91a1;
+}
+
+.igen-hidden-file {
+  display: none;
+}
+
+.igen-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.igen-bar-left,
+.igen-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Minimal Reference Image Upload Button */
+.igen-ref-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid #e5e6ef;
+  background: #ffffff;
+  color: #4b5063;
+  cursor: pointer;
+}
+
+/* Auto Dropdown Pill */
+.igen-mode-dropdown {
+  position: relative;
+}
+
+.igen-mode-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #e5e6ef;
+  background: #ffffff;
+  color: #262a36;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.igen-mode-trigger:hover,
+.igen-mode-trigger.is-open {
+  border-color: #c9ccdc;
+  background: #f9f9fd;
+}
+
+.igen-mode-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: 268px;
+  background: #ffffff;
+  border: 1px solid #e5e6ef;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 16px 38px rgba(17, 24, 39, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.igen-popover-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.igen-popover-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7c8192;
+}
+
+.igen-popover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.igen-popover-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.igen-popover-opt {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #ebecf3;
+  background: #fafafc;
+  color: #363a47;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.igen-popover-opt:hover {
+  border-color: #cfd2e3;
+  background: #f3f4fa;
+}
+
+.igen-popover-opt.is-active {
+  background: #181b25;
+  border-color: #181b25;
+  color: #ffffff;
+}
+
+/* Right Action Cluster */
+.igen-enhance-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #ececf4;
+  background: #f9f9fd;
+  color: #4b5063;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.igen-enhance-btn:hover:not(:disabled) {
+  border-color: #d6d8ea;
+  background: #f2f2fa;
+  color: #1f2430;
+}
+
+.igen-enhance-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.igen-mic-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #6c7282;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.igen-mic-btn:hover {
+  background: #f3f4fa;
+  color: #1f2430;
+}
+
+.igen-mic-btn.is-listening {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.igen-submit-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: #eef0f9;
+  color: #7b8098;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.igen-submit-btn.is-ready {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.igen-submit-btn.is-ready:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.igen-submit-btn:disabled:not(.is-ready) {
+  cursor: default;
+}
+
+.igen-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  animation: igen-spin 0.7s linear infinite;
+}
+
+@keyframes igen-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.igen-error-banner {
+  width: 100%;
+  max-width: 780px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.igen-error-banner button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Result Studio Output Section */
+.igen-studio-section {
+  width: 100%;
+  max-width: 960px;
+  margin-top: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.igen-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.igen-preview-stage {
+  width: 100%;
+}
+
+.igen-image-frame {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.igen-image-frame img {
+  max-width: 100%;
+  max-height: 540px;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  display: block;
+}
+
+.igen-wave-skeleton {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+  max-height: 480px;
+  border-radius: 16px;
+  border: 1px solid #e6e7f0;
+  background: #f8f8fc;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.igen-wave-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(241, 238, 255, 0) 0%,
+    rgba(229, 50, 45, 0.08) 38%,
+    rgba(139, 92, 246, 0.12) 55%,
+    rgba(241, 238, 255, 0) 100%
+  );
+  transform: translateX(-100%);
+  animation: igen-wave-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes igen-wave-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.igen-wave-bars {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+}
+
+.igen-wave-bars span {
+  width: 4px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--primary);
+  animation: igen-eq 1s ease-in-out infinite;
+}
+
+.igen-wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+.igen-wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+.igen-wave-bars span:nth-child(4) { animation-delay: 0.36s; }
+.igen-wave-bars span:nth-child(5) { animation-delay: 0.48s; }
+
+@keyframes igen-eq {
+  0%, 100% { height: 10px; opacity: 0.45; }
+  50% { height: 28px; opacity: 1; }
+}
+
+.igen-wave-skeleton p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4b5063;
+}
+
+.igen-result-meta {
+  background: #ffffff;
+  border: 1px solid #e6e7f0;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.igen-meta-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.igen-meta-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5b54e0;
+  background: #f1f0fd;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.igen-model-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1f2430;
+  background: #f3f4f8;
+  border: 1px solid #e5e7f0;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.igen-meta-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #181b25;
+}
+
+.igen-quick-adapt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.igen-adapt-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #5b606e;
+  margin-right: 4px;
+}
+
+.igen-export-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid #f0f1f6;
+}
+
+.igen-export-row {
+  display: flex;
+  gap: 8px;
+}
+
+.igen-filename-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #e2e4ee;
+  font-size: 0.85rem;
+  color: #1f2430;
+}
+
+.igen-format-select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e4ee;
+  background: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1f2430;
+}
+
+.igen-action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.igen-action-buttons > :first-child {
+  grid-column: 1 / -1;
+}
+
+.igen-history-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.igen-history-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.igen-history-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.igen-history-item {
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 2px solid #e5e7ef;
+  background: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.igen-history-item.is-active {
+  border-color: var(--primary);
+}
+
+.igen-history-item img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Preset Workflows Section */
+.igen-presets-section {
+  width: 100%;
+  margin-top: 52px;
+}
+
+.igen-presets-label {
+  margin: 0 0 22px;
+  text-align: center;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #4f5463;
+}
+
+.igen-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.igen-preset-card {
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease;
+}
+
+.igen-preset-card:hover {
+  transform: translateY(-3px);
+}
+
+.igen-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e7e8f1;
+  background: #f5f5fa;
+  position: relative;
+}
+
+.igen-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.igen-preset-card.is-selected .igen-thumb {
+  border-color: var(--primary);
+}
+
+.igen-preset-body h3 {
+  margin: 0 0 4px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #191c26;
+}
+
+.igen-preset-body p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #636877;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 960px) {
+  .igen-presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .igen-studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .igen-page {
+    padding: 34px 14px 48px;
+  }
+
+  .igen-hero {
+    margin-bottom: 24px;
+  }
+
+  .igen-composer {
+    padding: 14px 14px 12px;
+    border-radius: 18px;
+  }
+
+  .igen-presets-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .igen-mode-popover {
+    width: 240px;
+  }
+
+  .igen-enhance-btn span {
+    display: none;
+  }
+}

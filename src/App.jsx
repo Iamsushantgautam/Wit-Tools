@@ -21,6 +21,8 @@ const Feedback = lazy(() => import('./pages/Feedback/Feedback'));
 const ImgToPdf = lazy(() => import('./Tools/ImgToPdf/ImgToPdf'));
 const QrGenerator = lazy(() => import('./Tools/QrGenerator/QrGenerator'));
 const BgRemover = lazy(() => import('./Tools/BgRemover/BgRemover'));
+const ImgUpscaler = lazy(() => import('./Tools/ImgUpscaler/ImgUpscaler'));
+const ImgGenerator = lazy(() => import('./Tools/ImgGenerator/ImgGenerator'));
 const ImgCompressor = lazy(() => import('./Tools/ImgCompressor/ImgCompressor'));
 const PdfCompressor = lazy(() => import('./Tools/PdfCompressor/PdfCompressor'));
 const PdfMerge = lazy(() => import('./Tools/PdfMerge/PdfMerge'));
@@ -81,6 +83,8 @@ function App() {
             <Route path="/passport-photo-maker" element={<PassportPhotoMaker />} />
             <Route path="/qr-generator" element={<QrGenerator />} />
             <Route path="/bg-remover" element={<BgRemover />} />
+            <Route path="/img-upscaler" element={<ImgUpscaler />} />
+            <Route path="/img-generator" element={<ImgGenerator />} />
             <Route path="/pdf-to-img" element={<PdfToImg />} />
             <Route path="/pdf-page-number" element={<PdfPageNumber />} />
             <Route path="/yt-screenshot" element={<YTVideoScreenshot />} />

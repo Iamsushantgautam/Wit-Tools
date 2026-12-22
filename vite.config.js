@@ -3,6 +3,8 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { handleAiBgRequest } from './api/ai-bg.js'
+import { handleImgUpscaleRequest } from './api/img-upscale.js'
+import { handleImgGenerateRequest } from './api/img-generate.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -15,6 +17,16 @@ export default defineConfig(({ mode }) => {
         configureServer(server) {
           server.middlewares.use('/api/ai-bg', (req, res) =>
             handleAiBgRequest(req, res, env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY)
+          )
+          server.middlewares.use('/api/img-upscale', (req, res) =>
+            handleImgUpscaleRequest(req, res, {
+              cloudName: env.CLOUDINARY_CLOUD_NAME,
+              apiKey: env.CLOUDINARY_API_KEY,
+              apiSecret: env.CLOUDINARY_API_SECRET,
+            })
+          )
+          server.middlewares.use('/api/img-generate', (req, res) =>
+            handleImgGenerateRequest(req, res, env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY)
           )
         },
       },

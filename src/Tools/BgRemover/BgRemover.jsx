@@ -781,8 +781,9 @@ export default function BgRemover() {
                   : 'Background Removed'}
               </div>
               <div
-                className={`bgr-media-stage ${imageBackdrop.type === 'transparent' ? 'checkerboard' : ''
-                  } ${isProcessing || isGeneratingBg ? 'is-wave-active' : ''}`}
+                className={`bgr-media-stage ${
+                  isProcessing || !resultUrl ? 'bgr-stage-placeholder' : ''
+                } ${isProcessing || isGeneratingBg ? 'is-wave-active' : ''}`}
               >
                 {isProcessing ? (
                   <>
@@ -804,29 +805,29 @@ export default function BgRemover() {
                     </div>
                   </>
                 ) : resultUrl ? (
-                  <>
-                    <div
-                      className="bgr-composite-frame"
-                      style={
-                        imageBackdrop.type === 'color'
-                          ? { backgroundColor: imageBackdrop.color }
-                          : undefined
-                      }
-                    >
-                      {imageBackdrop.type === 'image' && imageBackdrop.url && (
-                        <img
-                          className="bgr-composite-bg"
-                          src={imageBackdrop.url}
-                          alt="Selected background"
-                        />
-                      )}
+                  <div
+                    className={`bgr-composite-frame ${
+                      imageBackdrop.type === 'transparent' ? 'checkerboard' : ''
+                    }`}
+                    style={
+                      imageBackdrop.type === 'color'
+                        ? { backgroundColor: imageBackdrop.color }
+                        : undefined
+                    }
+                  >
+                    {imageBackdrop.type === 'image' && imageBackdrop.url && (
                       <img
-                        className="bgr-composite-fg"
-                        src={resultUrl}
-                        alt="Removed background result"
-                        onLoad={handleCutoutLoad}
+                        className="bgr-composite-bg"
+                        src={imageBackdrop.url}
+                        alt="Selected background"
                       />
-                    </div>
+                    )}
+                    <img
+                      className="bgr-composite-fg"
+                      src={resultUrl}
+                      alt="Removed background result"
+                      onLoad={handleCutoutLoad}
+                    />
 
                     {isGeneratingBg && (
                       <div className="bgr-wave-overlay" role="status" aria-live="polite">
@@ -844,7 +845,7 @@ export default function BgRemover() {
                         </div>
                       </div>
                     )}
-                  </>
+                  </div>
                 ) : (
                   <div className="bgr-empty-result">
                     {error ? 'Could not generate result.' : 'Waiting to start...'}
@@ -902,18 +903,20 @@ export default function BgRemover() {
 
                 <div className="bgr-prompt-footer">
                   <div className="bgr-prompt-suggestions">
-                    {promptSuggestions.map((item) => (
-                      <button
-                        key={item.label}
-                        type="button"
-                        className={`bgr-suggestion-chip ${bgPrompt.trim() === item.prompt.trim() ? 'active' : ''
-                          }`}
-                        onClick={() => setBgPrompt(item.prompt)}
-                        disabled={isGeneratingBg}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
+                    {promptSuggestions.map((item) => {
+                      const isSelected = bgPrompt.trim() === item.prompt.trim();
+                      return (
+                        <Button
+                          key={item.label}
+                          variant={isSelected ? 'primary' : 'secondary'}
+                          size="sm"
+                          onClick={() => setBgPrompt(item.prompt)}
+                          disabled={isGeneratingBg}
+                        >
+                          {item.label}
+                        </Button>
+                      );
+                    })}
                   </div>
 
                   <Button
