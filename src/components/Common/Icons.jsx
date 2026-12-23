@@ -54,6 +54,10 @@ export const IconInvoiceGenerator = (props) => (
     <img src={TOOL_ICON_URLS['invoice-generator']} alt="Invoice Generator" style={imgIconStyle} {...props} />
 );
 
+export const IconMarkdownStudio = (props) => (
+    <img src={TOOL_ICON_URLS['markdown-studio']} alt="Markdown Generator and Viewer" style={imgIconStyle} {...props} />
+);
+
 export const IconMetadataEditor = (props) => (
     <img src={TOOL_ICON_URLS['metadata-editor']} alt="Metadata Editor" style={imgIconStyle} {...props} />
 );

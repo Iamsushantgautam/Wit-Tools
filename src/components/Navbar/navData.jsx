@@ -12,6 +12,7 @@ import {
     IconPassportPhoto,
     IconSvgGenerator,
     IconInvoiceGenerator,
+    IconMarkdownStudio,
     IconMetadataEditor,
     IconMetadataRemover,
     IconMetadataViewer,
@@ -119,6 +120,7 @@ export const NAV_TOOL_CATEGORIES = [
             { title: 'QR Generator', path: '/qr-generator', iconBadgeClass: 'badge-purple', icon: <IconQr /> },
             { title: 'SVG Wave & Pattern', path: '/svg-generator', iconBadgeClass: 'badge-purple', icon: <IconSvgGenerator /> },
             { title: 'Invoice Generator', path: '/invoice-generator', iconBadgeClass: 'badge-purple', icon: <IconInvoiceGenerator /> },
+            { title: 'Markdown & README Studio', path: '/markdown-studio', iconBadgeClass: 'badge-purple', icon: <IconMarkdownStudio /> },
             { title: 'Video Screenshot', path: '/yt-screenshot', iconBadgeClass: 'badge-purple', icon: <IconVideo /> },
             { title: 'Drive to Direct Download', path: '/google-drive-downloader', iconBadgeClass: 'badge-purple', icon: <IconCloud /> },
             { title: 'ChatGPT Secret Codes', path: '/chatgpt-tools', iconBadgeClass: 'badge-purple', icon: <IconChatgpt /> }

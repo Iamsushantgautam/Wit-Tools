@@ -6,6 +6,7 @@ import { handleAiBgRequest } from './api/ai-bg.js'
 import { handleImgUpscaleRequest } from './api/img-upscale.js'
 import { handleImgGenerateRequest } from './api/img-generate.js'
 import { handleCloudinaryBgRemoveRequest } from './api/cloudinary-bg-remove.js'
+import { handleMdAiRequest } from './api/md-ai.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -35,6 +36,9 @@ export default defineConfig(({ mode }) => {
           )
           server.middlewares.use('/api/img-generate', (req, res) =>
             handleImgGenerateRequest(req, res, env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY)
+          )
+          server.middlewares.use('/api/md-ai', (req, res) =>
+            handleMdAiRequest(req, res, env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY)
           )
         },
       },

@@ -389,6 +389,24 @@
     "isVisible": true
   },
   {
+    "id": "markdown-studio",
+    "title": "Markdown & README Studio",
+    "desc": "Generate modular READMEs, preview GitHub & local .md files, and use ready-made templates.",
+    "icon": "IconMarkdownStudio",
+    "category": "Utility Tools",
+    "color": "icon-blue",
+    "tags": [
+      "Markdown",
+      "MD",
+      "README",
+      "Viewer",
+      "Generator",
+      "Templates",
+      "GitHub"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "invoice-generator",
     "title": "Invoice Generator",
     "desc": "Create itemized business invoices with taxes, discounts, logo, and instant PDF export.",

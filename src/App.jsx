@@ -44,6 +44,7 @@ const PdfPageArranger = lazy(() => import('./Tools/PdfPageArranger/PdfPageArrang
 const YTVideoScreenshot = lazy(() => import('./Tools/YTVideoScreenshot/YTVideoScreenshot'));
 const SvgGenerator = lazy(() => import('./Tools/SvgGenerator/SvgGenerator'));
 const InvoiceGenerator = lazy(() => import('./Tools/InvoiceGenerator/InvoiceGenerator'));
+const MarkdownStudio = lazy(() => import('./Tools/MarkdownStudio/MarkdownStudio'));
 const PngToWebp = lazy(() => import('./Tools/PngToWebp/PngToWebp'));
 const MetadataRemover = lazy(() => import('./Tools/MetadataRemover/MetadataRemover'));
 const MetadataEditor = lazy(() => import('./Tools/MetadataEditor/MetadataEditor'));
@@ -108,6 +109,12 @@ function App() {
             <Route path="/yt-screenshot" element={<YTVideoScreenshot />} />
             <Route path="/svg-generator" element={<SvgGenerator />} />
             <Route path="/invoice-generator" element={<InvoiceGenerator />} />
+            <Route path="/markdown-studio" element={<MarkdownStudio key="viewer" initialMode="viewer" />} />
+            <Route path="/readme-viewer" element={<MarkdownStudio key="viewer-route" initialMode="viewer" />} />
+            <Route path="/markdown-viewer" element={<MarkdownStudio key="viewer-alias" initialMode="viewer" />} />
+            <Route path="/md-generator" element={<MarkdownStudio key="generator" initialMode="generator" />} />
+            <Route path="/readme-generator" element={<MarkdownStudio key="generator-alias" initialMode="generator" />} />
+            <Route path="/md-templates" element={<MarkdownStudio key="templates" initialMode="templates" />} />
             <Route path="/png-to-webp" element={<PngToWebp />} />
             <Route path="/metadata-remover" element={<MetadataRemover />} />
             <Route path="/metadata-editor" element={<MetadataEditor />} />
