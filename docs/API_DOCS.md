@@ -1,93 +1,86 @@
-# API Documentation
+# API & Routes Documentation
 
 ## Overview
 
-Wit Tools is primarily a **client-side application**. It has **no custom backend API**. All file processing happens in the browser using JavaScript libraries. There are only two external API integrations:
+Wit Tools executes most file processing directly in the browser. For AI generation, cloud upscaling, and background removal, it includes serverless HTTP handlers under `api/` (also wired into Vite dev middleware in `vite.config.js`) alongside external integrations.
 
 ---
 
-## External API Calls
+## Internal API Endpoints (`/api/*`)
 
-### 1. remove.bg — Background Removal
-
-| Field | Value |
-|-------|-------|
-| **Method** | `POST` |
-| **URL** | `https://api.remove.bg/v1.0/removebg` |
-| **Used By** | `src/Tools/BgRemover/BgRemover.jsx` |
-| **Purpose** | Remove background from uploaded image |
-| **Auth** | `X-Api-Key` header (from `VITE_REMOVE_BG_API_KEY` env var) |
-| **Input** | `FormData` with `image_file` (blob) and `size: 'auto'` |
-| **Output** | Image blob (PNG with transparent background) |
-| **Error Codes** | `402` = credits exhausted, `401/403` = invalid API key |
-
-### 2. FormSubmit.co — Contact/Feedback Forms
-
-| Field | Value |
-|-------|-------|
-| **Method** | `POST` |
-| **URL** | `https://formsubmit.co/<email-hash>` |
-| **Used By** | `src/pages/Contact/Contact.jsx`, `src/pages/Feedback/Feedback.jsx` |
-| **Purpose** | Submit contact/feedback form data via email |
-| **Input** | Form fields (name, email, message) |
-| **Output** | Redirect / success response |
+| Endpoint | Handler | Env Vars Required | Purpose |
+|----------|---------|-------------------|---------|
+| `POST /api/md-ai` | `api/md-ai.js` | `GEMINI_API_KEY` | Gemini AI writing/formatting assistant for Markdown Studio |
+| `POST /api/shopify-liquid-ai` | `api/shopify-liquid-ai.js` | `GEMINI_API_KEY` | Gemini AI section code assistant for Shopify Liquid Playground |
+| `POST /api/img-generate` | `api/img-generate.js` | `GEMINI_API_KEY` | AI image generation for ImgGenerator |
+| `POST /api/ai-bg` | `api/ai-bg.js` | `GEMINI_API_KEY` | AI background generation helper |
+| `POST /api/img-upscale` | `api/img-upscale.js` | `CLOUDINARY_*` | Image upscaling via Cloudinary |
+| `POST /api/cloudinary-bg-remove` | `api/cloudinary-bg-remove.js` | `CLOUDINARY_*` | Cloudinary background removal |
+| `POST /api/bg-remove` | `api/bg-remove.js` (Vite proxy -> ClearBackdrop) | `CLEARBACKDROP_API_KEY` | Background removal via ClearBackdrop |
 
 ---
 
-## Client-Side Routes (All Pages)
+## External API Integrations
 
-### Tool Routes
+| Service | Purpose | Used By |
+|---------|---------|---------|
+| `https://api.remove.bg/v1.0/removebg` | Passport photo background removal (`VITE_REMOVE_BG_API_KEY`) | `PassportPhotoMaker.jsx` |
+| `https://formsubmit.co/*` | Contact & feedback email form submissions | `Contact.jsx`, `Feedback.jsx` |
+| `https://t2.gstatic.com/faviconV2` | Direct cached external tool/app favicons (no `301` redirect) | `src/utils/faviconCache.js` via `Favicon.jsx` |
 
+---
+
+## Client-Side Routes (`src/App.jsx`)
+
+### Utility & Tool Routes
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/` | `Home` | Landing page with tool grid & search |
+| `/` | `Home` | Tool hub with search & progressive batch rendering |
 | `/img-to-pdf` | `ImgToPdf` | Convert images to PDF |
 | `/img-resizer` | `ImgResizer` | Resize images to custom dimensions |
-| `/img-optimizer` | `ImgOptimizer` | Resize + compress images in one step |
+| `/img-optimizer` | `ImgOptimizer` | Combined resize + compression |
 | `/img-compressor` | `ImgCompressor` | Compress image file size |
-| `/img-converter` | `ImgConverter` | Convert image format (JPG, PNG, WebP) |
-| `/png-to-webp` | `PngToWebp` | Bulk PNG → WebP with comparison |
-| `/bg-remover` | `BgRemover` | AI background removal (remove.bg) |
+| `/img-converter` | `ImgConverter` | Convert image formats |
+| `/img-upscaler` | `ImgUpscaler` | AI/cloud image upscaling |
+| `/img-generator` | `ImgGenerator` | AI image generator |
+| `/img-color-extractor`, `/image-color-extractor` | `ImageColorExtractor` | Extract color palettes from images |
+| `/png-to-webp` | `PngToWebp` | Bulk PNG to WebP converter |
+| `/bg-remover` | `BgRemover` | Background remover |
 | `/passport-photo-maker` | `PassportPhotoMaker` | Passport/profile photo maker |
-| `/pdf-compressor` | `PdfCompressor` | Compress PDF file size |
-| `/pdf-merge` | `PdfMerge` | Merge multiple PDFs |
-| `/pdf-split` | `PdfSplit` | Split PDF into parts |
-| `/pdf-page-number` | `PdfPageNumber` | Add page numbers to PDF |
-| `/pdf-security` | `PdfSecurity` | Lock/unlock PDF with password |
+| `/pdf-compressor` | `PdfCompressor` | Compress PDF size |
+| `/pdf-merge` | `PdfMerge` | Merge PDFs |
+| `/pdf-split` | `PdfSplit` | Split PDFs |
+| `/pdf-page-number` | `PdfPageNumber` | Add page numbers to PDFs |
+| `/pdf-page-arranger`, `/pdf-organizer` | `PdfPageArranger` | Reorder/delete PDF pages |
+| `/pdf-security` | `PdfSecurity` | Lock/unlock PDFs |
 | `/pdf-to-img` | `PdfToImg` | Convert PDF pages to images |
-| `/watermark` | `Watermark` | Add watermark to images/PDFs |
+| `/pdf-to-word` | `PdfToWord` | Convert PDF to Word |
+| `/pdf-to-markdown` | `PdfToMarkdown` | Convert PDF to Markdown |
+| `/word-to-pdf` | `WordToPdf` | Convert Word documents to PDF |
+| `/ppt-to-pdf` | `PptToPdf` | Convert PowerPoint decks to PDF |
+| `/watermark` | `Watermark` | Add watermarks to images/PDFs |
 | `/qr-generator` | `QrGenerator` | Generate QR codes |
 | `/yt-screenshot` | `YTVideoScreenshot` | Capture video frame screenshots |
-| `/svg-generator` | `SvgGenerator` | SVG wave & pattern studio |
-| `/google-drive-downloader` | `GooglDriveLinkConvertTODownoaldable` | Google Drive direct link |
+| `/svg-generator` | `SvgGenerator` | SVG pattern/wave generator |
+| `/invoice-generator` | `InvoiceGenerator` | Generate downloadable PDF invoices |
+| `/metadata-viewer` | `MetadataViewer` | Inspect file/image EXIF metadata |
+| `/metadata-editor` | `MetadataEditor` | Edit file/image metadata |
+| `/metadata-remover` | `MetadataRemover` | Strip file/image EXIF metadata |
+| `/google-drive-downloader` | `GooglDriveLinkConvertTODownoaldable` | Direct Google Drive download link generator |
+| `/markdown-studio`, `/readme-viewer`, `/markdown-viewer` | `MarkdownStudio` | Fullscreen Markdown viewer & studio |
+| `/md-generator`, `/readme-generator` | `MarkdownStudio` | 3-column Markdown generator + Gemini AI |
+| `/md-templates` | `MarkdownStudio` | Prebuilt Markdown templates |
 
-### Page Routes
-
+### Shopify & Resource Routes
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/about` | `About` | About the platform |
-| `/founder` | `Founder` | Developer profile |
-| `/faq` | `Faq` | FAQ page |
-| `/contact` | `Contact` | Contact form |
-| `/feedback` | `Feedback` | User feedback form |
-| `/coming-soon` | `ComingSoon` | Placeholder for upcoming tools |
-| `/privacy` | `PrivacyPolicy` | Privacy policy |
-| `/terms` | `Terms` | Terms of service |
-| `/shopify-dev` | `ShopifyDev` | Shopify AI prompts |
-| `/shopify-apps` | `ShopifyApps` | Shopify apps directory |
-| `/chatgpt-tools` | `ChatGPTTools` | ChatGPT secret codes |
-| `/chatgpt-secret-codes` | `ChatGPTTools` | Alias for chatgpt-tools |
-| `/witpin` | `WitPin` | WitPin extension landing page |
-| `*` | `NotFound` | 404 page |
+| `/shopify-liquid-playground`, `/liquid-playground` | `ShopifyLiquidPlayground` | Client-side Liquid section editor, schema customizer & live preview |
+| `/shopify-sections` | `ShopifySections` | Free Shopify Online Store 2.0 sections library |
+| `/shopify-sections/:slug` | `ShopifySectionDetails` | Section details, 4-step install guide, tips, FAQ & `.liquid` viewer |
+| `/shopify-dev` | `ShopifyDev` | Copyable Shopify AI prompts |
+| `/shopify-apps` | `ShopifyApps` | Paginated (`?page=`) Shopify apps directory |
+| `/chatgpt-tools`, `/chatgpt-secret-codes` | `ChatGPTTools` | ChatGPT slash commands & prompt library |
+| `/witpin` | `WitPin` | WitPin browser extension landing page |
 
----
-
-## External Services Used
-
-| Service | Purpose | Config Location |
-|---------|---------|----------------|
-| **Vercel** | Hosting + Analytics | `vercel.json`, `@vercel/analytics` in `App.jsx` |
-| **remove.bg** | Background removal API | `.env` → `VITE_REMOVE_BG_API_KEY` |
-| **FormSubmit.co** | Email form submissions | Hardcoded in Contact/Feedback components |
-| **Google Fonts** | Poppins + Inter fonts | `App.css` import |
-| **Google Favicons** | External tool favicons | `ToolCard.jsx` dynamic URL |
+### Informational & Legal Routes
+`/about`, `/founder`, `/faq`, `/contact`, `/feedback`, `/coming-soon`, `/privacy`, `/terms`, `*` (`NotFound`)

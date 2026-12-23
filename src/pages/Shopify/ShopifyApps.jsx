@@ -1,5 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Check, ChevronLeft, ChevronRight, Copy, Search, SlidersHorizontal, X } from 'lucide-react';
+import Button from '../../components/Common/Button/Button';
+import Favicon from '../../components/Common/Favicon/Favicon';
+import { extractDomain } from '../../utils/faviconCache';
 import './ShopifyApps.css';
+
+const APPS_PER_PAGE = 9;
 
 const SappsDropdown = ({ label, value, options, onChange }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -49,23 +56,24 @@ const SappsDropdown = ({ label, value, options, onChange }) => {
     );
 };
 
-const APP_CATEGORIES_META = {
-    'All': { icon: '🛍️', color: '#008060' },
-    'Page Builders': { icon: '🎨', color: '#3b82f6' },
-    'Marketing': { icon: '📣', color: '#f59e0b' },
-    'Social Proof': { icon: '⭐', color: '#ec4899' },
-    'SEO & Speed': { icon: '⚡', color: '#8b5cf6' },
-    'Subscriptions & Upsell': { icon: '🚀', color: '#06b6d4' },
-    'Customer Support': { icon: '💬', color: '#10b981' },
-    'Shipping & Delivery': { icon: '📦', color: '#f43f5e' },
-    'Inventory & Wholesale': { icon: '🏭', color: '#047857' },
-    'Data & Operations': { icon: '📊', color: '#6366f1' }
-};
-
 const ShopifyApps = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState('');
     const [activeCategory, setActiveCategory] = useState('All');
+    const [copiedId, setCopiedId] = useState(null);
     const [toast, setToast] = useState({ show: false, message: '' });
+    const toastTimerRef = useRef(null);
+    const copyTimerRef = useRef(null);
+
+    const rawPageParam = Number.parseInt(searchParams.get('page') || '1', 10);
+    const urlPage = Number.isFinite(rawPageParam) && rawPageParam >= 1 ? rawPageParam : 1;
+
+    useEffect(() => {
+        return () => {
+            if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        };
+    }, []);
     
     // Advanced Filters State
     const [showFilters, setShowFilters] = useState(false);
@@ -550,66 +558,114 @@ const ShopifyApps = () => {
             }
         });
 
-    const triggerToast = (appName) => {
-        setToast({ show: true, message: `Copied "${appName}" to clipboard!` });
+    const activeFilterCount =
+        (priceFilter !== 'All' ? 1 : 0) +
+        (ratingFilter !== 'All' ? 1 : 0) +
+        (sortBy !== 'Reviews' ? 1 : 0);
+
+    const totalPages = Math.max(1, Math.ceil(filteredApps.length / APPS_PER_PAGE));
+    const safePage = Math.min(urlPage, totalPages);
+    const startIndex = (safePage - 1) * APPS_PER_PAGE;
+    const paginatedApps = filteredApps.slice(startIndex, startIndex + APPS_PER_PAGE);
+
+    const resetPageToFirst = () => {
+        if (!searchParams.has('page')) return;
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete('page');
+        setSearchParams(nextParams, { replace: true });
+    };
+
+    const handlePageChange = (page) => {
+        const next = Math.max(1, Math.min(page, totalPages));
+        if (next === safePage) return;
+
+        const nextParams = new URLSearchParams(searchParams);
+        if (next === 1) {
+            nextParams.delete('page');
+        } else {
+            nextParams.set('page', String(next));
+        }
+        setSearchParams(nextParams);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const triggerToast = (appName, appId) => {
         navigator.clipboard.writeText(appName);
-        setTimeout(() => setToast({ show: false, message: '' }), 2500);
+        if (appId) {
+            setCopiedId(appId);
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+            copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
+        }
+        setToast({ show: true, message: `Copied "${appName}" to clipboard!` });
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => setToast({ show: false, message: '' }), 2500);
     };
 
     return (
         <div className="sapps-container">
             {/* ── Notification Toast ── */}
             <div className={`sapps-toast ${toast.show ? 'show' : ''}`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+                <Check size={16} aria-hidden="true" />
                 {toast.message}
             </div>
 
-            {/* ── Hero section ── */}
-            <div className="sapps-hero">
+            {/* ── Header Section ── */}
+            <header className="sapps-hero">
                 <div className="sapps-hero-inner">
                     <div className="sapps-hero-top">
-                        <div className="sapps-hero-left">
-                            <div className="sapps-hero-badges">
-                                <span className="sapps-badge-green">
-                                    <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5" /></svg>
-                                    Shopify App Hub
-                                </span>
-                                <span className="sapps-badge-count">{filteredApps.length} app{filteredApps.length !== 1 ? 's' : ''}</span>
-                            </div>
+                        <div className="sapps-hero-head">
+                            <span className="sapps-hero-kicker">
+                                Shopify App Hub
+                            </span>
                             <h1 className="sapps-hero-title">
-                                Best Apps for <span className="sapps-title-glow">Shopify Builders</span>
+                                Best Apps for Shopify Builders
                             </h1>
                             <p className="sapps-hero-subtitle">
                                 Handpicked, high-conversion apps designed to supercharge your design, automation, speed, and revenues.
                             </p>
                         </div>
-                        
+
                         <div className="sapps-search-row">
                             <div className="sapps-search-wrap">
-                                <svg className="sapps-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                                <Search size={15} className="sapps-search-ico" aria-hidden="true" />
                                 <input
+                                    type="search"
                                     className="sapps-search"
-                                    placeholder="Search apps…"
+                                    placeholder="Search apps..."
+                                    aria-label="Search Shopify apps"
                                     value={search}
-                                    onChange={e => setSearch(e.target.value)}
+                                    onChange={e => {
+                                        setSearch(e.target.value);
+                                        resetPageToFirst();
+                                    }}
                                 />
                                 {search && (
-                                    <button className="sapps-clear" onClick={() => setSearch('')}>
-                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                                    <button
+                                        type="button"
+                                        className="sapps-clear"
+                                        aria-label="Clear search"
+                                        onClick={() => {
+                                            setSearch('');
+                                            resetPageToFirst();
+                                        }}
+                                    >
+                                        <X size={12} aria-hidden="true" />
                                     </button>
                                 )}
                             </div>
-                            <button 
+
+                            <button
+                                type="button"
                                 className={`sapps-filter-toggle ${showFilters ? 'active' : ''}`}
                                 onClick={() => setShowFilters(!showFilters)}
+                                aria-expanded={showFilters}
                                 title="Toggle advanced filters"
                             >
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                    <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 12h6" />
-                                </svg>
-                                Filters
+                                <SlidersHorizontal size={15} aria-hidden="true" />
+                                <span>Filters</span>
+                                {activeFilterCount > 0 && (
+                                    <span className="sapps-filter-count">{activeFilterCount}</span>
+                                )}
                             </button>
                         </div>
                     </div>
@@ -617,91 +673,99 @@ const ShopifyApps = () => {
                     {/* ── Advanced Filters Drawer ── */}
                     {showFilters && (
                         <div className="sapps-filters-drawer">
-                            <SappsDropdown 
+                            <SappsDropdown
                                 label="Pricing Structure"
                                 value={priceFilter}
                                 options={priceOptions}
-                                onChange={setPriceFilter}
+                                onChange={(val) => {
+                                    setPriceFilter(val);
+                                    resetPageToFirst();
+                                }}
                             />
-                            <SappsDropdown 
+                            <SappsDropdown
                                 label="Rating Requirement"
                                 value={ratingFilter}
                                 options={ratingOptions}
-                                onChange={setRatingFilter}
+                                onChange={(val) => {
+                                    setRatingFilter(val);
+                                    resetPageToFirst();
+                                }}
                             />
-                            <SappsDropdown 
+                            <SappsDropdown
                                 label="Sort Directory"
                                 value={sortBy}
                                 options={sortOptions}
-                                onChange={setSortBy}
+                                onChange={(val) => {
+                                    setSortBy(val);
+                                    resetPageToFirst();
+                                }}
                             />
                         </div>
                     )}
 
-                    <div className="sapps-tags">
+                    <nav className="sapps-tags" aria-label="App categories">
                         {categories.map(cat => {
-                            const info = APP_CATEGORIES_META[cat] || { icon: '🛍️', color: '#008060' };
                             const isActive = activeCategory === cat;
                             return (
                                 <button
                                     key={cat}
+                                    type="button"
                                     className={`sapps-tag ${isActive ? 'active' : ''}`}
-                                    onClick={() => setActiveCategory(cat)}
-                                    style={isActive ? {
-                                        background: info.color,
-                                        borderColor: info.color,
-                                        color: '#fff',
-                                        boxShadow: `0 2px 8px ${info.color}33`
-                                    } : {}}
+                                    aria-pressed={isActive}
+                                    onClick={() => {
+                                        setActiveCategory(cat);
+                                        resetPageToFirst();
+                                    }}
                                 >
-                                    {info.icon} {cat}
+                                    {cat}
                                 </button>
                             );
                         })}
-                    </div>
+                    </nav>
                 </div>
-            </div>
+            </header>
 
             {/* ── Main Apps Grid ── */}
             <main className="sapps-grid-wrapper">
-                <div className="sapps-results-count">
-                    Found <strong>{filteredApps.length}</strong> top-performing Shopify app{filteredApps.length !== 1 ? 's' : ''}
-                </div>
-
                 {filteredApps.length === 0 ? (
                     <div className="sapps-empty-state">
-                        <span className="sapps-empty-icon">🔍</span>
                         <h3>No Apps Match Your Query</h3>
                         <p>Try searching for a different category or clearing your current text search filter.</p>
-                        <button className="btn-primary" onClick={() => { 
-                            setSearch(''); 
-                            setActiveCategory('All'); 
-                            setPriceFilter('All');
-                            setRatingFilter('All');
-                            setSortBy('Reviews');
-                        }}>
+                        <Button
+                            variant="primary"
+                            size="md"
+                            onClick={() => {
+                                setSearch('');
+                                setActiveCategory('All');
+                                setPriceFilter('All');
+                                setRatingFilter('All');
+                                setSortBy('Reviews');
+                                resetPageToFirst();
+                            }}
+                        >
                             Clear All Filters
-                        </button>
+                        </Button>
                     </div>
                 ) : (
-                    <div className="sapps-grid">
-                        {filteredApps.map(app => (
+                    <>
+                        <div className="sapps-grid">
+                            {paginatedApps.map(app => (
                             <article key={app.id} className="sapps-card">
                                 <div className="sapps-card-header">
                                     <div className={`sapps-icon-box ${app.color}`}>
-                                        <img
-                                            src={`https://www.google.com/s2/favicons?domain=${new URL(app.link).hostname}&sz=64`}
+                                        <Favicon
+                                            domain={extractDomain(app.link)}
                                             alt={app.name}
                                             className="sapps-favicon"
-                                            onError={(e) => { e.target.style.display = 'none'; }}
+                                            size={64}
                                         />
                                     </div>
                                     <div className="sapps-title-area">
                                         <div className="sapps-meta-row">
-                                            <span className="sapps-tag sapps-category-badge">{app.category}</span>
+                                            <span className="sapps-category-badge">{app.category}</span>
                                             <span className="sapps-rating-badge">★ {app.rating} <small>({app.reviews})</small></span>
                                         </div>
-                                        <h3 className="sapps-app-name" onClick={() => triggerToast(app.name)} title="Click to copy name">
+                                        <h3 className="sapps-app-name" onClick={() => triggerToast(app.name, app.id)} title="Click to copy name">
                                             {app.name}
                                         </h3>
                                     </div>
@@ -709,36 +773,82 @@ const ShopifyApps = () => {
 
                                 <div className="sapps-card-body">
                                     <p className="sapps-app-desc">{app.desc}</p>
-                                    
+
                                     <div className="sapps-highlight-box">
-                                        <strong>⭐ Why it's the best:</strong>
+                                        <strong>Why it&apos;s the best:</strong>
                                         <p>{app.whyBest}</p>
                                     </div>
 
                                     <div className="sapps-badges-row">
-                                        <span className="sapps-badge-benefit">✓ {app.benefit}</span>
-                                        <span className="sapps-badge-price">💰 {app.price}</span>
+                                        <span className="sapps-badge-benefit">{app.benefit}</span>
+                                        <span className="sapps-badge-price">{app.price}</span>
                                     </div>
                                 </div>
 
                                 <footer className="sapps-card-footer">
-                                    <button className="sapps-copy-name-btn" onClick={() => triggerToast(app.name)}>
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                            <rect x="9" y="9" width="13" height="13" rx="2" />
-                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                                        </svg>
-                                        Copy Name
-                                    </button>
-                                    <a href={app.link} target="_blank" rel="noopener noreferrer" className="sapps-visit-btn">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className={`sapps-footer-btn sapps-copy-btn ${copiedId === app.id ? 'is-copied' : ''}`}
+                                        onClick={() => triggerToast(app.name, app.id)}
+                                        icon={copiedId === app.id ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                                    >
+                                        {copiedId === app.id ? 'Copied!' : 'Copy Name'}
+                                    </Button>
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        href={app.link}
+                                        className="sapps-footer-btn"
+                                    >
                                         Visit App Store
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
-                                        </svg>
-                                    </a>
+                                    </Button>
                                 </footer>
                             </article>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+
+                        {totalPages > 1 && (
+                            <nav className="sapps-pagination" aria-label="Apps pagination">
+                                <button
+                                    type="button"
+                                    className="sapps-page-btn sapps-page-nav"
+                                    onClick={() => handlePageChange(safePage - 1)}
+                                    disabled={safePage === 1}
+                                    aria-label="Previous page"
+                                >
+                                    <ChevronLeft size={16} aria-hidden="true" />
+                                    <span>Previous</span>
+                                </button>
+
+                                <div className="sapps-page-numbers">
+                                    {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
+                                        <button
+                                            key={page}
+                                            type="button"
+                                            className={`sapps-page-btn ${page === safePage ? 'is-active' : ''}`}
+                                            onClick={() => handlePageChange(page)}
+                                            aria-current={page === safePage ? 'page' : undefined}
+                                            aria-label={`Page ${page}`}
+                                        >
+                                            {page}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="sapps-page-btn sapps-page-nav"
+                                    onClick={() => handlePageChange(safePage + 1)}
+                                    disabled={safePage === totalPages}
+                                    aria-label="Next page"
+                                >
+                                    <span>Next</span>
+                                    <ChevronRight size={16} aria-hidden="true" />
+                                </button>
+                            </nav>
+                        )}
+                    </>
                 )}
             </main>
         </div>

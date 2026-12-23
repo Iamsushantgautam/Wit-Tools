@@ -1,0 +1,205 @@
+{%- assign s = section.settings -%}
+
+{%- style -%}
+  #section-{{ section.id }} {
+    background: {{ s.background_color }};
+    color: {{ s.text_color }};
+    margin-top: {{ s.margin_top }}px;
+    margin-bottom: {{ s.margin_bottom }}px;
+    padding: {{ s.padding_top }}px 20px {{ s.padding_bottom }}px;
+  }
+
+  #section-{{ section.id }} .slc-wrap {
+    max-width: {{ s.container_width }}px;
+    margin: 0 auto;
+  }
+
+  #section-{{ section.id }} .slc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  #section-{{ section.id }} .slc-heading {
+    margin: 0;
+    font-size: {{ s.heading_size }}px;
+    font-weight: 800;
+  }
+
+  #section-{{ section.id }} .slc-nav {
+    display: inline-flex;
+    gap: 8px;
+  }
+
+  #section-{{ section.id }} .slc-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid {{ s.border_color }};
+    background: {{ s.card_bg }};
+    color: {{ s.text_color }};
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #section-{{ section.id }} .slc-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - ({{ s.visible_desktop | minus: 1 }} * 16px)) / {{ s.visible_desktop }});
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  #section-{{ section.id }} .slc-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #section-{{ section.id }} .slc-item {
+    scroll-snap-align: start;
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.border_color }};
+    border-radius: {{ s.border_radius }}px;
+    height: {{ s.logo_box_height }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-decoration: none;
+    color: inherit;
+    opacity: {{ s.logo_opacity | divided_by: 100.0 }};
+    transition: opacity 0.2s ease;
+  }
+
+  #section-{{ section.id }} .slc-item:hover {
+    opacity: 1;
+  }
+
+  #section-{{ section.id }} .slc-item img {
+    max-width: 100%;
+    max-height: {{ s.logo_max_height }}px;
+    object-fit: contain;
+    {% if s.grayscale %}filter: grayscale(100%);{% endif %}
+  }
+
+  #section-{{ section.id }} .slc-wordmark {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  {% unless s.show_desktop %}
+  @media (min-width: 768px) { #section-{{ section.id }} { display: none; } }
+  {% endunless %}
+
+  @media (max-width: 767px) {
+    {% unless s.show_mobile %}
+    #section-{{ section.id }} { display: none; }
+    {% endunless %}
+
+    #section-{{ section.id }} .slc-track {
+      grid-auto-columns: calc((100% - 16px) / 2);
+    }
+  }
+{%- endstyle -%}
+
+<section id="section-{{ section.id }}" class="slc-section">
+  <div class="slc-wrap">
+    <div class="slc-head">
+      {% if s.heading != blank %}
+        <h2 class="slc-heading">{{ s.heading }}</h2>
+      {% endif %}
+      {% if s.show_arrows %}
+        <div class="slc-nav">
+          <button type="button" class="slc-nav-btn slc-prev" aria-label="Scroll logos left">&lsaquo;</button>
+          <button type="button" class="slc-nav-btn slc-next" aria-label="Scroll logos right">&rsaquo;</button>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="slc-track">
+      {% for block in section.blocks %}
+        <a href="{{ block.settings.link | default: '#' }}" class="slc-item" {{ block.shopify_attributes }}>
+          {% if block.settings.logo != blank %}
+            {{ block.settings.logo | image_url: width: 320 | image_tag: alt: block.settings.name }}
+          {% else %}
+            <span class="slc-wordmark">{{ block.settings.name }}</span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    var root = document.getElementById('section-{{ section.id }}');
+    if (!root) return;
+    var track = root.querySelector('.slc-track');
+    var prev = root.querySelector('.slc-prev');
+    var next = root.querySelector('.slc-next');
+    if (track && prev && next) {
+      prev.addEventListener('click', function() {
+        track.scrollBy({ left: -260, behavior: 'smooth' });
+      });
+      next.addEventListener('click', function() {
+        track.scrollBy({ left: 260, behavior: 'smooth' });
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Logo List Carousel",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured in Leading Press" },
+    { "type": "range", "id": "visible_desktop", "label": "Logos visible on desktop", "min": 3, "max": 6, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show navigation arrows", "default": true },
+    { "type": "checkbox", "id": "grayscale", "label": "Grayscale uploaded logos", "default": true },
+    { "type": "range", "id": "logo_opacity", "label": "Default logo opacity", "min": 40, "max": 100, "step": 5, "unit": "%", "default": 80 },
+    { "type": "range", "id": "logo_box_height", "label": "Logo box height", "min": 64, "max": 140, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "logo_max_height", "label": "Max logo image height", "min": 24, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#f6f7fb" },
+    { "type": "color", "id": "card_bg", "label": "Logo tile background", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#e2e8f0" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#18181e" },
+    { "type": "range", "id": "heading_size", "label": "Heading font size", "min": 18, "max": 36, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "border_radius", "label": "Tile border radius", "min": 0, "max": 20, "step": 2, "unit": "px", "default": 10 },
+    { "type": "range", "id": "container_width", "label": "Max width", "min": 960, "max": 1440, "step": 20, "unit": "px", "default": 1200 },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 16, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 16, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "show_desktop", "label": "Show on desktop", "default": true },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Brand Logo",
+      "settings": [
+        { "type": "image_picker", "id": "logo", "label": "Logo image" },
+        { "type": "text", "id": "name", "label": "Brand name fallback", "default": "ATELIER" },
+        { "type": "url", "id": "link", "label": "Optional link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Logo List Carousel",
+      "blocks": [
+        { "type": "logo", "settings": { "name": "ATELIER" } },
+        { "type": "logo", "settings": { "name": "NORDIC" } },
+        { "type": "logo", "settings": { "name": "MONOCLE" } },
+        { "type": "logo", "settings": { "name": "STUDIO" } },
+        { "type": "logo", "settings": { "name": "ESSENTIAL" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

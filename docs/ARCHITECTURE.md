@@ -7,96 +7,76 @@ graph TB
     subgraph Client["Browser (Client-Side SPA)"]
         UI["React 19 UI Layer"]
         Router["React Router v7"]
-        Tools["Tool Components<br/>19 tools"]
-        Components["Shared Components<br/>Button, Upload, ToolCard, etc."]
-        Hooks["Custom Hooks<br/>usePWAInstall"]
-        Data["Data Layer<br/>JSON configs + toolsData.jsx"]
-        PWA["PWA Service Worker<br/>Workbox"]
+        Tools["Tool Components (33 folders)<br/>PDF, Image, Metadata, Markdown, Shopify"]
+        ShopifyLib["Free Shopify Sections<br/>Static Previews + Code Viewer"]
+        Components["Shared Primitives<br/>Button, Upload, ToolCard, Favicon"]
+        Cache["Favicon Cache & Queue<br/>localStorage + IntersectionObserver"]
+        Data["Data Layer<br/>JSON configs + toolsData.jsx + shopifySections.js"]
+        PWA["PWA Service Worker<br/>Workbox (NetworkOnly for /api/*)"]
+    end
+
+    subgraph Serverless["Vercel Serverless / Vite Dev Middleware"]
+        ApiHandlers["/api/* Handlers<br/>ai-bg, cloudinary-bg-remove, img-generate,<br/>img-upscale, md-ai, shopify-liquid-ai, bg-remove"]
     end
 
     subgraph External["External Services"]
-        RemoveBG["remove.bg API<br/>(BG Remover only)"]
-        FormSubmit["FormSubmit.co<br/>(Contact form)"]
-        Vercel["Vercel Hosting<br/>+ Analytics"]
-        Fonts["Google Fonts"]
+        Gemini["Google Gemini API"]
+        Cloudinary["Cloudinary API"]
+        RemoveBG["remove.bg / ClearBackdrop"]
+        FormSubmit["FormSubmit.co (Forms)"]
+        Gstatic["t2.gstatic.com/faviconV2 CDN"]
     end
 
     UI --> Router
     Router --> Tools
-    Router --> Components
+    Router --> ShopifyLib
     Tools --> Components
+    Components --> Cache
+    Cache -->|"Lazy, queued (max 4)"| Gstatic
     Tools --> Data
-    UI --> Hooks
-    Tools -->|"axios POST"| RemoveBG
+    Tools -->|"POST /api/*"| ApiHandlers
+    ApiHandlers --> Gemini
+    ApiHandlers --> Cloudinary
+    ApiHandlers --> RemoveBG
     UI -->|"Form POST"| FormSubmit
-    Client -->|"Deployed to"| Vercel
-    Client -->|"Cached"| Fonts
     PWA -->|"Offline caching"| Client
 ```
 
-## Data Flow
+## Data Flow & Scalability
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant Browser
-    participant Tool as Tool Component
-    participant Lib as JS Library (pdf-lib, jspdf, etc.)
-    participant API as External API (remove.bg)
-
-    User->>Browser: Upload file / Enter data
-    Browser->>Tool: File/input state update
-    
-    alt Client-side processing (most tools)
-        Tool->>Lib: Process file in memory
-        Lib-->>Tool: Return processed result
-        Tool-->>Browser: Display result + download link
-    end
-
-    alt API-based processing (BG Remover only)
-        Tool->>API: POST image via axios
-        API-->>Tool: Return processed blob
-        Tool-->>Browser: Display result + download link
-    end
-
-    User->>Browser: Click download
-    Browser-->>User: Save file locally
-```
-
-## Auth Flow
-
-**There is no authentication in this project.** All tools are free and open to everyone. The only "auth" is the `VITE_REMOVE_BG_API_KEY` env variable used server-side for the remove.bg API calls.
+1. **Client-Side File Processing:** Tools such as PDF Merge/Split/Compress, Image Compressor/Resizer/Converter, Metadata Editor/Remover, Markdown Studio, and Shopify Liquid Playground execute transformations directly in browser memory via `pdf-lib`, `jspdf`, `pdfjs-dist`, `browser-image-compression`, and `liquidjs`.
+2. **Serverless AI / Cloud Endpoints (`/api/*`):** In development, `vite.config.js` attaches middleware under `/api/*` using handlers from `api/*.js` (keeping `GEMINI_API_KEY`, `CLOUDINARY_*`, and `CLEARBACKDROP_API_KEY` server-side). In production on Vercel, those files serve as serverless functions.
+3. **Scalable Catalog & Favicon Loading:**
+   - `Home.jsx` progressively renders tool cards in `24`-card batches via `IntersectionObserver` (`INITIAL_VISIBLE_TOOLS = 24`, `VISIBLE_BATCH_SIZE = 24`) so scaling to 1,000+ tools keeps initial DOM size bounded.
+   - `Favicon.jsx` + `src/utils/faviconCache.js` lazily load external favicons only when within `200px` of the viewport, deduplicate in-flight requests, cap concurrent loads at `4`, cache resolved/failed domains in `localStorage` (`wt_favicon_cache_v1`, 7-day TTL, max 1,000 entries), and use direct `t2.gstatic.com/faviconV2` URLs without `301` redirects.
+   - `ShopifyApps.jsx` uses URL-synced pagination (`?page=`, 9 apps per page) via `useSearchParams`.
 
 ## Folder Responsibility Map
 
 | Folder | Responsibility |
 |--------|---------------|
-| `/src/App.jsx` | Root component, route definitions, lazy loading |
-| `/src/main.jsx` | React entry point, BrowserRouter setup |
-| `/src/Home/` | Landing page with search, category filters, tool grid |
-| `/src/Tools/` | All 19 tool implementations (each has `.jsx` + `.css`) |
-| `/src/components/` | Reusable UI components (Navbar, Footer, Button, etc.) |
-| `/src/components/Common/` | Shared primitives (Button, Upload, ToolCard, CustomSelect, Icons) |
-| `/src/data/` | Tool catalog data (JSON configs + toolsData.jsx aggregator) |
-| `/src/hooks/` | Custom React hooks (PWA install) |
-| `/src/pages/` | Static/info pages (About, Contact, FAQ, Legal, etc.) |
-| `/src/chatgpt-tools/` | ChatGPT Secret Codes feature (prompt library) |
-| `/src/WitPin/` | WitPin browser extension landing page |
-| `/src/assets/` | Static images/assets |
-| `/public/` | Favicon, workers, sitemap, robots.txt, preview images |
-| `/docs/` | This documentation |
+| `/api/` | Serverless Node HTTP handlers & Vite dev middleware for AI, Cloudinary, and BG removal |
+| `/src/App.jsx` | Root component, lazy route definitions, Suspense fallback |
+| `/src/Home/` | Landing page with search, windowed category sections, and card skeletons |
+| `/src/Tools/` | 33 tool implementations (including Markdown Studio & Shopify Liquid Playground) |
+| `/src/components/` | Navbar, Footer, ToolHeader, CompareModal, Common primitives (`Button`, `Favicon`, `ToolCard`, `Upload`, `CustomSelect`), and `shopify-sections/` |
+| `/src/data/` | JSON catalogs, `toolsData.jsx`, and `shopifySections.js` registry |
+| `/src/pages/` | Static info pages, `ShopifyDev`, `ShopifyApps`, `ShopifySections`, `ShopifySectionDetails` |
+| `/src/utils/` | `faviconCache.js`, `copyCode.js`, `downloadLiquid.js`, `loadLiquidCode.js`, `usePageMeta.js` |
+| `/public/` | Static assets, workers, `shopify-sections/liquid/*.liquid`, and `shopify-sections/previews/*.webp` |
 
 ## Build & Chunk Strategy
 
-Vite's Rollup config uses `manualChunks` to split vendor code:
+`vite.config.js` splits vendor dependencies via `manualChunks`:
 
 | Chunk Name | Contents |
 |-----------|----------|
-| `vendor-core` | react, react-dom, react-router-dom, scheduler |
-| `vendor-pdfjs` | pdfjs-dist |
-| `vendor-jspdf` | jspdf |
-| `vendor-pdflib` | pdf-lib |
-| `vendor-media` | browser-image-compression, react-image-crop, jszip, gif.js, gifenc |
-| `vendor-utils` | All other node_modules |
+| `vendor-core` | `react`, `react-dom`, `react-router`, `react-router-dom`, `scheduler`, `@remix-run` |
+| `vendor-pdfjs` | `pdfjs-dist` |
+| `vendor-jspdf` | `jspdf` |
+| `vendor-pdflib` | `pdf-lib` |
+| `vendor-media` | `browser-image-compression`, `react-image-crop`, `jszip`, `gif.js`, `gifenc` |
+| `vendor-playground` | `liquidjs`, `@monaco-editor/*`, `lucide-react` |
+| `vendor-utils` | Remaining `node_modules` |
 
-All tool pages are **lazy-loaded** via `React.lazy()` + `Suspense` for fast initial load.
+All route pages and tools are lazy-loaded via `React.lazy()`.

@@ -1,0 +1,38 @@
+.wt-favicon-host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.wt-favicon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.wt-favicon-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.wt-favicon-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bg-main, #f5f5fa);
+    color: var(--text-tertiary, #33333b);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+}

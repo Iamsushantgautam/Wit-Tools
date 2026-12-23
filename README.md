@@ -1,35 +1,49 @@
 # Wit Tools
 
-Wit Tools is a comprehensive collection of versatile, browser-based utilities offering a range of functions designed to simplify your digital workflow. From manipulating PDFs to processing images and generating utility assets, it provides a fast and secure experience since most processing occurs locally in the browser!
+Wit Tools is a fast, free, and privacy-focused browser utility suite for PDF manipulation, image processing, metadata management, Markdown authoring, and Shopify theme/section development. Most processing runs **100% locally in the browser**, with optional serverless AI and cloud endpoints for background removal, upscaling, and code assistance.
 
-## 🚀 Features
+---
 
-Wit Tools currently includes the following tools:
+## Features
 
-- **Image to PDF**: Convert your images into a single, downloadable PDF document.
-- **Image Resizer**: Resize images to custom dimensions quickly and efficiently.
-- **Image Compressor**: Reduce the file size of your images while maintaining quality.
-- **PDF Compressor**: Optimize and compress heavy PDF files.
-- **Watermark Tool**: Apply custom watermarks to protect your images and documents.
-- **PDF Security**: Add or manage password protection for your sensitive PDFs.
-- **Profile Photo Maker**: Create beautiful, well-cropped profile photos easily.
-- **QR Code Generator**: Generate custom QR codes for URLs, text, and other data.
-- **Background Remover**: Automatically strip backgrounds from subject images (requires API key).
-- **PDF to Image**: Extract pages from a PDF document and save them as individual images.
+### PDF & Document Tools
+- **Merge PDF** (`/pdf-merge`), **Split PDF** (`/pdf-split`), **Compress PDF** (`/pdf-compressor`)
+- **PDF Security** (`/pdf-security`) — lock/unlock password-protected PDFs
+- **PDF Page Number** (`/pdf-page-number`) & **PDF Page Arranger** (`/pdf-page-arranger`, `/pdf-organizer`)
+- **PDF to Image** (`/pdf-to-img`), **PDF to Word** (`/pdf-to-word`), **PDF to Markdown** (`/pdf-to-markdown`)
+- **Word to PDF** (`/word-to-pdf`), **PPT to PDF** (`/ppt-to-pdf`)
+- **Invoice Generator** (`/invoice-generator`)
 
-## 🛠️ Tech Stack
+### Image & Media Tools
+- **Image to PDF** (`/img-to-pdf`), **Image Compressor** (`/img-compressor`), **Image Resizer** (`/img-resizer`)
+- **Image Optimizer** (`/img-optimizer`), **Image Converter** (`/img-converter`), **Bulk PNG to WebP** (`/png-to-webp`)
+- **Background Remover** (`/bg-remover`), **Image Upscaler** (`/img-upscaler`), **AI Image Generator** (`/img-generator`)
+- **Passport Photo Maker** (`/passport-photo-maker`), **Image Color Extractor** (`/img-color-extractor`)
+- **Watermark Tool** (`/watermark`), **SVG Generator** (`/svg-generator`), **YouTube Video Screenshot** (`/yt-screenshot`)
+- **Metadata Viewer** (`/metadata-viewer`), **Metadata Editor** (`/metadata-editor`), **Metadata Remover** (`/metadata-remover`)
 
-This project is built with a modern and robust tech stack:
+### Developer, Shopify & Productivity Tools
+- **Markdown Studio** (`/markdown-studio`, `/md-generator`, `/readme-viewer`, `/md-templates`) — section-based Markdown builder, templates, live preview, and Gemini-assisted writing
+- **Shopify Liquid Playground** (`/shopify-liquid-playground`, `/liquid-playground`) — client-side Shopify Liquid section editor (Monaco Editor + LiquidJS), schema customizer, block manager, sandboxed preview, and Gemini assistant
+- **Free Shopify Sections** (`/shopify-sections`, `/shopify-sections/:slug`) — copy- and download-ready Online Store 2.0 `.liquid` sections with static previews and 4-step setup guides
+- **Shopify AI Prompts** (`/shopify-dev`) & **Shopify Apps Directory** (`/shopify-apps`) — curated prompts and paginated app directory (`?page=`)
+- **QR Code Generator** (`/qr-generator`), **Google Drive Direct Link Converter** (`/google-drive-downloader`), **ChatGPT Secret Codes** (`/chatgpt-tools`)
 
-- **Frontend Framework**: [React 19](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Routing**: [React Router](https://reactrouter.com/)
-- **Image Processing/Manipulation**: `browser-image-compression`, `react-image-crop`, `gif.js`, `gifenc`
-- **PDF Processing**: `jspdf`, `pdf-lib`, `pdfjs-dist`
-- **Other Utilities**: `axios`, `file-saver`, `jszip`, `qrcode.react`
+---
 
-## ⚙️ Setup and Installation
+## Tech Stack
 
-Follow these steps to set up the project locally:
+- **Frontend:** [React 19](https://react.dev/) + [Vite 7](https://vitejs.dev/)
+- **Routing:** [React Router DOM v7](https://reactrouter.com/)
+- **Styling:** CSS design tokens (`src/index.css`) + [Tailwind CSS v4](https://tailwindcss.com/)
+- **Code & Templating:** `@monaco-editor/react`, `liquidjs`, `lucide-react`
+- **PDF & File Processing:** `jspdf`, `pdf-lib`, `pdfjs-dist`, `jszip`, `file-saver`
+- **Image Processing:** `browser-image-compression`, `react-image-crop`, `qrcode.react`
+- **PWA & Analytics:** `vite-plugin-pwa` (Workbox), `@vercel/analytics`
+
+---
+
+## Setup and Installation
 
 1. **Clone the repository:**
    ```bash
@@ -38,42 +52,53 @@ Follow these steps to set up the project locally:
    ```
 
 2. **Install dependencies:**
-   Make sure you have Node.js installed, then run:
    ```bash
    npm install
    ```
 
-3. **Set up Environment Variables:**
-   For certain features (like the Background Remover), you need to set up environment variables. Create a `.env` file in the root directory (this is already ignored by `.gitignore`) and add the following:
-
+3. **Configure environment variables:**
+   Copy `.env.example` to `.env` and fill in only the keys needed for optional API-backed tools:
    ```env
+   # Client-side remove.bg key (PassportPhotoMaker)
    VITE_REMOVE_BG_API_KEY=your_remove_bg_api_key_here
-   ```
-   *Note: You can obtain your API key from [remove.bg](https://www.remove.bg/api).*
 
-4. **Run the development server:**
+   # Server-side keys (handled via Vite dev middleware & Vercel /api/* functions)
+   CLEARBACKDROP_API_KEY=your_clearbackdrop_api_key_here
+   GEMINI_API_KEY=your_google_gemini_api_key_here
+   CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+   CLOUDINARY_API_KEY=your_cloudinary_api_key
+   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+   ```
+
+4. **Start the development server:**
    ```bash
    npm run dev
    ```
-   The application will be accessible at `http://localhost:5173` (or depending on the Vite output).
 
-5. **Build for production:**
-   To create an optimized production build, run:
+5. **Lint and build for production:**
    ```bash
+   npm run lint
    npm run build
    ```
 
-## 🤝 Contributing
+---
 
-Contributions, issues, and feature requests are welcome! 
+## Documentation
 
-Whether you're proposing a new tool, fixing a bug, or improving existing functionality:
-1. Fork the project.
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-4. Push to the branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request.
+Project architecture, API routes, component references, schemas, and coding rules live in [docs/](docs/):
 
-## 📄 License
+- [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [docs/FOLDER_STRUCTURE.md](docs/FOLDER_STRUCTURE.md)
+- [docs/API_DOCS.md](docs/API_DOCS.md)
+- [docs/COMPONENTS.md](docs/COMPONENTS.md)
+- [docs/SCHEMA.md](docs/SCHEMA.md)
+- [docs/RULES.md](docs/RULES.md)
+- [docs/CHANGELOG.md](docs/CHANGELOG.md)
+- [docs/LLM_CONTEXT.md](docs/LLM_CONTEXT.md)
 
-This project is created for personal/educational use. Please respect licenses of the respective third-party dependencies used in this project.
+---
+
+## License
+
+Created for personal and educational use. Please respect licenses of all third-party dependencies.

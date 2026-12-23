@@ -1,0 +1,263 @@
+{%- assign s = section.settings -%}
+
+{%- style -%}
+  #section-{{ section.id }} {
+    background: {{ s.background_color }};
+    color: {{ s.text_color }};
+    margin-top: {{ s.margin_top }}px;
+    margin-bottom: {{ s.margin_bottom }}px;
+    padding: {{ s.padding_y }}px 20px;
+    border-top: 1px solid {{ s.border_color }};
+    border-bottom: 1px solid {{ s.border_color }};
+  }
+
+  #section-{{ section.id }} .xmas-wrap {
+    max-width: {{ s.container_width }}px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #section-{{ section.id }} .xmas-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  #section-{{ section.id }} .xmas-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #section-{{ section.id }} .xmas-kicker {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: {{ s.accent_color }};
+  }
+
+  #section-{{ section.id }} .xmas-heading {
+    margin: 0;
+    font-size: {{ s.heading_size }}px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  #section-{{ section.id }} .xmas-timer-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: {{ s.timer_bg }};
+    color: {{ s.timer_text }};
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  #section-{{ section.id }} .xmas-countdown {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    color: {{ s.accent_color }};
+  }
+
+  #section-{{ section.id }} .xmas-deadlines {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  #section-{{ section.id }} .xmas-method {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.border_color }};
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #section-{{ section.id }} .xmas-method.is-passed {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+
+  #section-{{ section.id }} .xmas-method-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #section-{{ section.id }} .xmas-method-date {
+    font-size: 13px;
+    opacity: 0.8;
+  }
+
+  #section-{{ section.id }} .xmas-closed {
+    display: none;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: {{ s.timer_bg }};
+    color: {{ s.text_color }};
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  #section-{{ section.id }}.is-all-closed .xmas-timer-box,
+  #section-{{ section.id }}.is-all-closed .xmas-deadlines {
+    display: none;
+  }
+
+  #section-{{ section.id }}.is-all-closed .xmas-closed {
+    display: block;
+  }
+
+  {% unless s.show_desktop %}
+  @media (min-width: 768px) { #section-{{ section.id }} { display: none; } }
+  {% endunless %}
+
+  @media (max-width: 767px) {
+    {% unless s.show_mobile %}
+    #section-{{ section.id }} { display: none; }
+    {% endunless %}
+  }
+{%- endstyle -%}
+
+<section id="section-{{ section.id }}" class="xmas-section" role="region" aria-label="Christmas shipping deadlines">
+  <div class="xmas-wrap">
+    <div class="xmas-top">
+      <div class="xmas-copy">
+        {% if s.kicker != blank %}
+          <span class="xmas-kicker">{{ s.kicker }}</span>
+        {% endif %}
+        <h2 class="xmas-heading">{{ s.heading }}</h2>
+      </div>
+
+      <div class="xmas-timer-box">
+        <span class="xmas-next-label">{{ s.countdown_prefix }}</span>
+        <span class="xmas-countdown" aria-live="polite">--d --h --m --s</span>
+      </div>
+    </div>
+
+    <div class="xmas-deadlines">
+      {% for block in section.blocks %}
+        <div
+          class="xmas-method"
+          data-deadline="{{ block.settings.cutoff_iso }}"
+          data-method="{{ block.settings.method_name }}"
+          {{ block.shopify_attributes }}
+        >
+          <span class="xmas-method-name">{{ block.settings.method_name }}</span>
+          <span class="xmas-method-date">{{ block.settings.display_date }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <p class="xmas-closed">{{ s.closed_message }}</p>
+  </div>
+</section>
+
+<script>
+  (function() {
+    var root = document.getElementById('section-{{ section.id }}');
+    if (!root) return;
+    var cards = Array.prototype.slice.call(root.querySelectorAll('.xmas-method'));
+    var timerEl = root.querySelector('.xmas-countdown');
+    var labelEl = root.querySelector('.xmas-next-label');
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    function updateCountdown() {
+      var now = Date.now();
+      var upcoming = null;
+
+      cards.forEach(function(card) {
+        var iso = card.getAttribute('data-deadline');
+        var ts = iso ? Date.parse(iso) : NaN;
+        if (Number.isFinite(ts) && ts <= now) {
+          card.classList.add('is-passed');
+        } else if (Number.isFinite(ts) && ts > now) {
+          card.classList.remove('is-passed');
+          if (!upcoming || ts < upcoming.ts) {
+            upcoming = { ts: ts, name: card.getAttribute('data-method') || '' };
+          }
+        }
+      });
+
+      if (!upcoming) {
+        root.classList.add('is-all-closed');
+        return;
+      }
+
+      root.classList.remove('is-all-closed');
+      if (labelEl) {
+        labelEl.textContent = '{{ s.countdown_prefix }} ' + upcoming.name + ':';
+      }
+      var diff = Math.max(0, upcoming.ts - now);
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      var s = Math.floor((diff % 60000) / 1000);
+      if (timerEl) {
+        timerEl.textContent = d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+      }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Christmas Shipping Banner",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Label", "default": "Holiday Dispatch Schedule" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Order in time for Christmas delivery" },
+    { "type": "text", "id": "countdown_prefix", "label": "Countdown prefix", "default": "Cutoff for" },
+    { "type": "text", "id": "closed_message", "label": "Closed message after last deadline", "default": "Holiday shipping deadlines have passed. Orders placed now will dispatch after December 26." },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#14261c" },
+    { "type": "color", "id": "card_bg", "label": "Deadline card background", "default": "rgba(255, 255, 255, 0.06)" },
+    { "type": "color", "id": "timer_bg", "label": "Timer badge background", "default": "rgba(255, 255, 255, 0.1)" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "rgba(255, 255, 255, 0.16)" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" },
+    { "type": "color", "id": "timer_text", "label": "Timer label color", "default": "#e2e8f0" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#f87171" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 18, "max": 36, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "container_width", "label": "Max width", "min": 960, "max": 1440, "step": 20, "unit": "px", "default": 1240 },
+    { "type": "range", "id": "padding_y", "label": "Vertical padding", "min": 12, "max": 60, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "show_desktop", "label": "Show on desktop", "default": true },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "deadline",
+      "name": "Shipping Method Deadline",
+      "settings": [
+        { "type": "text", "id": "method_name", "label": "Shipping method", "default": "Standard Ground" },
+        { "type": "text", "id": "display_date", "label": "Displayed cutoff date", "default": "Last order: Dec 18 at 2:00 PM" },
+        { "type": "text", "id": "cutoff_iso", "label": "ISO cutoff date (YYYY-MM-DDTHH:MM:SS)", "default": "2026-12-18T14:00:00" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Christmas Shipping Banner",
+      "blocks": [
+        { "type": "deadline", "settings": { "method_name": "Standard Ground", "display_date": "Last order: Dec 18 at 2:00 PM", "cutoff_iso": "2026-12-18T14:00:00" } },
+        { "type": "deadline", "settings": { "method_name": "Two-Day Air", "display_date": "Last order: Dec 21 at 2:00 PM", "cutoff_iso": "2026-12-21T14:00:00" } },
+        { "type": "deadline", "settings": { "method_name": "Next-Day Express", "display_date": "Last order: Dec 23 at 12:00 PM", "cutoff_iso": "2026-12-23T12:00:00" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

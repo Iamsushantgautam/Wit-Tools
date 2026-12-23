@@ -3,175 +3,83 @@
 ## Shared / Reusable Components
 
 ### 1. `Button` — Universal Button
-- **Path:** `src/components/Common/Button/Button.jsx`
-- **Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'danger' \| 'ghost'` | `'primary'` | Visual style |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button size |
-| `to` | `string` | — | React Router `<Link>` path |
-| `href` | `string` | — | External `<a>` URL |
-| `icon` | `ReactNode` | — | Left icon |
-| `iconRight` | `ReactNode` | — | Right icon |
-| `fullWidth` | `boolean` | `false` | 100% width |
-| `disabled` | `boolean` | `false` | Disabled state |
-| `type` | `string` | `'button'` | HTML button type |
-| `onClick` | `function` | — | Click handler |
-| `className` | `string` | `''` | Extra CSS classes |
-
-- **Used In:** Home, ToolCard, ComingSoon, tool pages
-- **Notes:** Renders as `<button>`, `<Link>`, or `<a>` depending on props
+- **Path:** `src/components/Common/Button/Button.jsx` (+ `Button.css`)
+- **Props:** `variant` (`'primary' | 'secondary' | 'outline' | 'danger' | 'ghost'`), `size` (`'sm' | 'md' | 'lg'`), `to`, `href`, `icon`, `iconRight`, `fullWidth`, `disabled`, `type`, `onClick`, `className`
+- **Features:** Renders as `<button>`, React Router `<Link>`, or external `<a>`; includes `:active` press feedback (`scale(0.97)`).
+- **Used In:** `Home`, `ToolCard`, `ShopifyDev`, `ShopifyApps`, `ComingSoon`, and tool pages.
 
 ---
 
-### 2. `Upload` — Drag & Drop File Upload
-- **Path:** `src/components/Common/Upload/Upload.jsx`
-- **Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `id` | `string` | `'file-upload-input'` | Input element ID |
-| `accept` | `string` | — | File type filter (e.g., `'image/*'`, `'.pdf'`) |
-| `onUpload` | `function` | — | Callback with selected file(s) |
-| `title` | `string` | `'Select files'` | Button text |
-| `subtitle` | `string` | — | Subtitle text |
-| `limitText` | `string` | `''` | Limit info shown below |
-| `multiple` | `boolean` | `false` | Allow multiple files |
-| `acceptFormat` | `string` | — | Custom format label |
-
-- **Used In:** BgRemover, ImgToPdf, ImgCompressor, PdfCompressor, all file-based tools
-- **Features:** Drag-over highlight, smart button/hint text generation
+### 2. `Favicon` — Scalable Lazy Favicon Loader
+- **Path:** `src/components/Common/Favicon/Favicon.jsx` (+ `Favicon.css`)
+- **Props:** `src`, `domain`, `alt`, `fallbackIcon`, `className`, `size` (default `64`)
+- **Features:**
+  - Uses `IntersectionObserver` (`rootMargin: '200px 0px'`) so off-screen cards make zero favicon network requests until near viewport.
+  - Backed by `src/utils/faviconCache.js` (`localStorage` + in-memory cache `wt_favicon_cache_v1`, 7-day TTL, max 1,000 entries, `MAX_CONCURRENT_LOADS = 4`, in-flight deduplication).
+  - Requests `https://t2.gstatic.com/faviconV2?...` directly (avoiding `301` redirects) and renders `fallbackIcon` or a clean letter monogram placeholder if cached as failed or not yet visible.
+- **Used In:** `ToolCard`, `ShopifyApps`.
 
 ---
 
 ### 3. `ToolCard` — Homepage Tool Card
-- **Path:** `src/components/Common/ToolCard/ToolCard.jsx`
-- **Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `tool` | `object` | — | Tool data object (from `toolsData.jsx`) |
-| `className` | `string` | `''` | Extra CSS classes |
-
-- **Used In:** Home.jsx (tool grid)
-- **Features:** Auto-fetches favicons for external tools (Google → domain → DuckDuckGo fallback chain), renders as `<Link>`, `<a>`, or `<div>` based on tool type
+- **Path:** `src/components/Common/ToolCard/ToolCard.jsx` (+ `ToolCard.css`)
+- **Props:** `tool` (from `toolsData.jsx`), `className`
+- **Features:** Renders inline SVG icons cleanly for internal tools and delegates remote external favicons to `<Favicon />`. Supports single links or multi-button footers using `<Button>`.
 
 ---
 
-### 4. `ToolHeader` — Tool Page Header
+### 4. `Upload` — Drag & Drop File Upload
+- **Path:** `src/components/Common/Upload/Upload.jsx`
+- **Props:** `id`, `accept`, `onUpload`, `title`, `subtitle`, `limitText`, `multiple`, `acceptFormat`
+- **Used In:** File-based PDF and image tools.
+
+---
+
+### 5. `ToolHeader` — Tool Page Header
 - **Path:** `src/components/ToolHeader/ToolHeader.jsx`
-- **Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `title` | `string` | — | Tool page title |
-| `subtitle` | `string` | — | Description subtitle |
-| `theme` | `'light' \| string` | `'light'` | Theme variant |
-
-- **Used In:** Various tool pages for consistent headers
+- **Props:** `title`, `subtitle`, `theme` (`'light' | string`)
 
 ---
 
-### 5. `CustomSelect` — Styled Dropdown
+### 6. `CustomSelect` — Styled Dropdown
 - **Path:** `src/components/Common/CustomSelect/CustomSelect.jsx`
-- **Props:**
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `options` | `Array<{value, label}>` | `[]` | Dropdown options |
-| `value` | `any` | — | Selected value |
-| `onChange` | `function` | — | Change handler (receives `{ target: { name, value } }`) |
-| `name` | `string` | — | Field name |
-| `placeholder` | `string` | `'Select an option...'` | Placeholder text |
-| `className` | `string` | `''` | Extra CSS classes |
-
-- **Used In:** Tool pages needing format/quality selectors
-- **Features:** Click-outside-to-close, custom chevron icon
+- **Props:** `options`, `value`, `onChange`, `name`, `placeholder`, `className`
 
 ---
 
-### 6. `CompareModal` — Before/After Image Comparison
+### 7. `CompareModal` — Before/After Image Comparison
 - **Path:** `src/components/CompareModal/CompareModal.jsx`
-- **Props:**
-
-| Prop | Type | Description |
-|------|------|-------------|
-| `isOpen` | `boolean` | Modal visibility |
-| `onClose` | `function` | Close handler |
-| `fileName` | `string` | File name display |
-| `originalUrl` | `string` | Original image URL |
-| `originalSizeText` | `string` | Original size (e.g., "2.4 MB") |
-| `convertedUrl` | `string` | Converted image URL |
-| `convertedSizeText` | `string` | Converted size (e.g., "0.8 MB") |
-
-- **Used In:** PngToWebp, ImgCompressor
-- **Features:** Slider overlay mode, side-by-side mode, savings % calculation, download button
+- **Props:** `isOpen`, `onClose`, `fileName`, `originalUrl`, `originalSizeText`, `convertedUrl`, `convertedSizeText`
 
 ---
 
-### 7. `ScrollToTop` — Route Change Scroll Reset
-- **Path:** `src/components/ScrollToTop.jsx`
-- **Props:** None
-- **Used In:** App.jsx (always rendered)
-- **Behavior:** Scrolls window to top on every route change
+### 8. `Navbar`, `Footer`, `ScrollToTop`, `ComingSoon`, `NotFound`, `Icons`
+- Core navigation, site footer (with PWA install trigger via `usePWAInstall`), route scroll reset, fallback pages, and SVG icon library (`src/components/Common/Icons.jsx`).
 
 ---
 
-### 8. `Navbar` — Main Navigation
-- **Path:** `src/components/Navbar/Navbar.jsx`
-- **Props:** None (data from `navData.jsx`)
-- **Features:** Desktop mega-menu dropdowns, mobile hamburger with accordion sections, founder avatar link
+## Shopify Sections Components (`src/components/shopify-sections/`)
+
+| Component | Purpose |
+|-----------|---------|
+| `SectionSearch` | Search input (`"Search Shopify sections..."`) with clear button |
+| `SectionGrid` | Responsive 3 / 2 / 1 column grid with empty-search state |
+| `SectionCard` | Static 16:9 WebP preview card with View Code, Copy Code, and Download actions |
+| `CodeViewer` | Light-mode Liquid/HTML/CSS/JS/JSON syntax-highlighted viewer with line numbers, Download, Copy Code, and Esc-closable fullscreen mode |
+| `CopyCodeButton` | Clipboard copy button with lazy `.liquid` fetch and 2s `"Copied!"` confirmation |
+| `DownloadButton` | UTF-8 `.liquid` file download via `Blob` + `URL.createObjectURL()` |
+| `InstallationGuide` | 4-step borderless Shopify setup instructions with duplicate-theme notice |
+| `SectionFilters` | Reusable category pills filter component |
 
 ---
 
-### 9. `Footer` — Site Footer
-- **Path:** `src/components/Footer/Footer.jsx`
-- **Props:** None (data from `navData.jsx`)
-- **Features:** Social links (GitHub, LinkedIn, Portfolio), PWA install button, dynamic tool category links
+## Custom Hooks & Utilities
 
----
-
-### 10. `ComingSoon` — Placeholder Page
-- **Path:** `src/components/ComingSoon/ComingSoon.jsx`
-- **Props:** None (reads `?tool=` query param)
-- **Used In:** Route `/coming-soon?tool=ToolName`
-- **Features:** Email notification form (client-only, no backend)
-
----
-
-### 11. `NotFound` — 404 Page
-- **Path:** `src/components/NotFound/NotFound.jsx`
-- **Props:** None
-- **Used In:** Catch-all `*` route
-
----
-
-### 12. `Icons` — SVG Icon Library
-- **Path:** `src/components/Common/Icons.jsx`
-- **Exports:** `IconMerge`, `IconSplit`, `IconCompress`, `IconDoc`, `IconPdf`, `IconImage`, `IconPageNum`, `IconWatermark`, `IconLock`, `IconCrop`, `IconQr`, `IconCloud`, `IconVideo`, `UserIcon`, `WitcetIcon`, `ScreelyIcon`, `IconShopify`/`ShopifyIcon`, `ChromeIcon`, `IconChatgpt`/`ChatGPTIcon`
-- **Used In:** navData.jsx, toolsData.jsx, Navbar, Footer, ToolCards
-
----
-
-### 13. `ChatGPTCodeCard` — Prompt Card
-- **Path:** `src/chatgpt-tools/ChatGPTCodeCard.jsx`
-- **Props:**
-
-| Prop | Type | Description |
-|------|------|-------------|
-| `item` | `object` | ChatGPT code data object |
-| `onSelect` | `function` | Card click handler |
-| `onCopyPrompt` | `function` | Copy feedback handler |
-
-- **Used In:** ChatGPTTools.jsx
-
----
-
-## Custom Hooks
-
-### `usePWAInstall`
-- **Path:** `src/hooks/usePWAInstall.js`
-- **Returns:** `{ canInstall: boolean, installApp: function }`
-- **Used In:** Footer.jsx
-- **Purpose:** Captures browser `beforeinstallprompt` event, provides install trigger
+| Module | Purpose |
+|--------|---------|
+| `src/hooks/usePWAInstall.js` | Captures `beforeinstallprompt` for PWA installation |
+| `src/utils/faviconCache.js` | Persistent bounded favicon cache and concurrency-limited image loader |
+| `src/utils/copyCode.js` | Clipboard copy helper |
+| `src/utils/downloadLiquid.js` | Downloads raw `.liquid` text as UTF-8 file |
+| `src/utils/loadLiquidCode.js` | Cached `fetch` loader with `AbortSignal` for `/public/shopify-sections/liquid/*.liquid` |
+| `src/utils/usePageMeta.js` | Updates `document.title`, meta description, canonical/OG tags per route |

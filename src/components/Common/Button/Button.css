@@ -98,6 +98,12 @@
     color: #0f172a;
 }
 
+/* Active Press State */
+.wit-btn:active:not(.wit-btn-disabled):not(:disabled) {
+    transform: scale(0.97);
+    opacity: 0.92;
+}
+
 /* Disabled State */
 .wit-btn-disabled,
 .wit-btn:disabled {

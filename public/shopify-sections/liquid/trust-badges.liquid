@@ -1,0 +1,198 @@
+{%- assign s = section.settings -%}
+
+{%- style -%}
+  #section-{{ section.id }} {
+    background: {{ s.background_color }};
+    color: {{ s.text_color }};
+    margin-top: {{ s.margin_top }}px;
+    margin-bottom: {{ s.margin_bottom }}px;
+    padding: {{ s.padding_top }}px 20px {{ s.padding_bottom }}px;
+  }
+
+  #section-{{ section.id }} .stb-wrap {
+    max-width: {{ s.container_width }}px;
+    margin: 0 auto;
+  }
+
+  #section-{{ section.id }} .stb-heading {
+    text-align: {{ s.text_alignment }};
+    margin: 0 0 28px;
+    font-size: {{ s.heading_size }}px;
+    font-weight: 800;
+  }
+
+  #section-{{ section.id }} .stb-grid {
+    display: grid;
+    grid-template-columns: repeat({{ s.columns_desktop }}, minmax(0, 1fr));
+    gap: {{ s.grid_gap }}px;
+  }
+
+  #section-{{ section.id }} .stb-card {
+    background: {{ s.card_bg }};
+    border: 1px solid {{ s.border_color }};
+    border-radius: {{ s.border_radius }}px;
+    padding: 22px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #section-{{ section.id }} .stb-icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: {{ s.icon_bg }};
+    color: {{ s.accent_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #section-{{ section.id }} .stb-icon-wrap img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
+
+  #section-{{ section.id }} .stb-title {
+    margin: 0;
+    font-size: {{ s.title_size }}px;
+    font-weight: 700;
+  }
+
+  #section-{{ section.id }} .stb-sub {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    opacity: 0.78;
+  }
+
+  {% unless s.show_desktop %}
+  @media (min-width: 768px) { #section-{{ section.id }} { display: none; } }
+  {% endunless %}
+
+  @media (max-width: 899px) {
+    #section-{{ section.id }} .stb-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    {% unless s.show_mobile %}
+    #section-{{ section.id }} { display: none; }
+    {% endunless %}
+
+    #section-{{ section.id }} .stb-grid {
+      grid-template-columns: repeat({{ s.columns_mobile }}, minmax(0, 1fr));
+    }
+  }
+{%- endstyle -%}
+
+<section id="section-{{ section.id }}" class="stb-section">
+  <div class="stb-wrap">
+    {% if s.heading != blank %}
+      <h2 class="stb-heading">{{ s.heading }}</h2>
+    {% endif %}
+
+    <div class="stb-grid">
+      {% for block in section.blocks %}
+        <div class="stb-card" {{ block.shopify_attributes }}>
+          <div class="stb-icon-wrap" aria-hidden="true">
+            {% if block.settings.custom_icon != blank %}
+              {{ block.settings.custom_icon | image_url: width: 96 | image_tag: alt: block.settings.title }}
+            {% else %}
+              {% case block.settings.icon_choice %}
+                {% when 'truck' %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                {% when 'shield' %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                {% when 'refresh' %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                {% else %}
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              {% endcase %}
+            {% endif %}
+          </div>
+          <h3 class="stb-title">{{ block.settings.title }}</h3>
+          {% if block.settings.subtitle != blank %}
+            <p class="stb-sub">{{ block.settings.subtitle }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Trust Badges",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section heading (optional)", "default": "Why Shop With Our Store" },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    },
+    { "type": "range", "id": "columns_desktop", "label": "Desktop columns", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns_mobile", "label": "Mobile columns", "min": 1, "max": 2, "step": 1, "default": 1 },
+    { "type": "range", "id": "grid_gap", "label": "Grid gap", "min": 8, "max": 32, "step": 4, "unit": "px", "default": 16 },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#f6f7fb" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#e2e8f0" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#18181e" },
+    { "type": "color", "id": "accent_color", "label": "Icon color", "default": "#e5322d" },
+    { "type": "color", "id": "icon_bg", "label": "Icon badge background", "default": "#fee2e2" },
+    { "type": "range", "id": "heading_size", "label": "Heading font size", "min": 20, "max": 42, "step": 2, "unit": "px", "default": 28 },
+    { "type": "range", "id": "title_size", "label": "Badge title size", "min": 14, "max": 20, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "border_radius", "label": "Card radius", "min": 0, "max": 20, "step": 2, "unit": "px", "default": 10 },
+    { "type": "range", "id": "container_width", "label": "Max width", "min": 960, "max": 1440, "step": 20, "unit": "px", "default": 1200 },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 16, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 16, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "show_desktop", "label": "Show on desktop", "default": true },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Trust Badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_choice",
+          "label": "Preset SVG icon",
+          "options": [
+            { "value": "truck", "label": "Shipping Truck" },
+            { "value": "shield", "label": "Security Shield" },
+            { "value": "refresh", "label": "Returns Refresh" },
+            { "value": "support", "label": "Customer Support" }
+          ],
+          "default": "truck"
+        },
+        { "type": "image_picker", "id": "custom_icon", "label": "Custom icon image (optional)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free Express Shipping" },
+        { "type": "text", "id": "subtitle", "label": "Description", "default": "Complimentary delivery on all orders $75+" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Badges",
+      "blocks": [
+        { "type": "badge", "settings": { "icon_choice": "truck", "title": "Free Express Shipping", "subtitle": "Complimentary delivery on orders $75+" } },
+        { "type": "badge", "settings": { "icon_choice": "shield", "title": "256-Bit Checkout", "subtitle": "Encrypted Shopify Payments protection" } },
+        { "type": "badge", "settings": { "icon_choice": "refresh", "title": "30-Day Guarantee", "subtitle": "Hassle-free returns and exchanges" } },
+        { "type": "badge", "settings": { "icon_choice": "support", "title": "24/7 Live Support", "subtitle": "Dedicated specialists within minutes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

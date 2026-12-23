@@ -1,0 +1,266 @@
+{%- assign s = section.settings -%}
+
+{%- style -%}
+  #section-{{ section.id }} {
+    background: {{ s.background_color }};
+    color: {{ s.text_color }};
+    margin-top: {{ s.margin_top }}px;
+    margin-bottom: {{ s.margin_bottom }}px;
+    padding: {{ s.padding_top }}px 20px {{ s.padding_bottom }}px;
+  }
+
+  #section-{{ section.id }} .siwt-container {
+    {% unless s.full_width %}max-width: {{ s.container_width }}px; margin: 0 auto;{% endunless %}
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: {{ s.grid_gap }}px;
+    align-items: center;
+  }
+
+  #section-{{ section.id }} .siwt-media {
+    border-radius: {{ s.border_radius }}px;
+    overflow: hidden;
+    background: #f1f5f9;
+    min-height: {{ s.desktop_height }}px;
+    {% if s.image_position == 'right' %}order: 2;{% endif %}
+  }
+
+  #section-{{ section.id }} .siwt-media img,
+  #section-{{ section.id }} .siwt-media svg {
+    width: 100%;
+    height: 100%;
+    min-height: {{ s.desktop_height }}px;
+    object-fit: cover;
+    display: block;
+  }
+
+  #section-{{ section.id }} .siwt-img-mobile { display: none; }
+
+  #section-{{ section.id }} .siwt-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: {{ s.text_alignment }};
+    align-items: {% if s.text_alignment == 'center' %}center{% else %}flex-start{% endif %};
+    {% if s.image_position == 'right' %}order: 1;{% endif %}
+  }
+
+  #section-{{ section.id }} .siwt-sub {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: {{ s.accent_color }};
+  }
+
+  #section-{{ section.id }} .siwt-heading {
+    margin: 0;
+    font-size: {{ s.heading_size }}px;
+    line-height: 1.15;
+    font-weight: 800;
+  }
+
+  #section-{{ section.id }} .siwt-desc {
+    margin: 0;
+    font-size: {{ s.text_size }}px;
+    line-height: 1.65;
+    opacity: 0.85;
+  }
+
+  #section-{{ section.id }} .siwt-points {
+    list-style: none;
+    margin: 4px 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  #section-{{ section.id }} .siwt-point {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  #section-{{ section.id }} .siwt-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: {{ s.accent_color }};
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  #section-{{ section.id }} .siwt-btn {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 12px 26px;
+    border-radius: 8px;
+    background: {{ s.button_bg }};
+    color: {{ s.button_text }};
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  {% unless s.show_desktop %}
+  @media (min-width: 768px) { #section-{{ section.id }} { display: none; } }
+  {% endunless %}
+
+  @media (max-width: 767px) {
+    {% unless s.show_mobile %}
+    #section-{{ section.id }} { display: none; }
+    {% endunless %}
+
+    #section-{{ section.id }} .siwt-container {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    #section-{{ section.id }} .siwt-media {
+      order: 1;
+      min-height: {{ s.mobile_height }}px;
+    }
+
+    #section-{{ section.id }} .siwt-media img,
+    #section-{{ section.id }} .siwt-media svg {
+      min-height: {{ s.mobile_height }}px;
+    }
+
+    #section-{{ section.id }} .siwt-body {
+      order: 2;
+    }
+
+    #section-{{ section.id }} .siwt-heading {
+      font-size: {{ s.heading_size | times: 0.75 | round }}px;
+    }
+
+    {% if s.mobile_image != blank %}
+    #section-{{ section.id }} .siwt-img-desktop { display: none; }
+    #section-{{ section.id }} .siwt-img-mobile { display: block; }
+    {% endif %}
+  }
+{%- endstyle -%}
+
+<section id="section-{{ section.id }}" class="siwt-section">
+  <div class="siwt-container">
+    <div class="siwt-media">
+      {% if s.desktop_image != blank %}
+        {{ s.desktop_image | image_url: width: 1100 | image_tag: class: 'siwt-img-desktop', alt: s.heading }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'siwt-img-desktop' }}
+      {% endif %}
+
+      {% if s.mobile_image != blank %}
+        {{ s.mobile_image | image_url: width: 760 | image_tag: class: 'siwt-img-mobile', alt: s.heading }}
+      {% endif %}
+    </div>
+
+    <div class="siwt-body">
+      {% if s.subheading != blank %}
+        <span class="siwt-sub">{{ s.subheading }}</span>
+      {% endif %}
+      {% if s.heading != blank %}
+        <h2 class="siwt-heading">{{ s.heading }}</h2>
+      {% endif %}
+      {% if s.description != blank %}
+        <div class="siwt-desc">{{ s.description }}</div>
+      {% endif %}
+
+      {% if section.blocks.size > 0 %}
+        <ul class="siwt-points">
+          {% for block in section.blocks %}
+            <li class="siwt-point" {{ block.shopify_attributes }}>
+              <span class="siwt-dot" aria-hidden="true">&#10003;</span>
+              <span>{{ block.settings.text }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if s.button_label != blank %}
+        <a href="{{ s.button_link | default: '#' }}" class="siwt-btn">{{ s.button_label }}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image with Text",
+  "settings": [
+    { "type": "image_picker", "id": "desktop_image", "label": "Desktop image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Our Philosophy" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Designed Around Real Materials & Longevity" },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>Every piece starts with certified organic textiles and repairable hardware. Built to outlast seasonal trends.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button text", "default": "Read Story" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#18181e" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#e5322d" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#18181e" },
+    { "type": "color", "id": "button_text", "label": "Button text color", "default": "#ffffff" },
+    { "type": "range", "id": "heading_size", "label": "Heading font size", "min": 24, "max": 52, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "text_size", "label": "Body font size", "min": 14, "max": 20, "step": 1, "unit": "px", "default": 16 },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    { "type": "checkbox", "id": "full_width", "label": "Full width container", "default": false },
+    { "type": "range", "id": "container_width", "label": "Max container width", "min": 960, "max": 1440, "step": 20, "unit": "px", "default": 1200 },
+    { "type": "range", "id": "grid_gap", "label": "Column gap", "min": 20, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "desktop_height", "label": "Desktop image min height", "min": 280, "max": 640, "step": 20, "unit": "px", "default": 420 },
+    { "type": "range", "id": "mobile_height", "label": "Mobile image min height", "min": 220, "max": 480, "step": 20, "unit": "px", "default": 280 },
+    { "type": "range", "id": "border_radius", "label": "Image corner radius", "min": 0, "max": 28, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 16, "max": 100, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 16, "max": 100, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "margin_top", "label": "Margin top", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "margin_bottom", "label": "Margin bottom", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "show_desktop", "label": "Show on desktop", "default": true },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "bullet",
+      "name": "Highlight Item",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "100% Traceable Raw Materials" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with Text",
+      "blocks": [
+        { "type": "bullet", "settings": { "text": "100% Traceable Raw Materials" } },
+        { "type": "bullet", "settings": { "text": "Small-Batch Ethical Workshops" } },
+        { "type": "bullet", "settings": { "text": "Lifetime Hardware Guarantee" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

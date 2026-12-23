@@ -2,180 +2,142 @@
 
 ```
 wit-tools/
-├── .env                          # Environment variables (gitignored)
-├── .env.example                  # Template for env vars
+├── .env                          # Local environment variables (gitignored)
+├── .env.example                  # Environment variable template
 ├── .gitignore                    # Git ignore rules
 ├── eslint.config.js              # ESLint 9 flat config (React Hooks + Refresh)
 ├── index.html                    # SPA entry point with SEO meta tags & PWA config
 ├── package.json                  # Dependencies and npm scripts
-├── vercel.json                   # Vercel SPA rewrites (all routes → index.html)
-├── vite.config.js                # Vite config: React plugin, PWA, manual chunks
+├── vercel.json                   # Vercel SPA rewrites & serverless config
+├── vite.config.js                # Vite config: React, Tailwind v4, PWA, local /api/* middleware, manualChunks
 ├── README.md                     # Project readme
 │
+├── api/                          # Vercel serverless / Vite dev API handlers
+│   ├── ai-bg.js                  # Gemini AI background generation/editing helper
+│   ├── bg-remove.js              # ClearBackdrop background removal handler
+│   ├── cloudinary-bg-remove.js   # Cloudinary background removal handler
+│   ├── img-generate.js           # AI image generation endpoint
+│   ├── img-upscale.js            # Cloudinary upscaling endpoint
+│   ├── md-ai.js                  # Gemini AI assistant for Markdown Studio
+│   └── shopify-liquid-ai.js      # Gemini AI assistant for Shopify Liquid Playground
+│
 ├── public/                       # Static assets served at root
-│   ├── favicon.svg               # App icon (SVG, used everywhere)
-│   ├── man.png                   # Founder profile photo
+│   ├── favicon.svg               # App icon
 │   ├── gif.worker.js             # GIF encoding web worker
 │   ├── pdf.worker.min.mjs        # PDF.js rendering web worker
 │   ├── robots.txt                # Search engine crawl rules
-│   ├── sitemap.xml               # XML sitemap for SEO
-│   └── previews/                 # OG/social preview images
+│   ├── sitemap.xml               # XML sitemap
+│   ├── previews/                 # OG/social & featured preview images
+│   └── shopify-sections/         # Free Shopify Sections static assets
+│       ├── liquid/               # 17 Online Store 2.0 .liquid section files
+│       └── previews/             # 17 static 16:9 WebP preview images (1280x720)
 │
-├── docs/                         # Project documentation (this folder)
+├── docs/                         # Project documentation
 │
 └── src/                          # Application source code
     ├── main.jsx                  # React entry: StrictMode + BrowserRouter
     ├── App.jsx                   # Root component: routes, lazy loading, layout
-    ├── App.css                   # App-level styles, fonts, spinner
-    ├── index.css                 # Global design tokens, utility classes, drop-zone
+    ├── App.css                   # App-level styles & fallback spinner
+    ├── index.css                 # Global design tokens, utility classes
     │
     ├── Home/                     # Landing page
-    │   ├── Home.jsx              # Hero section, search bar, tool grid by category
-    │   └── Home.css              # Home page styles
+    │   ├── Home.jsx              # Hero, search, progressive batch sections & skeletons
+    │   └── Home.css              # Home page + skeleton shimmer styles
     │
-    ├── Tools/                    # All 19 tool implementations
-    │   ├── BgRemover/            # AI background removal (remove.bg API)
-    │   │   ├── BgRemover.jsx
-    │   │   └── BgRemover.css
-    │   ├── GooglDriveLinkConvertTODownoaldable/  # Google Drive direct link converter
-    │   │   ├── GooglDriveLinkConvertTODownoaldable.jsx
-    │   │   └── GooglDriveLinkConvertTODownoaldable.css
-    │   ├── ImgCompressor/        # Image file size compression
-    │   │   ├── ImgCompressor.jsx
-    │   │   └── ImgCompressor.css
-    │   ├── ImgConverter/         # Image format conversion (JPG, PNG, WebP, etc.)
-    │   │   ├── ImgConverter.jsx
-    │   │   └── ImgConverter.css
-    │   ├── ImgOptimizer/         # Combined resize + compress
-    │   │   ├── ImgOptimizer.jsx
-    │   │   └── ImgOptimizer.css
-    │   ├── ImgResizer/           # Custom dimension image resizing
-    │   │   ├── ImgResizer.jsx
-    │   │   └── ImgResizer.css
-    │   ├── ImgToPdf/             # Convert images to PDF document
-    │   │   ├── ImgToPdf.jsx
-    │   │   └── ImgToPdf.css
-    │   ├── PassportPhotoMaker/   # Passport/profile photo cropper
-    │   │   ├── PassportPhotoMaker.jsx
-    │   │   └── PassportPhotoMaker.css
-    │   ├── PdfCompressor/        # Compress PDF file size
-    │   │   ├── PdfCompressor.jsx
-    │   │   └── PdfCompressor.css
-    │   ├── PdfMerge/             # Merge multiple PDFs into one
-    │   │   ├── PdfMerge.jsx
-    │   │   └── PdfMerge.css
-    │   ├── PdfPageNumber/        # Add page numbers to PDF
-    │   │   ├── PdfPageNumber.jsx
-    │   │   └── PdfPageNumber.css
-    │   ├── PdfSecurity/          # Lock/unlock PDF with password
-    │   │   ├── PdfSecurity.jsx
-    │   │   └── PdfSecurity.css
-    │   ├── PdfSplit/             # Split PDF into parts
-    │   │   ├── PdfSplit.jsx
-    │   │   └── PdfSplit.css
-    │   ├── PdfToImg/             # Convert PDF pages to images
-    │   │   ├── PdfToImg.jsx
-    │   │   └── PdfToImg.css
-    │   ├── PngToWebp/            # Bulk PNG to WebP converter with comparison
-    │   │   ├── PngToWebp.jsx
-    │   │   └── PngToWebp.css
-    │   ├── QrGenerator/          # QR code generator
-    │   │   ├── QrGenerator.jsx
-    │   │   └── QrGenerator.css
-    │   ├── SvgGenerator/         # SVG wave & pattern studio
-    │   │   ├── SvgGenerator.jsx
-    │   │   └── SvgGenerator.css
-    │   ├── Watermark/            # Add watermark to images/PDFs
-    │   │   ├── Watermark.jsx
-    │   │   └── Watermark.css
-    │   └── YTVideoScreenshot/    # Capture video frames at intervals
-    │       ├── YTVideoScreenshot.jsx
-    │       └── YTVideoScreenshot.css
+    ├── Tools/                    # 33 tool implementations
+    │   ├── BgRemover/
+    │   ├── GooglDriveLinkConvertTODownoaldable/
+    │   ├── ImageColorExtractor/
+    │   ├── ImgCompressor/
+    │   ├── ImgConverter/
+    │   ├── ImgGenerator/
+    │   ├── ImgOptimizer/
+    │   ├── ImgResizer/
+    │   ├── ImgToPdf/
+    │   ├── ImgUpscaler/
+    │   ├── InvoiceGenerator/
+    │   ├── MarkdownStudio/       # Block-based .md editor, viewer, templates & Gemini AI
+    │   ├── MetadataEditor/
+    │   ├── MetadataRemover/
+    │   ├── MetadataViewer/
+    │   ├── PassportPhotoMaker/
+    │   ├── PdfCompressor/
+    │   ├── PdfMerge/
+    │   ├── PdfPageArranger/
+    │   ├── PdfPageNumber/
+    │   ├── PdfSecurity/
+    │   ├── PdfSplit/
+    │   ├── PdfToImg/
+    │   ├── PdfToMarkdown/
+    │   ├── PdfToWord/
+    │   ├── PngToWebp/
+    │   ├── PptToPdf/
+    │   ├── QrGenerator/
+    │   ├── ShopifyLiquidPlayground/ # Monaco + LiquidJS Shopify section live playground
+    │   ├── SvgGenerator/
+    │   ├── Watermark/
+    │   ├── WordToPdf/
+    │   └── YTVideoScreenshot/
     │
-    ├── components/               # Shared/reusable components
+    ├── components/               # Shared & feature UI components
     │   ├── ScrollToTop.jsx       # Scrolls to top on route change
-    │   ├── Navbar/               # Top navigation bar
-    │   │   ├── Navbar.jsx        # Desktop mega-menu + mobile accordion nav
-    │   │   ├── Navbar.css
-    │   │   └── navData.jsx       # Navigation links, dropdowns, categories data
-    │   ├── Footer/               # Site footer
-    │   │   ├── Footer.jsx        # Links, social icons, PWA install button
-    │   │   └── Footer.css
-    │   ├── ToolHeader/           # Tool page header (title + subtitle)
-    │   │   ├── ToolHeader.jsx
-    │   │   └── ToolHeader.css
+    │   ├── Navbar/               # Desktop mega-menu + mobile accordion nav
+    │   ├── Footer/               # Site footer, social links, PWA install
+    │   ├── ToolHeader/           # Tool page header
     │   ├── CompareModal/         # Before/after image comparison modal
-    │   │   ├── CompareModal.jsx  # Slider + side-by-side compare modes
-    │   │   └── CompareModal.css
-    │   ├── ComingSoon/           # Placeholder for tools under development
-    │   │   ├── ComingSoon.jsx
-    │   │   └── ComingSoon.css
-    │   ├── NotFound/             # 404 error page
-    │   │   ├── NotFound.jsx
-    │   │   └── NotFound.css
-    │   └── Common/               # Primitive reusable components
-    │       ├── Icons.jsx         # All SVG icon components (19 icons)
-    │       ├── Button/           # Universal button (link, anchor, or button)
-    │       │   ├── Button.jsx
-    │       │   └── Button.css
-    │       ├── ToolCard/         # Tool card for homepage grid
-    │       │   ├── ToolCard.jsx  # Handles internal links, external links, favicon
-    │       │   └── ToolCard.css
-    │       ├── Upload/           # Drag-and-drop file upload zone
-    │       │   ├── Upload.jsx
-    │       │   └── Upload.css
-    │       └── CustomSelect/     # Custom dropdown select
-    │           ├── CustomSelect.jsx
-    │           └── CustomSelect.css
+    │   ├── ComingSoon/           # Placeholder route component
+    │   ├── NotFound/             # 404 page
+    │   ├── shopify-sections/     # Free Shopify Sections library UI
+    │   │   ├── CodeViewer.jsx    # Light-mode Liquid syntax-highlighted code viewer + fullscreen
+    │   │   ├── CopyCodeButton.jsx
+    │   │   ├── DownloadButton.jsx
+    │   │   ├── InstallationGuide.jsx
+    │   │   ├── SectionCard.jsx
+    │   │   ├── SectionFilters.jsx
+    │   │   ├── SectionGrid.jsx
+    │   │   ├── SectionSearch.jsx
+    │   │   └── shopifySections.css
+    │   └── Common/               # Primitive reusable UI components
+    │       ├── Icons.jsx
+    │       ├── Button/           # Universal button with :active press state
+    │       ├── CustomSelect/
+    │       ├── Favicon/          # Lazy, cached, concurrency-limited external favicon loader
+    │       │   ├── Favicon.jsx
+    │       │   └── Favicon.css
+    │       ├── ToolCard/         # Homepage tool card using Favicon & Button
+    │       └── Upload/           # Drag-and-drop file upload zone
     │
-    ├── data/                     # Tool catalog and reference data
-    │   ├── toolsData.jsx         # Aggregates all JSON → enriches with icon components
-    │   ├── internalTools.json    # 20 internal tool definitions (id, title, desc, icon, category)
-    │   ├── shopifyTools.json     # 2 Shopify tool definitions
-    │   ├── myOwnWebsites.json   # 2 external website links
-    │   ├── chromeExtensions.json # Chrome extension recommendations
-    │   ├── UsefullChromeExtensions.json  # More useful extensions
-    │   └── usefulWebsites.json   # External website links by category
+    ├── data/                     # Tool & section registries
+    │   ├── toolsData.jsx         # Aggregates JSON catalogs + maps icon components
+    │   ├── shopifySections.js    # Centralized registry for 17 Free Shopify Sections
+    │   ├── internalTools.json
+    │   ├── shopifyTools.json
+    │   ├── myOwnWebsites.json
+    │   ├── chromeExtensions.json
+    │   ├── UsefullChromeExtensions.json
+    │   └── usefulWebsites.json
+    │
+    ├── utils/                    # Shared helper utilities
+    │   ├── copyCode.js           # Clipboard copy helper with fallback
+    │   ├── downloadLiquid.js     # UTF-8 .liquid Blob download helper
+    │   ├── faviconCache.js       # Persistent localStorage + queued favicon loader
+    │   ├── loadLiquidCode.js     # Cached local fetch for .liquid source files
+    │   └── usePageMeta.js        # Dynamic title, meta description & OG tags
     │
     ├── hooks/                    # Custom React hooks
-    │   └── usePWAInstall.js      # Captures browser install prompt for PWA
+    │   └── usePWAInstall.js
     │
-    ├── pages/                    # Static/informational pages
-    │   ├── About/                # About the platform
-    │   │   ├── About.jsx
-    │   │   └── About.css
-    │   ├── Contact/              # Contact form (FormSubmit.co)
-    │   │   ├── Contact.jsx
-    │   │   └── Contact.css
-    │   ├── FAQ/                  # Frequently asked questions
-    │   │   ├── Faq.jsx
-    │   │   └── Faq.css
-    │   ├── Feedback/             # User feedback form
-    │   │   └── Feedback.jsx
-    │   ├── Founder/              # Developer profile/portfolio
-    │   │   ├── Founder.jsx
-    │   │   └── Founder.css
-    │   ├── Legal/                # Privacy Policy & Terms of Service
-    │   │   ├── PrivacyPolicy.jsx
-    │   │   ├── Terms.jsx
-    │   │   └── Legal.css
-    │   └── Shopify/              # Shopify developer resources
-    │       ├── ShopifyDev.jsx    # AI prompts for Shopify section devs
-    │       ├── ShopifyDev.css
-    │       ├── ShopifyApps.jsx   # Curated Shopify apps directory
-    │       └── ShopifyApps.css
+    ├── pages/                    # Pages & Shopify directories
+    │   ├── About/
+    │   ├── Contact/
+    │   ├── FAQ/
+    │   ├── Feedback/
+    │   ├── Founder/
+    │   ├── Legal/
+    │   ├── Shopify/              # ShopifyDev.jsx (AI prompts) & ShopifyApps.jsx (paginated directory)
+    │   ├── ShopifySections.jsx   # /shopify-sections catalog page
+    │   └── ShopifySectionDetails.jsx # /shopify-sections/:slug details page
     │
-    ├── chatgpt-tools/            # ChatGPT Secret Codes feature
-    │   ├── ChatGPTTools.jsx      # Main page: search, filter, grid of codes
-    │   ├── ChatGPTCodeCard.jsx   # Individual code/prompt card component
-    │   ├── ChatGPTTools.css      # Styles for the ChatGPT section
-    │   ├── chatgptData.js        # All ChatGPT codes/prompts data (~130KB)
-    │   └── preview-chatgpt-images/  # Preview images for visual prompts
-    │
-    ├── WitPin/                   # WitPin browser extension landing page
-    │   ├── WitPin.jsx            # Full product page with features, install guide
-    │   └── WitPin.css
-    │
-    └── assets/                   # Static assets
-        └── WitPin-img/           # WitPin preview images
+    ├── chatgpt-tools/            # ChatGPT Secret Codes prompt library
+    └── WitPin/                   # WitPin browser extension landing page
 ```

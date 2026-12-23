@@ -1,131 +1,104 @@
-# Database & Schema
+# Data & Schemas
 
 ## Overview
 
-**Wit Tools has no database.** All data is either:
-- Static JSON files in `src/data/`
-- Browser-local (files processed in memory, never persisted server-side)
-- LocalStorage (WitPin extension stores bookmarks in `chrome.storage`)
+Wit Tools uses static configuration registries (`src/data/`) and browser-local storage caches (`localStorage`) rather than a server database.
 
 ---
 
-## Data Schema: Tool Definitions
+## Tool Catalog Schema (`src/data/*.json` & `toolsData.jsx`)
 
-All tools are defined as JSON objects in data files and aggregated by `src/data/toolsData.jsx`.
-
-### Internal Tool Schema (`internalTools.json`)
-
+### Internal Tool (`internalTools.json`)
 ```json
 {
-  "id": "img-to-pdf",           // URL slug, used as route path
-  "title": "Image to PDF",      // Display name
-  "desc": "Convert images...",  // Short description
-  "icon": "IconImage",          // Icon component key (mapped in toolsData.jsx)
-  "category": "Image Tools",    // Category grouping
-  "color": "icon-yellow",       // CSS class for icon color
-  "tags": ["PDF", "Convert"],   // Search tags
-  "isVisible": true             // Show/hide on homepage
+  "id": "img-to-pdf",
+  "title": "Image to PDF",
+  "desc": "Convert images into a single PDF document.",
+  "icon": "IconImage",
+  "category": "Image Tools",
+  "color": "icon-yellow",
+  "tags": ["PDF", "Convert"],
+  "isVisible": true
 }
 ```
 
-### External Tool Schema (shopifyTools, chromeExtensions, usefulWebsites, myOwnWebsites)
-
+### External Tool (`shopifyTools.json`, `chromeExtensions.json`, `UsefullChromeExtensions.json`, `usefulWebsites.json`, `myOwnWebsites.json`)
 ```json
 {
   "id": "witcet",
   "title": "Witcet.online",
-  "desc": "Visit our partner site...",
+  "desc": "Partner resource hub.",
   "category": "My Websites",
   "color": "icon-purple",
-  "isExternal": true,           // Opens in new tab
-  "url": "https://witcet.online",  // External URL
-  "useFavicon": true,           // Fetch favicon from domain
-  "faviconDomain": "witcet.online",  // Domain for favicon
+  "isExternal": true,
+  "url": "https://witcet.online",
+  "useFavicon": true,
+  "faviconDomain": "witcet.online",
+  "buttons": [
+    { "label": "Visit", "url": "https://witcet.online", "primary": true, "showArrow": true }
+  ],
   "tags": ["AI", "Resources"],
   "isVisible": true
 }
 ```
 
-### Multi-Button External Tool Schema
+---
 
-```json
+## Free Shopify Sections Registry (`src/data/shopifySections.js`)
+
+Each of the 17 free sections follows:
+
+```js
 {
-  "id": "some-tool",
-  "title": "Tool Name",
-  "desc": "Description",
-  "isExternal": true,
-  "url": "https://example.com",
-  "buttons": [
-    { "label": "Visit", "url": "https://example.com", "primary": true },
-    { "label": "GitHub", "url": "https://github.com/...", "icon": "github" }
-  ]
+  id: 'custom-hero-banner',
+  slug: 'custom-hero-banner',
+  title: 'Custom Hero Banner',
+  description: 'Responsive full-width Shopify hero banner with desktop/mobile images...',
+  category: 'Hero Sections',
+  thumbnail: '/shopify-sections/previews/custom-hero-banner.webp',
+  filename: 'custom-hero-banner.liquid',
+  codePath: '/shopify-sections/liquid/custom-hero-banner.liquid',
+  intro: 'Lead-in overview shown in the Install section.',
+  features: ['Desktop and mobile image pickers', 'Scoped CSS by section.id'],
+  customizationOptions: ['Heading, subheading & button', 'Colors, padding & height'],
+  tips: ['Use a high-contrast overlay color...', 'Keep hero copy concise...'],
+  faqs: [{ question: '...', answer: '...' }],
+  createdAt: '2026-12-23',
+  updatedAt: '2026-12-23',
+  isFree: true
 }
 ```
 
 ---
 
-## Data Sources
+## Client-Side Favicon Cache Schema (`src/utils/faviconCache.js`)
 
-| File | Count | Category |
-|------|-------|----------|
-| `internalTools.json` | 20 tools | Image Tools, PDF Tools, Utility Tools |
-| `shopifyTools.json` | 2 tools | Shopify Tools |
-| `myOwnWebsites.json` | 2 links | My Websites |
-| `chromeExtensions.json` | ~15 items | Chrome Extension |
-| `UsefullChromeExtensions.json` | ~15 items | Useful Extensions |
-| `usefulWebsites.json` | ~20 items | Design/AI/Developer Websites |
+Stored under `localStorage["wt_favicon_cache_v1"]` (bounded to `1000` entries, 7-day TTL):
 
----
-
-## Data Aggregation Flow
-
-```
-internalTools.json ─┐
-shopifyTools.json ──┤
-myOwnWebsites.json ─┤──→ toolsData.jsx ──→ tools[] (enriched with React icon components)
-chromeExtensions.json┤                       ↕
-usefulWebsites.json ─┘                   HOME_CATEGORY_ORDER[] (display order)
-                                              ↓
-                                         Home.jsx (renders tool grid)
+```json
+{
+  "domain:example.com": {
+    "status": "ok",
+    "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https%3A%2F%2Fexample.com&size=64",
+    "ts": 1798042000000
+  }
+}
 ```
 
 ---
 
-## ChatGPT Data Schema (`chatgptData.js`)
+## ChatGPT Data Schema (`src/chatgpt-tools/chatgptData.js`)
 
 ```json
 {
   "id": "unique-id",
-  "code": "/slashcommand",        // The slash command
+  "code": "/slashcommand",
   "title": "Display Title",
   "shortDesc": "Short description",
   "fullDesc": "Full description",
   "category": "category-id",
   "bestFor": ["tag1", "tag2"],
   "promptTemplate": "Full prompt text...",
-  "imageUrl": "/path/to/preview.webp"  // Optional preview image
-}
-```
-
-Categories are defined in `CHATGPT_CATEGORIES` array with `{ id, name, count }`.
-
----
-
-## Navigation Data Schema (`navData.jsx`)
-
-### TOP_NAV_LINKS
-```js
-{ title: "HOME", path: "/", highlight: false }
-```
-
-### NAV_TOOL_CATEGORIES
-```js
-{
-  id: "pdf",
-  categoryTitle: "PDF TOOLS",
-  titleClass: "title-red",
-  items: [
-    { title: "Merge PDF", path: "/pdf-merge", iconBadgeClass: "badge-red", icon: <IconMerge /> }
-  ]
+  "imageUrl": "/path/to/preview.webp"
 }
 ```

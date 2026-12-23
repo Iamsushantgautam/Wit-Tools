@@ -1,48 +1,16 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../Button/Button';
+import Favicon from '../Favicon/Favicon';
+import { extractDomain } from '../../../utils/faviconCache';
 import './ToolCard.css';
 
-const getFaviconUrl = (tool) => {
-    if (tool.iconUrl) return tool.iconUrl;
-    if (tool.isExternal && tool.url && tool.useFavicon !== false) {
-        try {
-            const domain = tool.faviconDomain || new URL(tool.url).hostname;
-            return `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
-        } catch {
-            return '/favicon.svg';
-        }
-    }
-    return null;
-};
-
-const getDomain = (tool) => {
-    if (tool?.faviconDomain) return tool.faviconDomain;
-    if (!tool?.url) return '';
-    try {
-        return new URL(tool.url).hostname;
-    } catch {
-        return '';
-    }
-};
-
 const ToolCard = ({ tool, className = '' }) => {
-    const initialFavicon = tool ? getFaviconUrl(tool) : null;
-    const [fallbackState, setFallbackState] = useState({ base: initialFavicon, step: 0 });
-
     if (!tool) return null;
 
-    const currentStep = fallbackState.base === initialFavicon ? fallbackState.step : 0;
-    const domain = getDomain(tool);
+    const domain = tool.faviconDomain || extractDomain(tool.url);
+    const hasExplicitIconUrl = Boolean(tool.iconUrl);
+    const usesRemoteFavicon = hasExplicitIconUrl || Boolean(tool.isExternal && tool.url && tool.useFavicon !== false && domain);
 
-    let imgSrc = null;
-    if (initialFavicon) {
-        if (currentStep === 0) imgSrc = initialFavicon;
-        else if (currentStep === 1 && domain) imgSrc = `https://${domain}/favicon.ico`;
-        else if (currentStep === 2 && domain) imgSrc = `https://icons.duckduckgo.com/ip3/${domain}.ico`;
-    }
-
-    const showImage = Boolean(imgSrc);
     const cardClassName = `tool-card wt-card ${className}`.trim();
     const hasCustomButtons = Boolean(tool.buttons && tool.buttons.length > 0);
     const isAutoLinkCard = !hasCustomButtons && Boolean(tool.isExternal && tool.url);
@@ -50,35 +18,18 @@ const ToolCard = ({ tool, className = '' }) => {
         ? tool.buttons
         : (isAutoLinkCard ? [{ label: 'Visit', url: tool.url, primary: true, showArrow: true }] : []);
 
-    const handleImageLoad = (e) => {
-        if (currentStep === 0 && e.target.src.includes('google.com/s2/favicons') && e.target.naturalWidth <= 16 && domain) {
-            setFallbackState({ base: initialFavicon, step: 1 });
-        }
-    };
-
-    const handleImageError = () => {
-        if (currentStep === 0 && imgSrc?.includes('google.com/s2/favicons') && domain) {
-            setFallbackState({ base: initialFavicon, step: 1 });
-            return;
-        }
-        if (currentStep <= 1 && imgSrc && !imgSrc.includes('duckduckgo.com') && !imgSrc.startsWith('/') && !imgSrc.startsWith('data:') && domain) {
-            setFallbackState({ base: initialFavicon, step: 2 });
-            return;
-        }
-        setFallbackState({ base: initialFavicon, step: 3 });
-    };
-
     const cardContent = (
         <>
             <div className="wt-card-header">
-                <div className={`tool-icon-wrapper ${showImage ? 'tool-icon-wrapper--image' : (tool.color || '')}`.trim()}>
-                    {showImage ? (
-                        <img
-                            src={imgSrc}
+                <div className={`tool-icon-wrapper ${usesRemoteFavicon ? 'tool-icon-wrapper--image' : (tool.color || '')}`.trim()}>
+                    {usesRemoteFavicon ? (
+                        <Favicon
+                            src={tool.iconUrl || ''}
+                            domain={domain}
                             alt={tool.title}
                             className="tool-favicon"
-                            onLoad={handleImageLoad}
-                            onError={handleImageError}
+                            fallbackIcon={tool.icon || null}
+                            size={64}
                         />
                     ) : (
                         <span className="wt-card-icon-fallback">

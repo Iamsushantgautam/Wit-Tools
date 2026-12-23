@@ -1,5 +1,21 @@
 [
   {
+    "id": "shopify-sections",
+    "title": "Free Shopify Sections",
+    "desc": "Explore free, customizable OS 2.0 Shopify Liquid sections. Copy ready code or download .liquid files directly.",
+    "icon": "ShopifyIcon",
+    "category": "Shopify Tools",
+    "color": "icon-green",
+    "tags": [
+      "Shopify",
+      "Sections",
+      "Liquid",
+      "Free",
+      "OS 2.0"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "shopify-liquid-playground",
     "title": "Shopify Liquid File Editor",
     "desc": "Write, edit, customize schema settings, manage blocks, and live preview Shopify Liquid sections in the browser.",

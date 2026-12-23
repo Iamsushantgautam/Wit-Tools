@@ -1,222 +1,68 @@
 # LLM Context — Wit Tools (Single Source of Truth)
 
-> **Read this file first before making ANY code changes.** Max 500 lines.  
-> Last updated: 2026-10-15
+> Read this file first before making changes.  
+> Last updated: 2026-12-23
 
 ---
 
 ## 1. Project Purpose
 
-Wit Tools is a **free, client-side web utility suite** for PDF manipulation, image processing, QR codes, and more. All processing happens in the browser — no backend. Hosted on Vercel as a PWA.
+Wit Tools is a **free, browser-first web utility suite** covering PDF tools, image processing, EXIF metadata tools, Markdown authoring (`MarkdownStudio`), and Shopify section development (`ShopifyLiquidPlayground`, `Free Shopify Sections`, `ShopifyDev`, `ShopifyApps`). Most processing runs locally in the browser; optional AI/cloud features route through `/api/*` serverless endpoints.
 
 **Live:** `https://wittools.vercel.app/`  
-**Author:** Sushant Gautam  
+**Author:** Sushant Gautam (`sushant.online`)
 
 ---
 
 ## 2. Tech Stack
 
-| What | Tech |
-|------|------|
-| Framework | React 19 + Vite 7 |
-| Language | JavaScript (JSX) — **no TypeScript** |
-| Routing | React Router DOM v7 |
-| Styling | Vanilla CSS (co-located per component) |
-| PDF | jspdf, pdf-lib, pdfjs-dist |
-| Image | browser-image-compression, react-image-crop, gifenc, gif.js |
-| Utils | axios, file-saver, jszip, qrcode.react |
-| PWA | vite-plugin-pwa (Workbox) |
-| Analytics | @vercel/analytics |
-| External API | remove.bg (BG Remover only) |
-| Hosting | Vercel |
-| Lint | ESLint 9 |
+- **Framework:** React 19 + Vite 7 (JavaScript/JSX — no TypeScript)
+- **Routing:** React Router DOM v7
+- **Styling:** `src/index.css` design tokens + co-located CSS + Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Editors & Engines:** `@monaco-editor/react`, `liquidjs`, `lucide-react`
+- **PDF & Files:** `jspdf`, `pdf-lib`, `pdfjs-dist`, `jszip`, `file-saver`
+- **Images:** `browser-image-compression`, `react-image-crop`, `qrcode.react`
+- **PWA / Analytics:** `vite-plugin-pwa` (Workbox), `@vercel/analytics`
+- **Serverless / APIs:** `api/*.js` (Gemini AI, Cloudinary, ClearBackdrop), `remove.bg`
 
 ---
 
-## 3. Folder Map
+## 3. Core Architecture & Key Directories
 
-```
-src/
-├── main.jsx            # Entry: StrictMode + BrowserRouter
-├── App.jsx             # Routes + lazy loading (ALL tools lazy-loaded)
-├── App.css             # Fonts (Poppins, Inter), spinner
-├── index.css           # Design tokens, global utility classes
-├── Home/               # Landing page (search, category grid)
-├── Tools/              # 19 tool folders (each has .jsx + .css)
-│   ├── BgRemover/      ImgCompressor/   ImgConverter/   ImgOptimizer/
-│   ├── ImgResizer/     ImgToPdf/        PassportPhotoMaker/
-│   ├── PdfCompressor/  PdfMerge/        PdfPageNumber/  PdfSecurity/
-│   ├── PdfSplit/       PdfToImg/        PngToWebp/      QrGenerator/
-│   ├── SvgGenerator/   Watermark/       YTVideoScreenshot/
-│   └── GooglDriveLinkConvertTODownoaldable/
-├── components/
-│   ├── Navbar/         # Mega-menu desktop + accordion mobile
-│   ├── Footer/         # Links, social, PWA install
-│   ├── ToolHeader/     # title + subtitle header
-│   ├── CompareModal/   # Before/after slider comparison
-│   ├── ComingSoon/     # Placeholder page
-│   ├── NotFound/       # 404 page
-│   ├── ScrollToTop.jsx # Scroll reset on route change
-│   └── Common/
-│       ├── Icons.jsx   # 19 SVG icon components
-│       ├── Button/     # Universal button (link/anchor/button)
-│       ├── Upload/     # Drag-and-drop file upload
-│       ├── ToolCard/   # Homepage tool card
-│       └── CustomSelect/ # Styled dropdown
-├── data/               # JSON tool configs + toolsData.jsx aggregator
-├── hooks/              # usePWAInstall.js
-├── pages/              # About, Contact, FAQ, Feedback, Founder, Legal, Shopify
-├── chatgpt-tools/      # ChatGPT slash commands library
-└── WitPin/             # Browser extension landing page
-```
+- `api/` — Serverless handlers + Vite dev middleware (`/api/md-ai`, `/api/shopify-liquid-ai`, `/api/img-generate`, `/api/ai-bg`, `/api/img-upscale`, `/api/cloudinary-bg-remove`, `/api/bg-remove`)
+- `src/App.jsx` — Lazy-loaded routes (`React.lazy()` + `Suspense`)
+- `src/Home/` — Landing page with search, `ToolCardSkeleton` grid matching per-category tool counts, and `IntersectionObserver` progressive batch rendering (`24` tools per batch)
+- `src/Tools/` — 33 tool folders (PDF, Image, Metadata, `MarkdownStudio`, `ShopifyLiquidPlayground`, `SvgGenerator`, `InvoiceGenerator`, `QrGenerator`, `YTVideoScreenshot`, `GooglDriveLinkConvertTODownoaldable`)
+- `src/components/Common/` — `Button` (with `:active` feedback), `Favicon` (lazy `IntersectionObserver` + `faviconCache.js` queue), `ToolCard`, `Upload`, `CustomSelect`, `Icons`
+- `src/components/shopify-sections/` — `SectionSearch`, `SectionGrid`, `SectionCard`, `CodeViewer` (light mode + fullscreen), `CopyCodeButton`, `DownloadButton`, `InstallationGuide`
+- `src/pages/Shopify/` — `ShopifyDev` (clean flat prompt cards with `Button` active copied state) & `ShopifyApps` (paginated `?page=` directory, 9 per page)
+- `src/pages/ShopifySections.jsx` & `ShopifySectionDetails.jsx` — `/shopify-sections` and `/shopify-sections/:slug`
+- `src/data/` — `toolsData.jsx`, `shopifySections.js`, and JSON tool catalogs
+- `src/utils/` — `faviconCache.js`, `copyCode.js`, `downloadLiquid.js`, `loadLiquidCode.js`, `usePageMeta.js`
+- `public/shopify-sections/` — 17 OS 2.0 `.liquid` files and 17 `1280x720` `.webp` previews
 
 ---
 
-## 4. Key Files
+## 4. Scalability & Performance Conventions
 
-| File | Purpose |
-|------|---------|
-| `src/App.jsx` | All routes defined here, lazy imports |
-| `src/index.css` | Design tokens (colors, spacing, radii) |
-| `src/data/toolsData.jsx` | Aggregates all JSON → enriched tool array |
-| `src/data/internalTools.json` | Tool definitions (id, title, desc, icon, category, tags) |
-| `src/components/Navbar/navData.jsx` | Nav links, mega-menu categories, mobile accordions |
-| `src/components/Common/Icons.jsx` | All SVG icon components |
-| `vite.config.js` | PWA config, manual chunk splitting |
-| `vercel.json` | SPA rewrite rule |
-| `.env` | `VITE_REMOVE_BG_API_KEY` |
+1. **Favicons (`Favicon.jsx` + `faviconCache.js`):** External favicons only load when within `200px` of the viewport (`IntersectionObserver`), run through a concurrency queue (`MAX_CONCURRENT_LOADS = 4`) with URL deduplication, use direct `t2.gstatic.com/faviconV2` URLs (zero `301` redirect), and cache results in `localStorage` (`wt_favicon_cache_v1`, 7-day TTL, max 1,000 entries).
+2. **Homepage Grid (`Home.jsx`):** Uses `useMemo` filtering and renders tools progressively in `24`-item batches across `HOME_CATEGORY_ORDER`.
+3. **Shopify Apps Pagination (`ShopifyApps.jsx`):** Synced with `?page=` via `useSearchParams` (`9` cards per page); only the active page renders cards/favicons and filter resets only touch `?page=` if already present.
 
 ---
 
-## 5. All Routes
+## 5. Design Tokens (`src/index.css`)
 
-### Tools
-`/img-to-pdf` `/img-resizer` `/img-optimizer` `/img-compressor` `/img-converter` `/png-to-webp` `/bg-remover` `/passport-photo-maker` `/pdf-compressor` `/pdf-merge` `/pdf-split` `/pdf-page-number` `/pdf-security` `/pdf-to-img` `/watermark` `/qr-generator` `/yt-screenshot` `/svg-generator` `/google-drive-downloader`
-
-### Pages
-`/` `/about` `/founder` `/faq` `/contact` `/feedback` `/coming-soon` `/privacy` `/terms` `/shopify-dev` `/shopify-apps` `/chatgpt-tools` `/chatgpt-secret-codes` `/witpin` `*` (404)
-
----
-
-## 6. External APIs
-
-| API | Endpoint | Used By |
-|-----|----------|---------|
-| remove.bg | `POST https://api.remove.bg/v1.0/removebg` | BgRemover.jsx |
-| FormSubmit.co | `POST https://formsubmit.co/<hash>` | Contact.jsx, Feedback.jsx |
+- Primary: `--primary: #e5322d`, Secondary: `--secondary: #33333b`
+- Background: `--bg-main: #f5f5fa`, Card: `--card-bg: #ffffff`, Border: `--border-color: #e2e2e8`
+- Radii: `--radius-xs: 8px`, `--radius-sm: 16px`
+- Flat aesthetic: `box-shadow: none`, light mode, clean crisp borders.
 
 ---
 
-## 7. Data Schema (Tool Object)
-
-```json
-{
-  "id": "tool-slug",          // Used as URL path
-  "title": "Display Title",
-  "desc": "Short description",
-  "icon": "IconName",          // Maps to Icons.jsx component
-  "category": "Image Tools",   // Group: Image/PDF/Utility/Shopify Tools
-  "color": "icon-cyan",        // CSS class
-  "tags": ["Tag1", "Tag2"],
-  "isVisible": true            // Show on homepage
-}
-```
-
-External tools add: `isExternal: true`, `url: "https://..."`, optional `buttons: [...]`
-
----
-
-## 8. Design System
-
-- **Primary color:** `#e5322d` (red)
-- **Background:** `#f5f5fa` (light gray)
-- **Card bg:** `#ffffff`
-- **Text:** `#47474f` (main), `#707078` (muted)
-- **Font:** Inter, Poppins
-- **No shadows** — flat/minimal design
-- **No dark mode**
-- **Hidden scrollbars**
-- **Responsive breakpoint:** 640px
-
----
-
-## 9. Component Pattern
-
-Every tool follows:
-```
-<div className="tool-container">
-  <div className="tool-header-card"><h2>Title</h2></div>
-  <div className="tool-card">
-    {/* Upload → Process → Result → Download */}
-  </div>
-</div>
-```
-
-Key reusable components:
-- `Button` — universal (renders as button/link/anchor)
-- `Upload` — drag-and-drop file input
-- `ToolCard` — homepage card with favicon fallback chain
-- `CompareModal` — before/after slider
-- `CustomSelect` — styled dropdown
-- `ToolHeader` — consistent tool page header
-
----
-
-## 10. Adding a New Tool (Quick Guide)
-
-1. Create `src/Tools/NewTool/NewTool.jsx` + `NewTool.css`
-2. Add entry to `src/data/internalTools.json`
-3. Add lazy import + `<Route>` in `src/App.jsx`
-4. Add to nav category in `src/components/Navbar/navData.jsx`
-5. Update docs: `FOLDER_STRUCTURE.md`, `API_DOCS.md`, `CHANGELOG.md`, this file
-
----
-
-## 11. Critical Rules
-
-- **No TypeScript** — JSX only
-- **No Tailwind** — Vanilla CSS only
-- **No global state** — each tool uses local `useState`
-- **No backend** — client-side processing only
-- **Lazy load** all tools via `React.lazy()`
-- **Co-locate** CSS with component
-- **Use CSS variables** for all colors
-- Use `Upload` component (not raw file input)
-- Use `btn-primary`/`btn-secondary` classes
-- Files process in browser → download via `URL.createObjectURL()`
-
----
-
-## 12. Environment
-
-| Variable | Description |
-|----------|-------------|
-| `VITE_REMOVE_BG_API_KEY` | remove.bg API key (for BG Remover) |
-
----
-
-## 13. Build & Deploy
+## 6. Verification Commands
 
 ```bash
-npm run dev      # Dev server (localhost:5173)
-npm run build    # Production build
-npm run preview  # Preview build
+npm run lint     # ESLint 9 checks
+npm run build    # Vite production build + PWA precache generation
 ```
-
-Deployed via Vercel. `vercel.json` rewrites all routes to `index.html`.
-
----
-
-## 14. Doc Files Reference
-
-| Doc | What's Inside |
-|-----|--------------|
-| `docs/PROJECT_OVERVIEW.md` | Tech stack, setup, env vars |
-| `docs/ARCHITECTURE.md` | System diagrams, data flow, folder map |
-| `docs/FOLDER_STRUCTURE.md` | Full annotated file tree |
-| `docs/API_DOCS.md` | External APIs, all routes |
-| `docs/SCHEMA.md` | Data object schemas |
-| `docs/COMPONENTS.md` | Reusable components with props |
-| `docs/RULES.md` | Coding rules, DOs/DONTs, how-to-add-tool |
-| `docs/CHANGELOG.md` | Change tracking |
-| `docs/LLM_CONTEXT.md` | This file — single source of truth |

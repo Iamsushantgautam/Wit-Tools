@@ -1,19 +1,23 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import Button from '../../components/Common/Button/Button';
 import './ShopifyDev.css';
 
-const TAG_META = {
-    'Homepage': { color: '#95bf47', light: '#f0f9e4', icon: '🏠' },
-    'Hero': { color: '#3b82f6', light: '#eff6ff', icon: '⚡' },
-    'Marketing': { color: '#f59e0b', light: '#fffbeb', icon: '📣' },
-    'Content': { color: '#8b5cf6', light: '#f5f3ff', icon: '📝' },
-    'Product': { color: '#06b6d4', light: '#ecfeff', icon: '🛍️' },
-    'Social Proof': { color: '#ec4899', light: '#fdf2f8', icon: '⭐' },
-};
+const PROMPT_CATEGORIES = [
+    'All',
+    'Homepage',
+    'Hero',
+    'Marketing',
+    'Content',
+    'Product',
+    'Social Proof',
+];
 
 const ShopifyDev = () => {
-    const [toast, setToast] = useState({ show: false, message: '' });
+    const [copiedId, setCopiedId] = useState(null);
     const [search, setSearch] = useState('');
     const [activeTag, setActiveTag] = useState('All');
+    const copyTimerRef = useRef(null);
 
     const prompts = [
         {
@@ -199,8 +203,6 @@ Technical requirements:
         }
     ];
 
-    const allTags = ['All', ...Object.keys(TAG_META)];
-
     const filtered = prompts.filter(p => {
         const matchTag = activeTag === 'All' || p.tag === activeTag;
         const q = search.toLowerCase();
@@ -211,73 +213,71 @@ Technical requirements:
     const featuredCards = filtered.filter(p => p.img);
     const regularCards = filtered.filter(p => !p.img);
 
-    const copyToClipboard = (e, text) => {
+    const copyToClipboard = (e, text, id) => {
         e.stopPropagation();
         navigator.clipboard.writeText(text);
-        setToast({ show: true, message: 'Prompt copied — paste into your AI tool!' });
-        setTimeout(() => setToast({ show: false, message: '' }), 3000);
+        setCopiedId(id);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
     };
-
-
 
     return (
         <div className="sdv-page">
 
-            {/* ── Toast ── */}
-            <div className={`sdv-toast ${toast.show ? 'show' : ''}`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 13l4 4L19 7" /></svg>
-                {toast.message}
-            </div>
-
-            {/* ── Hero Header ── */}
-            <div className="sdv-hero">
+            {/* ── Header ── */}
+            <header className="sdv-hero">
                 <div className="sdv-hero-inner">
-                    <div className="sdv-hero-top">
-                        <div className="sdv-hero-left">
-                            <div className="sdv-hero-badges">
-                                <span className="sdv-badge-green">
-                                    <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5" /></svg>
-                                    Shopify Dev Hub
-                                </span>
-                                <span className="sdv-badge-count">{prompts.length} prompts</span>
-                            </div>
-                            <h1 className="sdv-hero-title">
-                                AI Prompts for <span className="sdv-title-glow">Shopify Builders</span>
-                            </h1>
-                        </div>
+                    <div className="sdv-hero-head">
+                        <span className="sdv-hero-kicker">
+                            Shopify Dev Hub &middot; {prompts.length} Free Prompts
+                        </span>
+                        <h1 className="sdv-hero-title">
+                            AI Prompts for Shopify Builders
+                        </h1>
+                        <p className="sdv-hero-subtitle">
+                            Copy structured Shopify Liquid section prompts and paste them straight into your AI coding tool.
+                        </p>
+                    </div>
+
+                    <div className="sdv-toolbar">
+                        <nav className="sdv-tags" aria-label="Prompt categories">
+                            {PROMPT_CATEGORIES.map(tag => (
+                                <button
+                                    key={tag}
+                                    type="button"
+                                    className={`sdv-tag ${activeTag === tag ? 'active' : ''}`}
+                                    aria-pressed={activeTag === tag}
+                                    onClick={() => setActiveTag(tag)}
+                                >
+                                    {tag}
+                                </button>
+                            ))}
+                        </nav>
+
                         <div className="sdv-search-wrap">
-                            <svg className="sdv-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                            <Search size={15} className="sdv-search-ico" aria-hidden="true" />
                             <input
+                                type="search"
                                 className="sdv-search"
-                                placeholder="Search prompts…"
+                                placeholder="Search prompts..."
+                                aria-label="Search Shopify AI prompts"
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                             />
                             {search && (
-                                <button className="sdv-clear" onClick={() => setSearch('')}>
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                                <button
+                                    type="button"
+                                    className="sdv-clear"
+                                    aria-label="Clear search"
+                                    onClick={() => setSearch('')}
+                                >
+                                    <X size={12} aria-hidden="true" />
                                 </button>
                             )}
                         </div>
                     </div>
-                    <div className="sdv-tags">
-                        {allTags.map(tag => (
-                            <button
-                                key={tag}
-                                className={`sdv-tag ${activeTag === tag ? 'active' : ''}`}
-                                style={activeTag === tag && TAG_META[tag] ? {
-                                    background: TAG_META[tag].color,
-                                    borderColor: TAG_META[tag].color,
-                                    color: '#fff'
-                                } : {}}
-                                onClick={() => setActiveTag(tag)}
-                            >
-                                {TAG_META[tag] ? `${TAG_META[tag].icon} ${tag}` : tag}
-                            </button>
-                        ))}
-                    </div>
                 </div>
-            </div>
+            </header>
 
 
             {/* ── Content ── */}
@@ -295,74 +295,86 @@ Technical requirements:
 
                 {filtered.length === 0 && (
                     <div className="sdv-empty">
-                        <div className="sdv-empty-icon">🔍</div>
                         <p>No prompts match your search.</p>
-                        <button onClick={() => { setSearch(''); setActiveTag('All'); }}>Reset filters</button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => { setSearch(''); setActiveTag('All'); }}
+                        >
+                            Reset filters
+                        </Button>
                     </div>
                 )}
 
                 {/* ── Featured Cards (with image) ── */}
                 {featuredCards.length > 0 && (
                     <div className="sdv-featured-grid">
-                        {featuredCards.map(p => {
-                            const meta = TAG_META[p.tag] || {};
-                            return (
-                                <div key={p.id} className="sdv-featured-card">
-                                    <div className="sdv-feat-img">
-                                        <img src={p.img} alt={p.title} />
-                                        <div className="sdv-feat-img-overlay" />
-                                        <span className="sdv-feat-badge">✦ Featured</span>
-                                    </div>
-                                    <div className="sdv-feat-body">
-                                        <div className="sdv-feat-top">
-                                            <span className="sdv-card-tag" style={{ background: meta.light, color: meta.color, borderColor: meta.color + '40' }}>
-                                                {meta.icon} {p.tag}
-                                            </span>
-                                        </div>
-                                        <h2 className="sdv-feat-title">{p.title}</h2>
-                                        <p className="sdv-feat-desc">{p.desc}</p>
-                                        <div className="sdv-prompt-box">
-                                            <p className="sdv-prompt-text">{p.prompt}</p>
-                                        </div>
-                                        <button className="sdv-copy-btn primary" onClick={e => copyToClipboard(e, p.prompt)}>
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-                                            Copy Prompt
-                                        </button>
-                                    </div>
+                        {featuredCards.map(p => (
+                            <div key={p.id} className="sdv-featured-card">
+                                <div className="sdv-feat-img">
+                                    <img src={p.img} alt={p.title} />
                                 </div>
-                            );
-                        })}
+                                <div className="sdv-feat-body">
+                                    <h2 className="sdv-feat-title">{p.title}</h2>
+                                    <span className="sdv-category-text">{p.tag}</span>
+                                    <p className="sdv-feat-desc">{p.desc}</p>
+                                    <div className="sdv-prompt-box">
+                                        <p className="sdv-prompt-text">{p.prompt}</p>
+                                    </div>
+                                    <Button
+                                        variant="primary"
+                                        size="md"
+                                        className={`sdv-copy-btn ${copiedId === p.id ? 'is-copied' : ''}`}
+                                        onClick={e => copyToClipboard(e, p.prompt, p.id)}
+                                        icon={
+                                            copiedId === p.id ? (
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
+                                            ) : (
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                                            )
+                                        }
+                                    >
+                                        {copiedId === p.id ? 'Copied!' : 'Copy Prompt'}
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 )}
 
                 {/* ── Regular Cards Grid ── */}
                 {regularCards.length > 0 && (
                     <div className="sdv-grid">
-                        {regularCards.map((p, idx) => {
-                            const meta = TAG_META[p.tag] || { color: '#64748b', light: '#f1f5f9', icon: '📄' };
-                            return (
-                                <div key={p.id} className="sdv-card" style={{ '--accent': meta.color }}>
-                                    <div className="sdv-card-accent-bar" style={{ background: `linear-gradient(90deg, ${meta.color}, ${meta.color}88)` }} />
-                                    <div className="sdv-card-inner">
-                                        <div className="sdv-card-head">
-                                            <span className="sdv-card-tag" style={{ background: meta.light, color: meta.color, borderColor: meta.color + '33' }}>
-                                                {meta.icon} {p.tag}
-                                            </span>
-                                            <span className="sdv-card-num">#{String(idx + 1).padStart(2, '0')}</span>
-                                        </div>
+                        {regularCards.map((p, idx) => (
+                            <div key={p.id} className="sdv-card">
+                                <div className="sdv-card-inner">
+                                    <div className="sdv-card-head">
                                         <h3 className="sdv-card-title">{p.title}</h3>
-                                        <p className="sdv-card-desc">{p.desc}</p>
-                                        <div className="sdv-prompt-box compact">
-                                            <p className="sdv-prompt-text">{p.prompt}</p>
-                                        </div>
-                                        <button className="sdv-copy-btn" onClick={e => copyToClipboard(e, p.prompt)}>
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-                                            Copy
-                                        </button>
+                                        <span className="sdv-card-num">#{String(idx + 1).padStart(2, '0')}</span>
                                     </div>
+                                    <span className="sdv-category-text">{p.tag}</span>
+                                    <p className="sdv-card-desc">{p.desc}</p>
+                                    <div className="sdv-prompt-box compact">
+                                        <p className="sdv-prompt-text">{p.prompt}</p>
+                                    </div>
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        className={`sdv-copy-btn ${copiedId === p.id ? 'is-copied' : ''}`}
+                                        onClick={e => copyToClipboard(e, p.prompt, p.id)}
+                                        icon={
+                                            copiedId === p.id ? (
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
+                                            ) : (
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                                            )
+                                        }
+                                    >
+                                        {copiedId === p.id ? 'Copied!' : 'Copy'}
+                                    </Button>
                                 </div>
-                            );
-                        })}
+                            </div>
+                        ))}
                     </div>
                 )}
             </div>
