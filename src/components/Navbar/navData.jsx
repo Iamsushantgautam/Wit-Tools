@@ -132,6 +132,7 @@ export const NAV_TOOL_CATEGORIES = [
         categoryTitle: 'SHOPIFY & DEV',
         titleClass: 'title-green',
         items: [
+            { title: 'Shopify Liquid File Editor', path: '/shopify-liquid-playground', iconBadgeClass: 'badge-green', icon: <IconShopify /> },
             { title: 'Shopify Dev Hub', path: '/shopify-dev', iconBadgeClass: 'badge-green', icon: <IconShopify /> },
             { title: 'Shopify Apps Directory', path: '/shopify-apps', iconBadgeClass: 'badge-green', icon: <IconShopify /> }
         ]

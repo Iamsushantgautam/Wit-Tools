@@ -55,6 +55,7 @@ const PrivacyPolicy = lazy(() => import('./pages/Legal/PrivacyPolicy'));
 const Terms = lazy(() => import('./pages/Legal/Terms'));
 const ShopifyDev = lazy(() => import('./pages/Shopify/ShopifyDev'));
 const ShopifyApps = lazy(() => import('./pages/Shopify/ShopifyApps'));
+const ShopifyLiquidPlayground = lazy(() => import('./Tools/ShopifyLiquidPlayground/ShopifyLiquidPlayground'));
 const ChatGPTTools = lazy(() => import('./chatgpt-tools/ChatGPTTools'));
 const WitPin = lazy(() => import('./WitPin/WitPin'));
 const NotFound = lazy(() => import('./components/NotFound/NotFound'));
@@ -125,6 +126,8 @@ function App() {
             <Route path="/terms" element={<Terms />} />
             <Route path="/shopify-dev" element={<ShopifyDev />} />
             <Route path="/shopify-apps" element={<ShopifyApps />} />
+            <Route path="/shopify-liquid-playground" element={<ShopifyLiquidPlayground />} />
+            <Route path="/liquid-playground" element={<ShopifyLiquidPlayground />} />
             <Route path="/chatgpt-tools" element={<ChatGPTTools />} />
             <Route path="/chatgpt-secret-codes" element={<ChatGPTTools />} />
             <Route path="/witpin" element={<WitPin />} />

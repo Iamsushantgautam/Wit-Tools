@@ -1,12 +1,14 @@
 /* global process */
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { handleAiBgRequest } from './api/ai-bg.js'
 import { handleImgUpscaleRequest } from './api/img-upscale.js'
 import { handleImgGenerateRequest } from './api/img-generate.js'
 import { handleCloudinaryBgRemoveRequest } from './api/cloudinary-bg-remove.js'
 import { handleMdAiRequest } from './api/md-ai.js'
+import { handleShopifyLiquidAiRequest } from './api/shopify-liquid-ai.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -40,9 +42,13 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use('/api/md-ai', (req, res) =>
             handleMdAiRequest(req, res, env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY)
           )
+          server.middlewares.use('/api/shopify-liquid-ai', (req, res) =>
+            handleShopifyLiquidAiRequest(req, res, env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY)
+          )
         },
       },
       react(),
+      tailwindcss(),
       VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
@@ -156,6 +162,13 @@ export default defineConfig(({ mode }) => {
               normalizedId.includes('/node_modules/gifenc/')
             ) {
               return 'vendor-media';
+            }
+            if (
+              normalizedId.includes('/node_modules/liquidjs/') ||
+              normalizedId.includes('/node_modules/@monaco-editor/') ||
+              normalizedId.includes('/node_modules/lucide-react/')
+            ) {
+              return 'vendor-playground';
             }
             return 'vendor-utils';
           }

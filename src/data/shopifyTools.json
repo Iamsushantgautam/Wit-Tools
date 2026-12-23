@@ -1,5 +1,22 @@
 [
   {
+    "id": "shopify-liquid-playground",
+    "title": "Shopify Liquid File Editor",
+    "desc": "Write, edit, customize schema settings, manage blocks, and live preview Shopify Liquid sections in the browser.",
+    "icon": "ShopifyIcon",
+    "category": "Shopify Tools",
+    "color": "icon-green",
+    "tags": [
+      "Shopify",
+      "Liquid",
+      "File Editor",
+      "Sections",
+      "Schema",
+      "Live Preview"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "shopify-dev",
     "title": "Shopify Ai Prompts for sections",
     "desc": "Expert AI prompts for Shopify section developers.",
