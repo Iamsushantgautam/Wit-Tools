@@ -218,3 +218,7 @@ export const IconChatgpt = (props) => (
     <img src={TOOL_ICON_URLS['chatgpt-tools']} alt="ChatGPT Secret Codes" style={imgIconStyle} {...props} />
 );
 export const ChatGPTIcon = IconChatgpt;
+
+export const IconSkills = (props) => (
+    <img src={TOOL_ICON_URLS['useful-skills']} alt="Useful Skills" style={imgIconStyle} {...props} />
+);

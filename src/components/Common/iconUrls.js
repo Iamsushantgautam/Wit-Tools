@@ -29,6 +29,7 @@ import pngToWebpSvg from '../../assets/icon/png-to-webp.svg';
 import pptToPdfSvg from '../../assets/icon/ppt-to-pdf.svg';
 import qrGeneratorSvg from '../../assets/icon/qr-generator.svg';
 import svgGeneratorSvg from '../../assets/icon/svg-generator.svg';
+import skillsBulbSvg from '../../assets/icon/Skills-Bulb-Icon.svg';
 import watermarkSvg from '../../assets/icon/watermark.svg';
 import wordToPdfSvg from '../../assets/icon/word-to-pdf.svg';
 import ytScreenshotSvg from '../../assets/icon/yt-screenshot.svg';
@@ -69,6 +70,7 @@ export const TOOL_ICON_URLS = {
     'ppt-to-pdf': pptToPdfSvg,
     'qr-generator': qrGeneratorSvg,
     'svg-generator': svgGeneratorSvg,
+    'useful-skills': skillsBulbSvg,
     watermark: watermarkSvg,
     'word-to-pdf': wordToPdfSvg,
     'yt-screenshot': ytScreenshotSvg,

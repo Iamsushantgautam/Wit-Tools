@@ -24,5 +24,18 @@
     "faviconDomain": "sushant.online",
     "tags": ["Portfolio", "Developer", "Showcase"],
     "isVisible": true
+  },
+  {
+    "id": "itsme-sushant",
+    "title": "Sushant's Super Bio",
+    "desc": "All social profiles, featured projects, and quick contact links in one link-in-bio page.",
+    "category": "My Websites",
+    "color": "icon-blue",
+    "isExternal": true,
+    "url": "https://itsme.sushant.online/",
+    "useFavicon": true,
+    "faviconDomain": "itsme.sushant.online",
+    "tags": ["Link Bio", "Super Bio", "Socials"],
+    "isVisible": true
   }
 ]

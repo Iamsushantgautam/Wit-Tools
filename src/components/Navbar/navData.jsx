@@ -34,7 +34,8 @@ import {
     IconCloud,
     IconVideo,
     IconShopify,
-    IconChatgpt
+    IconChatgpt,
+    IconSkills
 } from '../Common/Icons';
 
 // Top direct navigation links
@@ -123,8 +124,9 @@ export const NAV_TOOL_CATEGORIES = [
             { title: 'Markdown & README Studio', path: '/markdown-studio', iconBadgeClass: 'badge-purple', icon: <IconMarkdownStudio /> },
             { title: 'Video Screenshot', path: '/yt-screenshot', iconBadgeClass: 'badge-purple', icon: <IconVideo /> },
             { title: 'Drive to Direct Download', path: '/google-drive-downloader', iconBadgeClass: 'badge-purple', icon: <IconCloud /> },
-            { title: 'ChatGPT Secret Codes', path: '/chatgpt-tools', iconBadgeClass: 'badge-purple', icon: <IconChatgpt /> }
-            , { title: 'WitPin Tab Organizer', path: '/witpin', iconBadgeClass: 'badge-purple', icon: <IconWitPin /> }
+            { title: 'ChatGPT Secret Codes', path: '/chatgpt-tools', iconBadgeClass: 'badge-purple', icon: <IconChatgpt /> },
+            { title: 'WitPin Tab Organizer', path: '/witpin', iconBadgeClass: 'badge-purple', icon: <IconWitPin /> },
+            { title: 'Useful Skills', path: '/useful-skills', iconBadgeClass: 'badge-purple', icon: <IconSkills /> }
         ]
     },
     {

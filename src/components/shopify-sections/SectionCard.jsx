@@ -41,7 +41,6 @@ export default function SectionCard({ section }) {
       <div className="ss-card-body">
         <div className="ss-card-badges">
           <span className="ss-cat-badge">{section.category}</span>
-          {section.isFree && <span className="ss-free-badge">100% Free</span>}
         </div>
 
         <h2 className="ss-card-title">

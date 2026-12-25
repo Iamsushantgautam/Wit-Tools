@@ -499,5 +499,20 @@
       "Thumbnail"
     ],
     "isVisible": true
+  },
+  {
+    "id": "useful-skills",
+    "title": "Useful Skills",
+    "desc": "Download ready-to-use skill ZIP bundles and open-source repositories.",
+    "icon": "IconSkills",
+    "category": "Utility Tools",
+    "color": "icon-purple",
+    "tags": [
+      "Skills",
+      "AI",
+      "ZIP",
+      "GitHub"
+    ],
+    "isVisible": true
   }
 ]

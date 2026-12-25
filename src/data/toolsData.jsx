@@ -49,7 +49,8 @@ import {
     ScreelyIcon,
     ShopifyIcon,
     ChromeIcon,
-    IconChatgpt
+    IconChatgpt,
+    IconSkills
 } from '../components/Common/Icons';
 
 const iconMap = {
@@ -98,7 +99,8 @@ const iconMap = {
     ShopifyIcon: <ShopifyIcon />,
     ChromeIcon: <ChromeIcon />,
     IconChatgpt: <IconChatgpt />,
-    ChatGPTIcon: <IconChatgpt />
+    ChatGPTIcon: <IconChatgpt />,
+    IconSkills: <IconSkills />
 };
 
 export const HOME_CATEGORY_ORDER = [
