@@ -649,7 +649,7 @@ export default function ImgUpscaler() {
                     Original ({resultInfo.originalWidth}×{resultInfo.originalHeight})
                   </div>
                   <div className="ups-stage-card">
-                    <img src={sourceInfo.previewUrl} alt="Original" />
+                    <img src={sourceInfo.previewUrl} alt="Original uploaded image" />
                   </div>
                 </div>
                 <div className="ups-media-panel ups-result-panel">

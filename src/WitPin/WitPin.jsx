@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import witpinPreview from '../assets/WitPin-img/witpin.webp';
 import witpinLogo from './imgs/witpin-logo.png';
 import './WitPin.css';
@@ -106,13 +106,9 @@ const shortcuts = [
 ];
 
 const WitPin = () => {
-    const [isEdge, setIsEdge] = useState(false);
-
-    useEffect(() => {
-        if (typeof navigator !== 'undefined') {
-            setIsEdge(/Edg\//i.test(navigator.userAgent));
-        }
-    }, []);
+    const [isEdge] = useState(() => (
+        typeof navigator !== 'undefined' && /Edg\//i.test(navigator.userAgent)
+    ));
 
     return (
         <main className="witpin-page">
@@ -226,7 +222,7 @@ const WitPin = () => {
                         {isEdge ? (
                             <div className="wp-edge-status-banner">
                                 <CheckIcon size={14} />
-                                <span>Detected: You are using Microsoft Edge — ready for 1-click install!</span>
+                                <span>Detected: You are using Microsoft Edge, ready for 1-click install!</span>
                             </div>
                         ) : (
                             <div className="wp-edge-notice-banner">

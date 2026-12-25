@@ -1,8 +1,8 @@
 [
   {
     "id": "shopify-sections",
-    "title": "Free Shopify Sections",
-    "desc": "Explore free, customizable OS 2.0 Shopify Liquid sections. Copy ready code or download .liquid files directly.",
+    "title": "Free Shopify Sections & AI Prompts",
+    "desc": "Explore free OS 2.0 Shopify Liquid sections and structured AI prompts. Copy code, copy prompts, or download .liquid files.",
     "icon": "ShopifyIcon",
     "category": "Shopify Tools",
     "color": "icon-green",
@@ -10,6 +10,7 @@
       "Shopify",
       "Sections",
       "Liquid",
+      "AI Prompts",
       "Free",
       "OS 2.0"
     ],
@@ -29,21 +30,6 @@
       "Sections",
       "Schema",
       "Live Preview"
-    ],
-    "isVisible": true
-  },
-  {
-    "id": "shopify-dev",
-    "title": "Shopify AI Prompts for Sections",
-    "desc": "Expert AI prompts for Shopify section developers.",
-    "icon": "ShopifyIcon",
-    "category": "Shopify Tools",
-    "color": "icon-green",
-    "tags": [
-      "AI",
-      "Shopify",
-      "Prompts",
-      "Dev"
     ],
     "isVisible": true
   },

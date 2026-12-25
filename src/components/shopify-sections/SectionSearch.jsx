@@ -14,8 +14,8 @@ export default function SectionSearch({
           className="ss-search-input"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search Shopify sections..."
-          aria-label="Search Shopify sections"
+          placeholder="Search Shopify sections or AI prompts..."
+          aria-label="Search Shopify sections or AI prompts"
         />
         {searchQuery && (
           <button

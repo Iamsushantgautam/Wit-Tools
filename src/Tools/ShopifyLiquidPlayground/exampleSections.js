@@ -1044,7 +1044,7 @@ export const EXAMPLE_SECTIONS = [
           "type": "testimonial",
           "settings": {
             "rating": 5,
-            "quote": "Ordered two merino layers for travel — lightweight and warm.",
+            "quote": "Ordered two merino layers for travel, lightweight and warm.",
             "author": "Arjun P.",
             "badge": "Verified Buyer"
           }

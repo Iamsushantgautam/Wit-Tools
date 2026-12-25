@@ -1,13 +1,28 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CTTGD61XJY"></script>
+    <!-- Google tag (gtag.js) with DPDP/GDPR Consent Mode v2 default denied -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      var analyticsConsent = 'denied';
+      try {
+        var rawConsent = window.localStorage.getItem('wt_cookie_consent');
+        if (rawConsent && JSON.parse(rawConsent).status === 'accepted') {
+          analyticsConsent = 'granted';
+        }
+      } catch (e) {}
+      gtag('consent', 'default', {
+        analytics_storage: analyticsConsent,
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500
+      });
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CTTGD61XJY"></script>
+    <script>
       gtag('js', new Date());
-
       gtag('config', 'G-CTTGD61XJY');
     </script>
     <meta charset="UTF-8" />

@@ -128,7 +128,7 @@ const GooglDriveLinkConvertTODownoaldable = () => {
             setResults(parseDriveLinks(text));
             notify('Pasted & converted');
         } catch {
-            notify('Clipboard permission blocked — paste manually');
+            notify('Clipboard permission blocked; paste manually');
         }
     };
 

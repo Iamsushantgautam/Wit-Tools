@@ -32,9 +32,13 @@ import svgGeneratorSvg from '../../assets/icon/svg-generator.svg';
 import watermarkSvg from '../../assets/icon/watermark.svg';
 import wordToPdfSvg from '../../assets/icon/word-to-pdf.svg';
 import ytScreenshotSvg from '../../assets/icon/yt-screenshot.svg';
+import typeuiDesignExtractorPng from '../../assets/icon/typeui-design-extractor.png';
+import wappalyzerPng from '../../assets/icon/wappalyzer.png';
 
 export const TOOL_ICON_URLS = {
     witpin: witpinLogo,
+    'DESIGN.md-Style-Extractor-TypeUI': typeuiDesignExtractorPng,
+    wappalyzer: wappalyzerPng,
     'bg-remover': bgRemoverSvg,
     'chatgpt-tools': chatgptToolsSvg,
     'google-drive-downloader': googleDriveSvg,

@@ -22,7 +22,7 @@
   {
     "id": "wappalyzer",
     "title": "Wappalyzer",
-    "desc": "Instantly detect the tech stack behind any website — React, Next.js, WordPress, Cloudflare, analytics, payment gateways, and more.",
+    "desc": "Instantly detect the tech stack behind any website, including React, Next.js, WordPress, Cloudflare, analytics, payment gateways, and more.",
     "icon": "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' width='24' height='24'><circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='4'/><path d='M12 8c2.2 0 4 1.8 4 4'/><path d='M12 2v6'/><path d='M12 16v6'/><path d='M2 12h6'/><path d='M16 12h6'/></svg>",
     "category": "Useful Extensions",
     "color": "icon-purple",
@@ -63,7 +63,7 @@
   {
     "id": "imageye",
     "title": "Image Downloader - Imageye",
-    "desc": "Find and download all images on any webpage in one click. Filter by size, type, and URL — bulk save with ease.",
+    "desc": "Find and download all images on any webpage in one click. Filter by size, type, and URL to bulk save with ease.",
     "icon": "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' width='24' height='24'><circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='4'/><path d='M12 8c2.2 0 4 1.8 4 4'/><path d='M12 2v6'/><path d='M12 16v6'/><path d='M2 12h6'/><path d='M16 12h6'/></svg>",
     "category": "Useful Extensions",
     "color": "icon-blue",
@@ -82,7 +82,7 @@
   },
   {
     "id": "mobile-view-simulator",
-    "title": "Mobile View — Mobile Simulator",
+    "title": "Mobile View: Mobile Simulator",
     "desc": "Simulate smartphone & tablet viewports directly in Chrome to test responsive web design, mobile layouts, and device previews.",
     "icon": "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' width='24' height='24'><rect x='5' y='2' width='14' height='20' rx='2' ry='2'/><line x1='12' y1='18' x2='12.01' y2='18'/></svg>",
     "category": "Useful Extensions",
@@ -109,7 +109,7 @@
     "color": "icon-purple",
     "isExternal": true,
     "url": "https://chromewebstore.google.com/detail/designmd-style-extractor/ogpdnchdjiibhobphelbbkemnnemkfma",
-    "iconUrl": "https://lh3.googleusercontent.com/qCZw24cug-aoHMnZNlMC8LsQfLzTcJAFFCT7viZDnbzvuAMKXwi-v3rdeS64dM_xT29F0mVW-QcfScTi--tpdq8NCFg=s120",
+    "useFavicon": true,
     "tags": [
       "Chrome",
       "Design",

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Button from '../../components/Common/Button/Button';
 import CustomSelect from '../../components/Common/CustomSelect/CustomSelect';
 import '../Contact/Contact.css';
@@ -26,6 +27,7 @@ const Feedback = () => {
         rating: '5',
         message: ''
     });
+    const [consent, setConsent] = useState(false);
     const [status, setStatus] = useState({ type: '', msg: '' });
     const [loading, setLoading] = useState(false);
 
@@ -37,6 +39,10 @@ const Feedback = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!consent) {
+            setStatus({ type: 'error', msg: 'Please confirm your privacy consent before submitting.' });
+            return;
+        }
         setLoading(true);
         setStatus({ type: '', msg: '' });
 
@@ -46,8 +52,8 @@ const Feedback = () => {
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({
                     access_key: WEB3FORMS_ACCESS_KEY,
-                    name: formData.name,
-                    email: formData.email,
+                    name: formData.name.trim() || 'Anonymous',
+                    email: formData.email.trim() || 'noreply@wittools.local',
                     subject: `[Wit Tools Feedback] ${formData.type} (Rating: ${formData.rating}/5)`,
                     message: formData.message,
                     from_name: 'Wit Tools Web App'
@@ -59,6 +65,7 @@ const Feedback = () => {
             if (data.success) {
                 setStatus({ type: 'success', msg: 'Thank you for your feedback. We appreciate your input to improve Wit Tools.' });
                 setFormData({ name: '', email: '', type: 'General Feedback', rating: '5', message: '' });
+                setConsent(false);
             } else {
                 setStatus({ type: 'error', msg: data.message || 'Submission failed. Please try again.' });
             }
@@ -83,27 +90,25 @@ const Feedback = () => {
                 <form className="contact-form" onSubmit={handleSubmit}>
                     <div className="form-grid-2">
                         <div className="form-group">
-                            <label className="control-label">Your name*</label>
+                            <label className="control-label">Your name (optional)</label>
                             <input
                                 type="text"
                                 className="input-field"
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}
-                                placeholder="Your name"
-                                required
+                                placeholder="Your name (optional)"
                             />
                         </div>
                         <div className="form-group">
-                            <label className="control-label">Your email*</label>
+                            <label className="control-label">Your email (optional, for reply)</label>
                             <input
                                 type="email"
                                 className="input-field"
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                placeholder="Your email"
-                                required
+                                placeholder="Email (only if you want a reply)"
                             />
                         </div>
                     </div>
@@ -141,6 +146,20 @@ const Feedback = () => {
                             required
                         ></textarea>
                     </div>
+
+                    <label className="consent-check-row" htmlFor="feedback-consent">
+                        <input
+                            id="feedback-consent"
+                            type="checkbox"
+                            checked={consent}
+                            onChange={(e) => setConsent(e.target.checked)}
+                            required
+                        />
+                        <span>
+                            I agree to the <Link to="/privacy">Privacy Policy</Link> and{' '}
+                            <Link to="/terms">Terms &amp; Conditions</Link>, and consent to Wit Tools reviewing my feedback.
+                        </span>
+                    </label>
 
                     {status.msg && (
                         <div className={`status-banner ${status.type}`}>

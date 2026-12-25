@@ -5,19 +5,22 @@ import {
   ArrowLeft,
   CheckCircle2,
   FileText,
-  ImageOff,
   LayoutGrid,
   Minus,
+  Play,
   Plus,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { findShopifySectionBySlug } from '../data/shopifySections';
 import { loadLiquidCode } from '../utils/loadLiquidCode';
+import { buildSectionMediaSlides } from '../utils/sectionMedia';
 import { usePageMeta } from '../utils/usePageMeta';
 import CopyCodeButton from '../components/shopify-sections/CopyCodeButton';
 import DownloadButton from '../components/shopify-sections/DownloadButton';
 import CodeViewer from '../components/shopify-sections/CodeViewer';
 import InstallationGuide from '../components/shopify-sections/InstallationGuide';
+import SectionMediaCarousel from '../components/shopify-sections/SectionMediaCarousel';
 import '../components/shopify-sections/shopifySections.css';
 
 const SECTION_FAQS = [
@@ -34,35 +37,36 @@ const SECTION_FAQS = [
     a: 'Yes. All CSS rules and inline scripts are scoped to each section instance ID so multiple blocks never conflict.',
   },
   {
-    q: 'Do I need any paid Shopify apps or subscriptions?',
-    a: 'No. Every section is 100% free vanilla Shopify Liquid, scoped CSS, and lightweight native JavaScript with zero monthly fees.',
+    q: 'Do these sections require paid Shopify apps or subscriptions?',
+    a: 'No third-party Shopify apps are required — every section uses vanilla Shopify Liquid, scoped CSS, and lightweight native JavaScript. Sections are open during early access and may become paid in the future.',
   },
 ];
 
 export default function ShopifySectionDetails() {
   const { slug } = useParams();
   const section = findShopifySectionBySlug(slug);
+  const hasCode = Boolean(section?.codePath && section?.filename);
+  const hasPrompt = Boolean(section?.prompt);
+  const mediaSlides = section ? buildSectionMediaSlides(section) : [];
 
   const [retryCount, setRetryCount] = useState(0);
-  const requestKey = section ? `${section.codePath}|${retryCount}` : '';
+  const requestKey = hasCode ? `${section.codePath}|${retryCount}` : '';
   const [codeState, setCodeState] = useState({ key: '', text: '', error: '' });
-  const [failedImgPath, setFailedImgPath] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
-  const liquidCode = codeState.key === requestKey ? codeState.text : '';
-  const loadError = codeState.key === requestKey ? codeState.error : '';
-  const loadingCode = Boolean(section && codeState.key !== requestKey);
-  const imgError = Boolean(section && failedImgPath === section.thumbnail);
+  const liquidCode = hasCode && codeState.key === requestKey ? codeState.text : '';
+  const loadError = hasCode && codeState.key === requestKey ? codeState.error : '';
+  const loadingCode = Boolean(hasCode && codeState.key !== requestKey);
 
   usePageMeta({
     title: section
-      ? `${section.title} — Free Shopify Liquid Section | Wit Tools`
-      : 'Section Not Found — Free Shopify Sections | Wit Tools',
+      ? `${section.title} | Shopify Liquid Section | Wit Tools`
+      : 'Section Not Found | Shopify Sections | Wit Tools',
     description:
       section?.description ||
-      'Free, ready-to-use Shopify Online Store 2.0 Liquid section files with installation guide.',
+      'Customizable Shopify Online Store 2.0 Liquid section files and AI builder prompts.',
     ogImage: section?.thumbnail,
     url: section ? `/shopify-sections/${section.slug}` : '/shopify-sections',
   });
@@ -74,7 +78,7 @@ export default function ShopifySectionDetails() {
   }, []);
 
   useEffect(() => {
-    if (!section) return undefined;
+    if (!hasCode || !section?.codePath) return undefined;
 
     const controller = new AbortController();
 
@@ -92,7 +96,7 @@ export default function ShopifySectionDetails() {
       });
 
     return () => controller.abort();
-  }, [section, requestKey]);
+  }, [hasCode, section, requestKey]);
 
   const handleNotify = useCallback((type, message) => {
     setToast({ type, message });
@@ -111,7 +115,7 @@ export default function ShopifySectionDetails() {
               <AlertCircle size={26} />
             </div>
             <h1>Shopify Section Not Found</h1>
-            <p>The requested section slug could not be matched in the Free Shopify Sections library.</p>
+            <p>The requested section slug could not be matched in the Shopify Sections library.</p>
             <Link to="/shopify-sections" className="ss-btn ss-btn-primary">
               <ArrowLeft size={14} aria-hidden="true" />
               <span>Back to All Sections</span>
@@ -146,7 +150,7 @@ export default function ShopifySectionDetails() {
             <nav className="ss-dh-breadcrumbs" aria-label="Breadcrumb">
               <Link to="/">Home</Link>
               <span aria-hidden="true">/</span>
-              <Link to="/shopify-sections">Free Sections</Link>
+              <Link to="/shopify-sections">Shopify Sections</Link>
               <span aria-hidden="true">/</span>
               <span className="is-current" aria-current="page">
                 {section.category}
@@ -157,37 +161,67 @@ export default function ShopifySectionDetails() {
             <p className="ss-dh-subtitle">{section.description}</p>
 
             <div className="ss-dh-pills">
-              <span className="ss-meta-pill">
-                <FileText size={14} aria-hidden="true" />
-                <span>One section file</span>
-              </span>
+              {hasCode && (
+                <span className="ss-meta-pill">
+                  <FileText size={14} aria-hidden="true" />
+                  <span>One section file</span>
+                </span>
+              )}
               <span className="ss-meta-pill">
                 <LayoutGrid size={14} aria-hidden="true" />
                 <span>{section.category}</span>
               </span>
-              <span className="ss-meta-pill">
-                <SlidersHorizontal size={14} aria-hidden="true" />
-                <span>Edit in the theme editor</span>
-              </span>
+              {hasCode && (
+                <span className="ss-meta-pill">
+                  <SlidersHorizontal size={14} aria-hidden="true" />
+                  <span>Edit in the theme editor</span>
+                </span>
+              )}
+              {hasPrompt && (
+                <span className="ss-meta-pill">
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>AI prompt included</span>
+                </span>
+              )}
+              {section.video && (
+                <span className="ss-meta-pill">
+                  <Play size={14} aria-hidden="true" />
+                  <span>Video demo included</span>
+                </span>
+              )}
             </div>
 
             <div className="ss-dh-cta-row">
-              <CopyCodeButton
-                code={liquidCode}
-                codePath={section.codePath}
-                label="Copy Code"
-                copiedLabel="Copied!"
-                variant="primary"
-                onNotify={handleNotify}
-              />
-              <DownloadButton
-                code={liquidCode}
-                codePath={section.codePath}
-                filename={section.filename}
-                label="Download Liquid File"
-                variant="outline"
-                onNotify={handleNotify}
-              />
+              {hasCode && (
+                <>
+                  <CopyCodeButton
+                    code={liquidCode}
+                    codePath={section.codePath}
+                    label="Copy Code"
+                    copiedLabel="Copied!"
+                    variant="primary"
+                    onNotify={handleNotify}
+                  />
+                  <DownloadButton
+                    code={liquidCode}
+                    codePath={section.codePath}
+                    filename={section.filename}
+                    label="Download Liquid File"
+                    variant="outline"
+                    onNotify={handleNotify}
+                  />
+                </>
+              )}
+              {hasPrompt && (
+                <CopyCodeButton
+                  code={section.prompt}
+                  label="Copy Prompt"
+                  copiedLabel="Copied!"
+                  successMessage="AI prompt copied to clipboard!"
+                  variant={hasCode ? 'outline' : 'primary'}
+                  onNotify={handleNotify}
+                />
+              )}
               <Link to="/shopify-sections" className="ss-btn ss-btn-outline">
                 <ArrowLeft size={14} aria-hidden="true" />
                 <span>All Sections</span>
@@ -196,56 +230,79 @@ export default function ShopifySectionDetails() {
           </div>
         </section>
 
-        {/* Band 2: Framed Showcase Static Preview */}
-        <section className="ss-band ss-dp-band" aria-label="Section static preview">
-          <div className="ss-dp-stage">
-            <div className="ss-dp-pill-top">Preview &middot; What you&apos;ll build</div>
+        {/* Band 2: Media Carousel Showcase (when images/video exist) */}
+        {mediaSlides.length > 0 && (
+          <section className="ss-band ss-dp-band" aria-label="Section preview gallery">
+            <div className="ss-dp-stage">
+              <SectionMediaCarousel
+                key={section.slug}
+                section={section}
+              />
 
-            <figure className="ss-dp-frame">
-              {!imgError ? (
-                <img
-                  key={section.thumbnail}
-                  src={section.thumbnail}
-                  alt={`${section.title} static preview`}
-                  width={1280}
-                  height={720}
-                  onError={() => setFailedImgPath(section.thumbnail)}
+              <p className="ss-dp-pill-bottom">
+                Preview with the default settings. Colours, text and layout can all be changed in the theme editor.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Band 3: 4-Step Install + Code Viewer Split (when .liquid code exists) */}
+        {hasCode && (
+          <section className="ss-band ss-split-band ss-install-code-band">
+            <div className="ss-split-left">
+              <InstallationGuide
+                filename={section.filename}
+                sectionSlug={section.slug}
+                sectionTitle={section.title}
+                description={section.description}
+              />
+            </div>
+            <div className="ss-split-right">
+              <CodeViewer
+                code={liquidCode}
+                filename={section.filename}
+                loading={loadingCode}
+                error={loadError}
+                onRetry={() => setRetryCount((c) => c + 1)}
+                onNotify={handleNotify}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* AI Prompt Section (when prompt is available for this section) */}
+        {hasPrompt && (
+          <section className="ss-band ss-split-band ss-prompt-band" aria-labelledby="ss-prompt-heading">
+            <div className="ss-split-left ss-prompt-left">
+              <span className="ss-kicker">AI BUILDER PROMPT</span>
+              <h2 id="ss-prompt-heading" className="ss-split-title">
+                {section.title} Prompt
+              </h2>
+              <p className="ss-prompt-desc">
+                Copy this structured Shopify section prompt and paste it into your AI coding assistant to generate or customize this section.
+              </p>
+              <div className="ss-prompt-actions">
+                <CopyCodeButton
+                  code={section.prompt}
+                  label="Copy Prompt"
+                  copiedLabel="Copied!"
+                  successMessage="AI prompt copied to clipboard!"
+                  variant="primary"
+                  onNotify={handleNotify}
                 />
-              ) : (
-                <div className="ss-card-img-fallback" aria-hidden="true">
-                  <ImageOff size={32} />
-                  <span>{section.title}</span>
-                </div>
-              )}
-            </figure>
+                <Link to="/shopify-sections" className="ss-btn ss-btn-outline">
+                  All Sections
+                </Link>
+              </div>
+            </div>
 
-            <p className="ss-dp-pill-bottom">
-              Preview with the default settings. Colours, text and layout can all be changed in the theme editor.
-            </p>
-          </div>
-        </section>
-
-        {/* Band 3: 4-Step Install + Dark Code Viewer Split */}
-        <section className="ss-band ss-split-band ss-install-code-band">
-          <div className="ss-split-left">
-            <InstallationGuide
-              filename={section.filename}
-              sectionSlug={section.slug}
-              sectionTitle={section.title}
-              description={section.description}
-            />
-          </div>
-          <div className="ss-split-right">
-            <CodeViewer
-              code={liquidCode}
-              filename={section.filename}
-              loading={loadingCode}
-              error={loadError}
-              onRetry={() => setRetryCount((c) => c + 1)}
-              onNotify={handleNotify}
-            />
-          </div>
-        </section>
+            <div className="ss-split-right">
+              <div className="ss-prompt-viewer" aria-label={`${section.title} AI prompt text`}>
+                <pre className="ss-prompt-pre">{section.prompt}</pre>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Band 4: Good to Know / Features & Customization Options Split */}
         <section className="ss-band ss-split-band ss-tips-band" aria-labelledby="ss-tips-heading">
@@ -255,9 +312,11 @@ export default function ShopifySectionDetails() {
               Tips for setting it up
             </h2>
             <div className="ss-tips-meta">
-              <span>
-                Filename: <code>{section.filename}</code>
-              </span>
+              {hasCode && (
+                <span>
+                  Filename: <code>{section.filename}</code>
+                </span>
+              )}
               <span>
                 Updated: <strong>{section.updatedAt}</strong>
               </span>
@@ -287,7 +346,7 @@ export default function ShopifySectionDetails() {
 
             <p className="ss-tips-more">
               Browse more:{' '}
-              <Link to="/shopify-sections">All Free Shopify Sections &rarr;</Link>
+              <Link to="/shopify-sections">All Shopify Sections &rarr;</Link>
             </p>
           </div>
         </section>

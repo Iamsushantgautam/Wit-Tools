@@ -6,7 +6,7 @@ const ToolHeader = ({ title, subtitle, theme = 'light' }) => {
     return (
         <div className={`tool-header-card ${isDarkTheme ? `tool-hero-banner ${theme}` : ''}`}>
             {isDarkTheme && <div className="banner-glow-effect"></div>}
-            <h2>{title}</h2>
+            <h1>{title}</h1>
             {subtitle && (
                 <p 
                     className={isDarkTheme ? 'banner-subtitle' : 'subtitle'}

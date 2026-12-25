@@ -196,7 +196,7 @@ export function extractSectionParts(source) {
       severity: 'error',
       category: 'Schema',
       line: lineAtOffset(code, m.index),
-      message: 'Unclosed {% schema %} tag — add {% endschema %}.',
+      message: 'Unclosed {% schema %} tag; add {% endschema %}.',
     });
   }
 

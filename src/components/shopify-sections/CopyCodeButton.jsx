@@ -8,6 +8,7 @@ export default function CopyCodeButton({
   codePath,
   label = 'Copy Code',
   copiedLabel = 'Copied!',
+  successMessage = 'Liquid code copied to clipboard!',
   variant = 'default',
   className = '',
   onNotify,
@@ -38,7 +39,7 @@ export default function CopyCodeButton({
 
       await copyCodeToClipboard(rawText);
       setStatus('copied');
-      onNotify?.('success', 'Liquid code copied to clipboard!');
+      onNotify?.('success', successMessage);
 
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {

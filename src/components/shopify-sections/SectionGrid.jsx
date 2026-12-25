@@ -6,7 +6,6 @@ export default function SectionGrid({
   sections,
   isLoading = false,
   onResetFilters,
-  onNotify,
 }) {
   if (isLoading) {
     return (
@@ -50,11 +49,34 @@ export default function SectionGrid({
     );
   }
 
+  const withImageSections = sections.filter((section) => Boolean(section.thumbnail));
+  const textOnlySections = sections.filter((section) => !section.thumbnail);
+
   return (
-    <div className="ss-grid">
-      {sections.map((section) => (
-        <SectionCard key={section.id} section={section} onNotify={onNotify} />
-      ))}
+    <div className="ss-grids-stack">
+      {withImageSections.length > 0 && (
+        <div className="ss-grid">
+          {withImageSections.map((section) => (
+            <SectionCard key={section.id} section={section} />
+          ))}
+        </div>
+      )}
+
+      {textOnlySections.length > 0 && (
+        <div className="ss-grid-group">
+          {withImageSections.length > 0 && (
+            <div className="ss-grid-divider">
+              <span>More Section Prompts</span>
+              <div className="ss-grid-divider-line" aria-hidden="true" />
+            </div>
+          )}
+          <div className="ss-grid">
+            {textOnlySections.map((section) => (
+              <SectionCard key={section.id} section={section} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

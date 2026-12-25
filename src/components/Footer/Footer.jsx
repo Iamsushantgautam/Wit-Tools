@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import usePWAInstall from '../../hooks/usePWAInstall';
+import { openCookieBanner } from '../../utils/consent';
 import { NAV_TOOL_CATEGORIES } from '../Navbar/navData';
 import './Footer.css';
 
@@ -70,7 +71,14 @@ const Footer = () => {
                 </div>
                 <div className="footer-legal">
                     <Link to="/privacy">Privacy Policy</Link>
-                    <Link to="/terms">Terms & Service</Link>
+                    <Link to="/terms">Terms &amp; Conditions</Link>
+                    <button
+                        type="button"
+                        className="footer-cookie-btn"
+                        onClick={openCookieBanner}
+                    >
+                        Cookie Settings
+                    </button>
                 </div>
             </div>
         </footer>

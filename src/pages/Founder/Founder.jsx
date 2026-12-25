@@ -314,7 +314,7 @@ export function Founder() {
                 {!imgError ? (
                   <img
                     src={FOUNDER_IMAGE}
-                    alt="Sushant Gautam — Creator of Wit Tools"
+                    alt="Sushant Gautam, Creator of Wit Tools"
                     onError={() => setImgError(true)}
                     className="fnd-portrait-img"
                   />
@@ -361,7 +361,7 @@ export function Founder() {
             <p className="fnd-paragraph">
               Alongside client and product work, I created <strong>Wit Tools</strong> to bring
               essential PDF, AI image, and developer utilities into one fast, privacy-first
-              workspace that runs directly in the browser — alongside a growing suite of Chrome
+              workspace that runs directly in the browser, alongside a growing suite of Chrome
               extensions and <strong>WITCET</strong>, a clean study platform for engineering
               students.
             </p>

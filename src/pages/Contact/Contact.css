@@ -113,6 +113,33 @@ select.input-field option {
     font-size: 0.95rem;
 }
 
+.consent-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #475569;
+    cursor: pointer;
+}
+
+.consent-check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--primary, #e5322d);
+    cursor: pointer;
+}
+
+.consent-check-row a {
+    color: #0f172a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .form-submit-row {
     display: flex;
     justify-content: flex-end;

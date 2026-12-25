@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
 import { SHOPIFY_SECTIONS } from '../data/shopifySections';
 import { usePageMeta } from '../utils/usePageMeta';
 import SectionSearch from '../components/shopify-sections/SectionSearch';
@@ -8,30 +7,14 @@ import '../components/shopify-sections/shopifySections.css';
 
 export default function ShopifySections() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [toast, setToast] = useState(null);
-  const toastTimerRef = useRef(null);
 
   usePageMeta({
-    title: 'Free Shopify Sections — Copy & Download Ready Liquid Files | Wit Tools',
+    title: 'Shopify Sections & AI Prompts | Wit Tools',
     description:
-      'Explore free, customizable Shopify Online Store 2.0 Liquid sections. Browse previews, copy code, or download .liquid files for your Shopify theme.',
-    ogImage: '/shopify-sections/previews/custom-hero-banner.webp',
+      'Explore Shopify Online Store 2.0 Liquid sections and AI prompts in one library. View code, copy prompts, or download .liquid files during early access.',
+    ogImage: '/shopify-sections/previews/wit-runway.webp',
     url: '/shopify-sections',
   });
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
-
-  const handleNotify = useCallback((type, message) => {
-    setToast({ type, message });
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 2600);
-  }, []);
 
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -42,7 +25,8 @@ export default function ShopifySections() {
         sec.title,
         sec.category,
         sec.description,
-        sec.filename,
+        sec.filename || '',
+        sec.prompt || '',
         ...(sec.features || []),
       ]
         .join(' ')
@@ -60,29 +44,14 @@ export default function ShopifySections() {
 
   return (
     <main className="ss-page">
-      {toast && (
-        <div
-          className={`ss-toast ${toast.type === 'error' ? 'is-error' : 'is-success'}`}
-          role="status"
-          aria-live="polite"
-        >
-          {toast.type === 'error' ? (
-            <AlertCircle size={16} aria-hidden="true" />
-          ) : (
-            <CheckCircle2 size={16} aria-hidden="true" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
-
       <div className="ss-container">
         <header className="ss-hero">
           <div className="ss-title-row">
-            <h1 className="ss-title">Free Shopify Sections</h1>
-            <span className="ss-free-pill">100% Free</span>
+            <h1 className="ss-title">Shopify Sections &amp; AI Prompts</h1>
+            <span className="ss-free-pill">Early Access &middot; Paid Later</span>
           </div>
           <p className="ss-subtitle">
-            Explore free, customizable Shopify Liquid sections. Copy the code or download the Liquid file and enhance your Shopify store.
+            Explore customizable Shopify Liquid sections and AI builder prompts. Currently unlocked for early access; these sections will transition to paid plans in the future.
           </p>
         </header>
 
@@ -94,7 +63,6 @@ export default function ShopifySections() {
         <SectionGrid
           sections={filteredSections}
           onResetFilters={handleResetFilters}
-          onNotify={handleNotify}
         />
       </div>
     </main>

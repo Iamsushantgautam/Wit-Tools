@@ -17,8 +17,13 @@ const Favicon = ({
 }) => {
     const cleanSrc = src || '';
     const cleanDomain = domain || '';
-    const primaryUrl = cleanSrc || (cleanDomain ? buildGstaticFaviconUrl(cleanDomain, size) : '');
-    const cacheKey = cleanDomain ? `domain:${cleanDomain}` : (cleanSrc ? `url:${cleanSrc}` : '');
+    const isLocalAsset =
+        cleanSrc.startsWith('/') ||
+        cleanSrc.startsWith('data:') ||
+        cleanSrc.startsWith('blob:');
+
+    const primaryUrl = isLocalAsset ? '' : (cleanSrc || (cleanDomain ? buildGstaticFaviconUrl(cleanDomain, size) : ''));
+    const cacheKey = isLocalAsset ? '' : (cleanSrc ? `url:${cleanSrc}` : (cleanDomain ? `domain:${cleanDomain}` : ''));
     const instanceKey = `${cacheKey}|${primaryUrl}`;
 
     const cached = cacheKey ? getCachedFavicon(cacheKey) : null;
@@ -99,11 +104,23 @@ const Favicon = ({
         };
     }, [instanceKey, isNearViewport, primaryUrl, cleanDomain, size, cacheKey, resolvedUrl, hasFailed]);
 
+    if (isLocalAsset) {
+        return (
+            <img
+                src={cleanSrc}
+                alt={alt || cleanDomain || 'Site icon'}
+                className={`wt-favicon-img ${className}`.trim()}
+                loading="lazy"
+                decoding="async"
+            />
+        );
+    }
+
     if (resolvedUrl) {
         return (
             <img
                 src={resolvedUrl}
-                alt={alt}
+                alt={alt || cleanDomain || 'Site icon'}
                 className={`wt-favicon-img ${className}`.trim()}
                 loading="lazy"
                 decoding="async"

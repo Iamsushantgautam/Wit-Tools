@@ -1,50 +1,81 @@
+import { Link } from 'react-router-dom';
 import ToolHeader from '../../components/ToolHeader/ToolHeader';
+import { openCookieBanner } from '../../utils/consent';
 import './Legal.css';
 
 const PrivacyPolicy = () => {
-    const updateDate = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const updateDate = 'December 25, 2026';
 
     return (
-        <div className="tool-container legal-page-wrapper">
+        <main className="tool-container legal-page-wrapper">
             <ToolHeader
                 title="Privacy Policy"
-                subtitle={`Last Updated: ${updateDate}`}
+                subtitle={`Last Updated: ${updateDate} · Aligned with India's Digital Personal Data Protection (DPDP) Act, 2023`}
             />
 
-            <div className="tool-card legal-card">
+            <div className="legal-card">
                 <div className="legal-content">
                     <section>
-                        <h2>1. User Privacy First</h2>
-                        <p>At Wit Tools, your privacy is our supreme priority. Unlike many other online services, we believe in a "zero-data-retention" philosophy. Most of our tools operate entirely within your browser or process files in secure, temporary storage that is purged immediately after processing.</p>
+                        <h2>1. Data Fiduciary &amp; Privacy-First Architecture</h2>
+                        <p>
+                            Wit Tools (operated by Sushant Gautam) treats user privacy as a foundational design requirement. No user account or sign-up is required to use any PDF, image, developer, Markdown, or Shopify Liquid tool.
+                        </p>
+                        <p>
+                            Most utilities run 100% locally in your web browser, meaning documents, invoices, passwords, metadata, and generated files remain strictly in your device memory and are never transmitted to Wit Tools servers.
+                        </p>
                     </section>
 
                     <section>
-                        <h2>2. Information Collection</h2>
-                        <p>We do not require user accounts to use our core tools. We do not collect personally identifiable information (PII) unless you explicitly provide it (e.g., via the contact form or feedback section).</p>
-                        <p>Standard anonymous analytics data (like browser type, device type, and page views) may be collected to help us improve the platform experience.</p>
-                    </section>
-
-                    <section>
-                        <h2>3. Data Handling & Files</h2>
-                        <p>When you upload a file (PDF or Image) to our tools:</p>
+                        <h2>2. Data Minimization &amp; Information We Collect</h2>
+                        <p>
+                            In compliance with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong> and the <strong>Information Technology Act, 2000 (SPDI Rules, 2011)</strong>, we collect only the minimum personal data necessary for the specific purpose you choose:
+                        </p>
                         <ul>
-                            <li><strong>Local Processing:</strong> Many tools process data directly in your browser using JavaScript, meaning your files never even leave your device.</li>
-                            <li><strong>Temporary Servers:</strong> If a tool requires server-side processing, files are transmitted via encrypted connection (HTTPS) and automatically deleted from our servers the moment your download is complete.</li>
+                            <li><strong>Contact &amp; Release Notification Forms:</strong> Name (if requested), email address, and your inquiry details submitted voluntarily with your explicit opt-in consent, used solely to respond to you.</li>
+                            <li><strong>Feedback Form:</strong> Feedback category, rating, and message. Name and email are completely optional unless you ask for a reply.</li>
+                            <li><strong>No Sensitive Personal Data:</strong> We never ask for financial credentials, Aadhaar, PAN, health records, or biometric identifiers.</li>
                         </ul>
                     </section>
 
                     <section>
-                        <h2>4. Cookies</h2>
-                        <p>We use essential cookies to maintain your session preferences and provide basic site functionality. We do not use tracking cookies for third-party advertising.</p>
+                        <h2>3. Third-Party Services, AI APIs &amp; Analytics</h2>
+                        <p>
+                            Certain optional features interact with vetted third-party services only when triggered or consented to by you:
+                        </p>
+                        <ul>
+                            <li><strong>Analytics (Opt-In Only):</strong> Google Analytics (Google Consent Mode v2) and Vercel Web Analytics remain disabled for non-essential tracking until you click &ldquo;Accept Analytics&rdquo; on our cookie banner.</li>
+                            <li><strong>Form Delivery:</strong> Contact and Feedback submissions are delivered via <strong>Web3Forms</strong> over encrypted HTTPS solely to route your message to our support inbox.</li>
+                            <li><strong>Optional AI Tools:</strong> When you choose to run AI Background Removal, Image Upscaling, Image Generation, or AI Liquid Assistant (with your own Gemini API key), the submitted prompt or image is processed via Google Gemini API or Cloudinary AI pipelines and is not stored in any Wit Tools database.</li>
+                            <li><strong>Fonts &amp; External Directory Icons:</strong> Google Fonts and domain favicons (for developer directory listings) may load directly from CDN endpoints using standard browser requests.</li>
+                        </ul>
                     </section>
 
                     <section>
-                        <h2>5. Contact Us</h2>
-                        <p>If you have any questions about this Privacy Policy, please reach out via our contact page.</p>
+                        <h2>4. Cookies &amp; Browser Storage</h2>
+                        <p>
+                            We use minimal local browser storage (<code>wt_cookie_consent</code>) to remember your privacy preference and local tool conveniences (such as QR generator history, Markdown drafts, and favicon caching), all of which can be cleared anytime in your browser settings.
+                        </p>
+                        <p>
+                            You can change or withdraw your analytics cookie consent at any time using{' '}
+                            <button type="button" className="legal-inline-btn" onClick={openCookieBanner}>
+                                Cookie Settings
+                            </button>.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>5. Your Rights &amp; Grievance Redressal (DPDP Act, 2023)</h2>
+                        <p>
+                            Under applicable Indian law, you have the right to request access to personal data you shared, request correction or deletion (erasure) of your contact/feedback messages, and withdraw consent at any time.
+                        </p>
+                        <p>
+                            To exercise your rights or contact our Grievance Redressal Officer, please submit a request via the{' '}
+                            <Link to="/contact">Contact page</Link>. We aim to acknowledge and resolve privacy grievances promptly in accordance with statutory timelines.
+                        </p>
                     </section>
                 </div>
             </div>
-        </div>
+        </main>
     );
 };
 

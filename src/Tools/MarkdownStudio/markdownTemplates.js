@@ -85,7 +85,7 @@ Passionate developer focused on building scalable, responsive, and user-focused 
   {
     id: 'project-showcase',
     name: 'Project Showcase List',
-    markdown: `## Featured Projects\n\n- **Project One** — Brief one-sentence description of what it does and the tech used. ([Live Demo](https://example.com) · [GitHub](https://github.com/username/project-one))\n- **Project Two** — Brief one-sentence description highlighting key features and stack. ([Live Demo](https://example.com) · [GitHub](https://github.com/username/project-two))\n- **Project Three** — Brief one-sentence description focused on performance and usability. ([Live Demo](https://example.com) · [GitHub](https://github.com/username/project-three))`,
+    markdown: `## Featured Projects\n\n- **Project One**: Brief one-sentence description of what it does and the tech used. ([Live Demo](https://example.com) · [GitHub](https://github.com/username/project-one))\n- **Project Two**: Brief one-sentence description highlighting key features and stack. ([Live Demo](https://example.com) · [GitHub](https://github.com/username/project-two))\n- **Project Three**: Brief one-sentence description focused on performance and usability. ([Live Demo](https://example.com) · [GitHub](https://github.com/username/project-three))`,
   },
   {
     id: 'comparison-table',

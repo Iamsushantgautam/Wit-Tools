@@ -56,14 +56,13 @@
 .fnd-rail-year {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-muted, #707078);
 }
 
 .fnd-rail-text {
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.08em;
 }
 
 .fnd-rail-year {
@@ -147,7 +146,7 @@
 
 .fnd-bio-lead {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   line-height: 1.65;
   color: var(--text-main, #47474f);
   max-width: 30rem;
@@ -204,10 +203,9 @@
 .fnd-stat-label {
   margin: 0;
   padding-top: 0.15rem;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--text-muted, #707078);
 }
 
@@ -273,10 +271,9 @@
 
 .fnd-fallback-name {
   margin-top: 0.65rem;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
   color: #fca5a5;
 }
 
@@ -290,7 +287,7 @@
   padding: 0.95rem 1.5rem;
   border-top: 1px solid var(--border-color, #e2e2e8);
   background-color: transparent;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-muted, #707078);
 }
@@ -339,10 +336,9 @@
 
 .fnd-eyebrow {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.06em;
 }
 
 .fnd-eyebrow-red {
@@ -365,10 +361,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--secondary, #33333b);
   text-decoration: none;
   border-bottom: 1px solid var(--secondary, #33333b);
@@ -427,7 +422,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   line-height: 1.6;
   color: var(--text-main, #47474f);
 }
@@ -523,7 +518,7 @@
 
 .fnd-card-desc {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.62;
   color: var(--text-main, #47474f);
 }
@@ -545,7 +540,7 @@
 
 .fnd-work-subtitle {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted, #707078);
 }
@@ -666,14 +661,14 @@
 
 .fnd-connect-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: var(--secondary, #33333b);
 }
 
 .fnd-connect-sub {
   margin: 0.2rem 0 0;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--text-muted, #707078);
 }
 

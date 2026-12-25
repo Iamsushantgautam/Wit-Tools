@@ -1,0 +1,2395 @@
+{%- comment -%}
+  Wit Handrail — Interactive Boutique Hanging Garment Rail & Quick-View Section
+  Prefix: wit-handrail-
+  Zero external dependencies. Native Shopify /cart/add.js integration.
+  Fully portable single-file Online Store 2.0 section.
+{%- endcomment -%}
+
+{%- liquid
+  assign wh_id = 'wit-handrail-' | append: section.id
+  assign wh_blocks = section.blocks
+  assign wh_collection = section.settings.collection
+  assign wh_use_collection = false
+  if wh_blocks.size == 0 and wh_collection != blank
+    assign wh_use_collection = true
+  endif
+
+  assign wh_count = wh_blocks.size
+  if wh_use_collection
+    assign wh_count = wh_collection.products_count | at_most: section.settings.collection_limit
+  endif
+-%}
+
+{%- style -%}
+  #{{ wh_id }} {
+    --wh-bg: {{ section.settings.bg_color }};
+    --wh-rail: {{ section.settings.rail_color }};
+    --wh-tag-bg: {{ section.settings.tag_bg_color }};
+    --wh-tag-fg: {{ section.settings.tag_text_color }};
+    --wh-text: {{ section.settings.text_color }};
+    --wh-muted: {{ section.settings.muted_color }};
+    --wh-accent: {{ section.settings.accent_color }};
+    --wh-on-accent: {{ section.settings.on_accent_color }};
+    --wh-line: color-mix(in srgb, var(--wh-text) 14%, transparent);
+    --wh-garment-h: {{ section.settings.garment_height_desktop }}px;
+    --wh-garment-h-m: {{ section.settings.garment_height_mobile }}px;
+    --wh-idle-ratio: {{ section.settings.garment_idle_width_pct | divided_by: 100.0 }};
+    --wh-hover-ratio: {{ section.settings.garment_hover_width_pct | divided_by: 100.0 }};
+    --wh-gap: {{ section.settings.garment_gap }}px;
+    --wh-turn: {{ section.settings.idle_angle }}deg;
+    --wh-hover-scale: {{ section.settings.hover_scale | divided_by: 100.0 }};
+    --wh-btn-radius: {{ section.settings.btn_radius }}px;
+    --wh-btn-fs: {{ section.settings.btn_font_size }}px;
+    --wh-pad-top: {{ section.settings.padding_top }}px;
+    --wh-pad-bot: {{ section.settings.padding_bottom }}px;
+    --wh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    display: block;
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: var(--wh-pad-top) 0 var(--wh-pad-bot);
+    background-color: var(--wh-bg);
+    color: var(--wh-text);
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  #{{ wh_id }} *,
+  #{{ wh_id }} *::before,
+  #{{ wh_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ wh_id }} .wh__shell {
+    position: relative;
+    width: 100%;
+    min-height: {{ section.settings.min_height_desktop }}vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ---- Top Eyebrow ---- */
+  #{{ wh_id }} .wh__top {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 36px 24px 8px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--wh-muted);
+  }
+
+  #{{ wh_id }} .wh__top-primary {
+    color: var(--wh-text);
+    font-weight: 600;
+  }
+
+  #{{ wh_id }} .wh__top-sep {
+    display: inline-block;
+    width: 1px;
+    height: 12px;
+    background-color: var(--wh-line);
+  }
+
+  /* ---- Rail Stage ---- */
+  #{{ wh_id }} .wh__stage {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-start;
+    padding: 28px 0 32px;
+    overflow: hidden;
+  }
+
+  #{{ wh_id }} .wh__rail-svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 34px;
+    width: 100%;
+    height: 54px;
+    pointer-events: none;
+    z-index: 1;
+    display: block;
+  }
+
+  #{{ wh_id }} .wh__rail-svg--straight {
+    top: 46px;
+    height: 14px;
+  }
+
+  #{{ wh_id }} .wh__track {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--wh-gap);
+    padding: 20px clamp(20px, 4vw, 64px) 24px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: none;
+    perspective: 1400px;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+  }
+
+  #{{ wh_id }} .wh__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #{{ wh_id }} .wh__track.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  #{{ wh_id }} .wh__track.is-left {
+    justify-content: flex-start;
+  }
+
+  /* ---- Rail Scroll Arrows ---- */
+  #{{ wh_id }} .wh__rail-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 25;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid var(--wh-line);
+    background: var(--wh-bg);
+    color: var(--wh-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: opacity 0.25s ease, transform 0.25s var(--wh-ease), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  #{{ wh_id }} .wh__rail-arrow--prev {
+    left: 16px;
+  }
+
+  #{{ wh_id }} .wh__rail-arrow--next {
+    right: 16px;
+  }
+
+  #{{ wh_id }} .wh__rail-arrow:hover:not(:disabled) {
+    border-color: var(--wh-text);
+    background: var(--wh-accent);
+    color: var(--wh-on-accent);
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  #{{ wh_id }} .wh__rail-arrow:disabled,
+  #{{ wh_id }} .wh__rail-arrow.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---- Hanging Garment Slot ---- */
+  #{{ wh_id }} .wh__slot {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0%;
+    transform: translateY(var(--wh-drop, 0px));
+    transition: transform 0.55s var(--wh-ease), margin 0.55s var(--wh-ease), z-index 0s linear 0.15s;
+    z-index: 2;
+    margin: 0;
+  }
+
+  #{{ wh_id }} .wh__slot.is-active,
+  #{{ wh_id }} .wh__slot:hover,
+  #{{ wh_id }} .wh__slot:focus-within {
+    z-index: 20;
+    margin-left: 10px;
+    margin-right: 10px;
+    transition: transform 0.55s var(--wh-ease), margin 0.55s var(--wh-ease), z-index 0s;
+  }
+
+  #{{ wh_id }} .wh__hook {
+    width: 1px;
+    height: 22px;
+    background: linear-gradient(to bottom, var(--wh-rail), color-mix(in srgb, var(--wh-text) 45%, transparent));
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  #{{ wh_id }} .wh__hook::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 1.5px solid color-mix(in srgb, var(--wh-text) 45%, transparent);
+    background: var(--wh-bg);
+  }
+
+  #{{ wh_id }} .wh__garment-btn {
+    position: relative;
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transform-origin: 50% 0%;
+    transform-style: preserve-3d;
+    transform: rotateY(calc(var(--wh-turn) * var(--wh-side, 1))) scale(1);
+    transition: transform 0.65s var(--wh-ease), filter 0.45s ease;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #{{ wh_id }} .wh__slot.is-active .wh__garment-btn,
+  #{{ wh_id }} .wh__slot:hover .wh__garment-btn,
+  #{{ wh_id }} .wh__garment-btn:focus-visible {
+    transform: rotateY(0deg) scale(var(--wh-hover-scale));
+  }
+
+  {%- if section.settings.enable_sway -%}
+    #{{ wh_id }} .wh__slot:hover .wh__garment-btn {
+      animation: whSway-{{ section.id }} 1.8s ease-in-out;
+    }
+  {%- endif -%}
+
+  #{{ wh_id }} .wh__garment-btn:focus-visible .wh__media {
+    outline: 2px solid var(--wh-accent);
+    outline-offset: 6px;
+    border-radius: 6px;
+  }
+
+  #{{ wh_id }} .wh__media {
+    position: relative;
+    width: calc(var(--wh-garment-h) * var(--wh-idle-ratio, 0.34));
+    height: var(--wh-garment-h);
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    transition: width 0.55s var(--wh-ease);
+  }
+
+  #{{ wh_id }} .wh__slot:hover .wh__media,
+  #{{ wh_id }} .wh__slot.is-active .wh__media,
+  #{{ wh_id }} .wh__slot:focus-within .wh__media {
+    width: calc(var(--wh-garment-h) * var(--wh-hover-ratio, 0.76));
+  }
+
+  /* ---- Promo / Editorial Hanging Card ---- */
+  #{{ wh_id }} .wh__promo-card {
+    position: relative;
+    width: calc(var(--wh-garment-h) * 0.68);
+    height: var(--wh-garment-h);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    background: var(--wh-promo-bg, #111111);
+    color: var(--wh-promo-fg, #ffffff);
+    text-align: left;
+    transition: transform 0.55s var(--wh-ease);
+  }
+
+  #{{ wh_id }} .wh__promo-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.82;
+    transition: transform 0.7s var(--wh-ease);
+  }
+
+  #{{ wh_id }} .wh__slot:hover .wh__promo-card img {
+    transform: scale(1.05);
+  }
+
+  #{{ wh_id }} .wh__promo-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #{{ wh_id }} .wh__promo-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  #{{ wh_id }} .wh__promo-heading {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.15;
+    color: inherit;
+  }
+
+  #{{ wh_id }} .wh__promo-text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    opacity: 0.9;
+  }
+
+  #{{ wh_id }} .wh__promo-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 18px;
+    margin-top: 4px;
+    font-size: var(--wh-btn-fs);
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: var(--wh-btn-radius);
+    background: var(--wh-promo-fg, #ffffff);
+    color: var(--wh-promo-bg, #111111);
+    border: 1px solid var(--wh-promo-fg, #ffffff);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #{{ wh_id }} .wh__promo-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+
+  #{{ wh_id }}-modal .wh__atc--outline {
+    background: transparent;
+    color: var(--wh-text);
+    border: 1.5px solid var(--wh-text);
+  }
+
+  #{{ wh_id }}-modal .wh__atc--outline:hover:not(:disabled) {
+    background: var(--wh-accent);
+    color: var(--wh-on-accent);
+    border-color: var(--wh-accent);
+  }
+
+  #{{ wh_id }} .wh__media img,
+  #{{ wh_id }} .wh__media svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 4px;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    {%- if section.settings.image_fit == 'contain' -%}
+      object-fit: contain;
+      object-position: 50% 0%;
+    {%- else -%}
+      object-fit: cover;
+      object-position: 50% 20%;
+    {%- endif -%}
+  }
+
+  #{{ wh_id }} .wh__media img.wh__img-side {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s var(--wh-ease), visibility 0s;
+  }
+
+  #{{ wh_id }} .wh__slot.has-hover-front:hover .wh__media img.wh__img-side,
+  #{{ wh_id }} .wh__slot.has-hover-front.is-active .wh__media img.wh__img-side,
+  #{{ wh_id }} .wh__slot.has-hover-front:focus-within .wh__media img.wh__img-side {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s var(--wh-ease), visibility 0s linear 0.25s;
+  }
+
+  #{{ wh_id }} .wh__media img.wh__img-back {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--wh-ease), visibility 0s linear 0.4s;
+  }
+
+  #{{ wh_id }} .wh__slot:hover .wh__media img.wh__img-back,
+  #{{ wh_id }} .wh__slot.is-active .wh__media img.wh__img-back,
+  #{{ wh_id }} .wh__slot:focus-within .wh__media img.wh__img-back {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s var(--wh-ease), visibility 0s;
+  }
+
+  #{{ wh_id }} .wh__media svg {
+    background: linear-gradient(160deg, #eae6df 0%, #dcd6cc 100%);
+    fill: rgba(21, 20, 19, 0.22);
+    border-radius: 6px;
+  }
+
+  /* ---- Hanging Price Tag ---- */
+  #{{ wh_id }} .wh__tag {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    z-index: 6;
+    transform: translateX(-50%) rotate(var(--wh-tag-tilt, -5deg));
+    transform-origin: 50% 0%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    min-width: 48px;
+    border-radius: 4px;
+    background: var(--wh-tag-bg);
+    color: var(--wh-tag-fg);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--wh-line);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: transform 0.5s var(--wh-ease);
+  }
+
+  #{{ wh_id }} .wh__tag::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: var(--wh-tag-fg);
+    opacity: 0.45;
+  }
+
+  #{{ wh_id }} .wh__slot:hover .wh__tag,
+  #{{ wh_id }} .wh__slot.is-active .wh__tag {
+    transform: translateX(-50%) rotate(0deg);
+  }
+
+  /* ---- Bottom Editorial Bar ---- */
+  #{{ wh_id }} .wh__bottom {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 24px;
+    padding: 12px clamp(20px, 4vw, 48px) 32px;
+    width: 100%;
+  }
+
+  #{{ wh_id }} .wh__info {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  #{{ wh_id }} .wh__info-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--wh-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #{{ wh_id }} .wh__info-price {
+    font-size: 12px;
+    color: var(--wh-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #{{ wh_id }} .wh__hint {
+    margin: 2px 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--wh-muted);
+    opacity: 0.78;
+  }
+
+  #{{ wh_id }} .wh__hint::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+    flex-shrink: 0;
+  }
+
+  #{{ wh_id }} .wh__progress {
+    grid-column: 2;
+    justify-self: center;
+    align-self: center;
+    display: block !important;
+    width: 180px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.14);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  #{{ wh_id }} .wh__progress-fill {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    background: var(--wh-text, #000000);
+    border-radius: 999px;
+    will-change: left, width;
+  }
+
+  #{{ wh_id }} .wh__cta-col {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 10px;
+  }
+
+  #{{ wh_id }} .wh__tagline {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--wh-text);
+    max-width: 28ch;
+  }
+
+  #{{ wh_id }} .wh__cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--wh-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--wh-text);
+    padding-bottom: 3px;
+    transition: opacity 0.2s ease, gap 0.3s var(--wh-ease);
+  }
+
+  #{{ wh_id }} .wh__cta-link:hover {
+    opacity: 0.7;
+    gap: 12px;
+  }
+
+  /* ---- Full-Screen Quick-View Overlay (portaled to <body>) ---- */
+  #{{ wh_id }}-modal {
+    --wh-bg: {{ section.settings.bg_color }};
+    --wh-text: {{ section.settings.text_color }};
+    --wh-muted: {{ section.settings.muted_color }};
+    --wh-accent: {{ section.settings.accent_color }};
+    --wh-on-accent: {{ section.settings.on_accent_color }};
+    --wh-line: color-mix(in srgb, var(--wh-text) 14%, transparent);
+    --wh-btn-radius: {{ section.settings.btn_radius }}px;
+    --wh-btn-fs: {{ section.settings.btn_font_size }}px;
+    --wh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: fixed;
+    inset: 0;
+    z-index: 2147483640;
+    background: var(--wh-bg);
+    color: var(--wh-text);
+    display: flex;
+    flex-direction: column;
+    font-family: inherit;
+    box-sizing: border-box;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s var(--wh-ease), visibility 0s linear 0.3s;
+  }
+
+  #{{ wh_id }}-modal *,
+  #{{ wh_id }}-modal *::before,
+  #{{ wh_id }}-modal *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ wh_id }}-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.3s var(--wh-ease), visibility 0s;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-close {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 2147483645;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 4px;
+    background: var(--wh-bg);
+    color: var(--wh-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 1;
+    visibility: visible;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-close:hover {
+    border-color: var(--wh-text);
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  #{{ wh_id }}-modal .wh__modal-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(24px, 5vw, 72px);
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 64px clamp(24px, 5vw, 64px) 48px;
+    overflow-y: auto;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-media {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-hook {
+    width: 1px;
+    height: 76px;
+    background: color-mix(in srgb, var(--wh-text) 42%, transparent);
+    margin-bottom: -8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-img-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 0.78;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-img-wrap img,
+  #{{ wh_id }}-modal .wh__modal-img-wrap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 0%;
+    transition: opacity 0.35s var(--wh-ease), transform 0.45s var(--wh-ease);
+  }
+
+  #{{ wh_id }}-modal .wh__modal-img-wrap img.is-hidden {
+    opacity: 0;
+    transform: scale(0.97);
+    pointer-events: none;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 400px;
+    width: 100%;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-counter {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--wh-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-title {
+    margin: 0;
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--wh-text);
+  }
+
+  #{{ wh_id }}-modal .wh__modal-price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--wh-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-price s {
+    font-size: 13px;
+    color: var(--wh-muted);
+  }
+
+  #{{ wh_id }}-modal .wh__views {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  #{{ wh_id }}-modal .wh__view-btn {
+    border: 0;
+    background: none;
+    padding: 0 0 5px;
+    margin: 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--wh-muted);
+    border-bottom: 1.5px solid transparent;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #{{ wh_id }}-modal .wh__view-btn.is-active {
+    color: var(--wh-text);
+    border-bottom-color: var(--wh-text);
+  }
+
+  #{{ wh_id }}-modal .wh__opts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #{{ wh_id }}-modal .wh__opt-group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  #{{ wh_id }}-modal .wh__opt-label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--wh-muted);
+  }
+
+  #{{ wh_id }}-modal .wh__opt-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #{{ wh_id }}-modal .wh__pill {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--wh-line);
+    background: transparent;
+    color: var(--wh-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #{{ wh_id }}-modal .wh__pill:hover {
+    border-color: var(--wh-text);
+  }
+
+  #{{ wh_id }}-modal .wh__pill.is-selected {
+    background: var(--wh-accent);
+    color: var(--wh-on-accent);
+    border-color: var(--wh-accent);
+  }
+
+  #{{ wh_id }}-modal .wh__pill.is-soldout {
+    color: var(--wh-muted);
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+
+  #{{ wh_id }}-modal .wh__atc {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--wh-accent);
+    color: var(--wh-on-accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.2s ease, transform 0.25s var(--wh-ease);
+  }
+
+  #{{ wh_id }}-modal .wh__atc:hover:not(:disabled) {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  #{{ wh_id }}-modal .wh__atc:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  #{{ wh_id }}-modal .wh__msg {
+    margin: 0;
+    font-size: 12px;
+    color: var(--wh-text);
+  }
+
+  #{{ wh_id }}-modal .wh__msg:empty {
+    display: none;
+  }
+
+  #{{ wh_id }}-modal .wh__modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--wh-line);
+    font-size: 12px;
+    color: var(--wh-muted);
+  }
+
+  #{{ wh_id }}-modal .wh__modal-foot a {
+    color: var(--wh-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #{{ wh_id }}-modal .wh__nav-arrows {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  #{{ wh_id }}-modal .wh__nav-arrow {
+    pointer-events: auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--wh-line);
+    background: var(--wh-bg);
+    color: var(--wh-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.25s var(--wh-ease);
+  }
+
+  #{{ wh_id }}-modal .wh__nav-arrow:hover {
+    border-color: var(--wh-text);
+    transform: scale(1.06);
+  }
+
+  /* ---- Mobile ---- */
+  @media (max-width: 749px) {
+    #{{ wh_id }} .wh__shell {
+      min-height: auto;
+    }
+
+    #{{ wh_id }} .wh__top {
+      padding: 24px 16px 6px;
+      font-size: 10px;
+      gap: 10px;
+    }
+
+    #{{ wh_id }} .wh__stage {
+      padding: 18px 0 18px;
+    }
+
+    #{{ wh_id }} .wh__rail-svg {
+      top: 22px;
+      height: 36px;
+    }
+
+    #{{ wh_id }} .wh__track {
+      justify-content: flex-start;
+      padding: 16px 24px 20px;
+      gap: 8px;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 24px;
+    }
+
+    #{{ wh_id }} .wh__slot {
+      scroll-snap-align: center;
+    }
+
+    #{{ wh_id }} .wh__rail-arrow {
+      display: none;
+    }
+
+    #{{ wh_id }} .wh__slot.is-active,
+    #{{ wh_id }} .wh__slot:hover {
+      margin-left: 8px;
+      margin-right: 8px;
+    }
+
+    #{{ wh_id }} .wh__media {
+      width: calc(var(--wh-garment-h-m) * 0.42);
+      height: var(--wh-garment-h-m);
+    }
+
+    #{{ wh_id }} .wh__slot:hover .wh__media,
+    #{{ wh_id }} .wh__slot.is-active .wh__media {
+      width: calc(var(--wh-garment-h-m) * 0.76);
+    }
+
+    #{{ wh_id }} .wh__top {
+      order: 1;
+    }
+
+    #{{ wh_id }} .wh__stage {
+      order: 3;
+    }
+
+    #{{ wh_id }} .wh__bottom {
+      {%- if section.settings.mobile_info_position == 'top' -%}
+        display: contents;
+      {%- else -%}
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 8px 20px 28px;
+        order: 4;
+      {%- endif -%}
+      {%- case section.settings.mobile_info_align -%}
+        {%- when 'left' -%}
+          text-align: left;
+        {%- when 'right' -%}
+          text-align: right;
+        {%- else -%}
+          text-align: center;
+      {%- endcase -%}
+    }
+
+    #{{ wh_id }} .wh__info,
+    #{{ wh_id }} .wh__progress,
+    #{{ wh_id }} .wh__cta-col {
+      grid-column: 1;
+      justify-self: stretch;
+    }
+
+    #{{ wh_id }} .wh__cta-col {
+      order: 2;
+      padding: 8px 20px 4px;
+      {%- case section.settings.mobile_info_align -%}
+        {%- when 'left' -%}
+          align-items: flex-start;
+          text-align: left;
+        {%- when 'right' -%}
+          align-items: flex-end;
+          text-align: right;
+        {%- else -%}
+          align-items: center;
+          text-align: center;
+      {%- endcase -%}
+    }
+
+    #{{ wh_id }} .wh__progress {
+      order: 4;
+      width: 180px;
+      margin: 4px 20px 10px;
+      {%- case section.settings.mobile_info_align -%}
+        {%- when 'left' -%}
+          align-self: flex-start;
+          justify-self: start;
+        {%- when 'right' -%}
+          align-self: flex-end;
+          justify-self: end;
+        {%- else -%}
+          align-self: center;
+          justify-self: center;
+      {%- endcase -%}
+    }
+
+    #{{ wh_id }} .wh__info {
+      order: 5;
+      padding: 4px 20px 26px;
+      {%- case section.settings.mobile_info_align -%}
+        {%- when 'left' -%}
+          align-items: flex-start;
+          text-align: left;
+        {%- when 'right' -%}
+          align-items: flex-end;
+          text-align: right;
+        {%- else -%}
+          align-items: center;
+          text-align: center;
+      {%- endcase -%}
+    }
+
+    #{{ wh_id }}-modal .wh__modal-grid {
+      grid-template-columns: 1fr;
+      padding: 68px 20px 36px;
+      gap: 24px;
+    }
+
+    #{{ wh_id }}-modal .wh__modal-hook {
+      height: 36px;
+    }
+
+    #{{ wh_id }}-modal .wh__modal-img-wrap {
+      max-width: 280px;
+    }
+
+    #{{ wh_id }}-modal .wh__nav-arrows {
+      display: none;
+    }
+  }
+
+  @keyframes whSway-{{ section.id }} {
+    0%, 100% { transform: rotateY(0deg) scale(var(--wh-hover-scale)) rotate(0deg); }
+    25% { transform: rotateY(0deg) scale(var(--wh-hover-scale)) rotate(1.8deg); }
+    65% { transform: rotateY(0deg) scale(var(--wh-hover-scale)) rotate(-1.2deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ wh_id }} .wh__slot,
+    #{{ wh_id }} .wh__garment-btn,
+    #{{ wh_id }} .wh__tag,
+    #{{ wh_id }}-modal,
+    #{{ wh_id }}-modal .wh__modal-img-wrap img {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+{%- endstyle -%}
+
+<wit-handrail-section
+  id="{{ wh_id }}"
+  class="wh"
+  data-section-id="{{ section.id }}"
+  data-after-add="{{ section.settings.after_add }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}.js"
+>
+  <div class="wh__shell">
+    {%- if section.settings.eyebrow_left != blank or section.settings.eyebrow_right != blank -%}
+      <div class="wh__top">
+        {%- if section.settings.eyebrow_left != blank -%}
+          <span class="wh__top-primary">{{ section.settings.eyebrow_left | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.eyebrow_left != blank and section.settings.eyebrow_right != blank -%}
+          <span class="wh__top-sep" aria-hidden="true"></span>
+        {%- endif -%}
+        {%- if section.settings.eyebrow_right != blank -%}
+          <span>{{ section.settings.eyebrow_right | escape }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="wh__stage">
+      {%- if section.settings.rail_style == 'curved' -%}
+        <svg class="wh__rail-svg" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20,6 Q720,56 1460,6" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="10" transform="translate(0,4)" />
+          <path d="M-20,6 Q720,56 1460,6" fill="none" stroke="{{ section.settings.rail_color }}" stroke-width="8" />
+          <path d="M-20,6 Q720,56 1460,6" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" transform="translate(0,-2)" />
+        </svg>
+      {%- else -%}
+        <svg class="wh__rail-svg wh__rail-svg--straight" viewBox="0 0 1440 14" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="-20" y1="9" x2="1460" y2="9" stroke="rgba(0,0,0,0.08)" stroke-width="8" />
+          <line x1="-20" y1="6" x2="1460" y2="6" stroke="{{ section.settings.rail_color }}" stroke-width="7" />
+          <line x1="-20" y1="4" x2="1460" y2="4" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" />
+        </svg>
+      {%- endif -%}
+
+      <div class="wh__track" data-wh-track role="region" aria-label="{{ section.settings.eyebrow_left | default: 'Hanging collection' | escape }}">
+        {%- if wh_use_collection -%}
+          {%- for prod in wh_collection.products limit: section.settings.collection_limit -%}
+            {%- liquid
+              assign idx0 = forloop.index0
+              assign mid = wh_count | divided_by: 2.0
+              assign dist = idx0 | minus: mid
+              assign drop_px = 0
+              if section.settings.rail_style == 'curved'
+                assign abs_d = dist | abs
+                assign drop_px = mid | minus: abs_d | times: 3 | round | at_least: 0
+              endif
+              assign side_dir = 1
+              if dist < 0
+                assign side_dir = -1
+              endif
+              assign tag_tilt = forloop.index0 | modulo: 3 | minus: 1 | times: 5
+              assign front_img = prod.featured_image
+              assign back_img = prod.images[1]
+              if back_img == blank and prod.media[1] != blank
+                assign back_img = prod.media[1].preview_image
+              endif
+              assign first_var = prod.selected_or_first_available_variant
+            -%}
+            <div
+              class="wh__slot{% if back_img != blank and section.settings.show_back_on_hover %} has-hover-front{% endif %}"
+              data-wh-slot="{{ idx0 }}"
+              style="--wh-drop: {{ drop_px }}px; --wh-side: {{ side_dir }}; --wh-tag-tilt: {{ tag_tilt }}deg;"
+              data-title="{{ prod.title | escape }}"
+              data-price="{{ first_var.price | money | escape }}"
+              data-compare="{{ first_var.compare_at_price | money | escape }}"
+              data-has-compare="{% if first_var.compare_at_price > first_var.price %}true{% else %}false{% endif %}"
+              data-url="{{ prod.url }}"
+              data-front="{% if front_img != blank %}{{ front_img | image_url: width: 900 }}{% endif %}"
+              data-back="{% if back_img != blank %}{{ back_img | image_url: width: 900 }}{% endif %}"
+              data-has-back="{% if back_img != blank %}true{% else %}false{% endif %}"
+              data-options="{{ prod.options_with_values | json | escape }}"
+              data-variants="[{% for v in prod.variants %}{&quot;id&quot;:{{ v.id }},&quot;a&quot;:{{ v.available }},&quot;p&quot;:{{ v.price | money | json | escape }},&quot;o&quot;:{{ v.options | json | escape }}}{% unless forloop.last %},{% endunless %}{% endfor %}]"
+            >
+              <span class="wh__hook" aria-hidden="true"></span>
+              <button type="button" class="wh__garment-btn" data-wh-open="{{ idx0 }}" aria-label="{{ prod.title | escape }} — {{ first_var.price | money }}">
+                {%- if section.settings.show_price_tags -%}
+                  <span class="wh__tag" aria-hidden="true">{{ first_var.price | money_without_trailing_zeros }}</span>
+                {%- endif -%}
+                <span class="wh__media">
+                  {%- if front_img != blank -%}
+                    {{ front_img | image_url: width: 700 | image_tag: widths: '240, 380, 540, 700', sizes: '220px', alt: prod.title, loading: 'lazy', decoding: 'async', draggable: false, class: 'wh__img-side' }}
+                    {%- if back_img != blank and section.settings.show_back_on_hover -%}
+                      {{ back_img | image_url: width: 700 | image_tag: widths: '240, 380, 540, 700', sizes: '220px', alt: '', loading: 'lazy', decoding: 'async', draggable: false, class: 'wh__img-back' }}
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- assign p_num = forloop.index0 | modulo: 6 | plus: 1 -%}
+                    {{ 'product-' | append: p_num | placeholder_svg_tag }}
+                  {%- endif -%}
+                </span>
+              </button>
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in wh_blocks -%}
+            {%- if block.type == 'promo' -%}
+              {%- liquid
+                assign pb = block.settings
+                assign idx0 = forloop.index0
+                assign mid = wh_count | divided_by: 2.0
+                assign dist = idx0 | minus: mid
+                assign drop_px = 0
+                if section.settings.rail_style == 'curved'
+                  assign abs_d = dist | abs
+                  assign drop_px = mid | minus: abs_d | times: 3 | round | at_least: 0
+                endif
+              -%}
+              <div
+                class="wh__slot wh__slot--promo"
+                style="--wh-drop: {{ drop_px }}px;"
+                {{ block.shopify_attributes }}
+              >
+                <span class="wh__hook" aria-hidden="true"></span>
+                <div class="wh__promo-card" style="--wh-promo-bg: {{ pb.card_bg }}; --wh-promo-fg: {{ pb.card_text }};">
+                  {%- if pb.image != blank -%}
+                    {{ pb.image | image_url: width: 700 | image_tag: widths: '300, 500, 700', sizes: '260px', alt: pb.heading, loading: 'lazy', decoding: 'async' }}
+                  {%- endif -%}
+                  <div class="wh__promo-body">
+                    {%- if pb.eyebrow != blank -%}
+                      <span class="wh__promo-eyebrow">{{ pb.eyebrow | escape }}</span>
+                    {%- endif -%}
+                    {%- if pb.heading != blank -%}
+                      <h3 class="wh__promo-heading">{{ pb.heading | escape }}</h3>
+                    {%- endif -%}
+                    {%- if pb.description != blank -%}
+                      <p class="wh__promo-text">{{ pb.description | escape }}</p>
+                    {%- endif -%}
+                    {%- if pb.btn_label != blank -%}
+                      <a href="{{ pb.btn_link | default: routes.all_products_collection_url }}" class="wh__promo-btn{% if section.settings.button_style == 'theme' %} button button--primary{% endif %}">
+                        {{ pb.btn_label | escape }}
+                      </a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+              {%- continue -%}
+            {%- endif -%}
+            {%- liquid
+              assign b = block.settings
+              assign prod = b.product
+              assign idx0 = forloop.index0
+              assign mid = wh_count | divided_by: 2.0
+              assign dist = idx0 | minus: mid
+              assign drop_px = 0
+              if section.settings.rail_style == 'curved'
+                assign abs_d = dist | abs
+                assign drop_px = mid | minus: abs_d | times: 3 | round | at_least: 0
+              endif
+              assign side_dir = 1
+              if dist < 0
+                assign side_dir = -1
+              endif
+              assign tag_tilt = forloop.index0 | modulo: 3 | minus: 1 | times: 5
+
+              assign side_img = b.front_image
+              if side_img == blank and prod != blank
+                assign side_img = prod.featured_image
+              endif
+              assign front_look_img = b.back_image
+              if front_look_img == blank and prod != blank
+                assign front_look_img = prod.images[1]
+              endif
+              if front_look_img == blank and prod != blank and prod.media[1] != blank
+                assign front_look_img = prod.media[1].preview_image
+              endif
+              assign back_look_img = b.back_look_image
+              if back_look_img == blank and prod != blank
+                assign back_look_img = prod.images[2]
+              endif
+              if back_look_img == blank and prod != blank and prod.media[2] != blank
+                assign back_look_img = prod.media[2].preview_image
+              endif
+
+              assign hover_mode = section.settings.hover_image_view | default: 'front'
+              assign hover_img = blank
+              if section.settings.show_back_on_hover and hover_mode != 'side'
+                if hover_mode == 'back'
+                  assign hover_img = back_look_img
+                  if hover_img == blank
+                    assign hover_img = front_look_img
+                  endif
+                else
+                  assign hover_img = front_look_img
+                  if hover_img == blank
+                    assign hover_img = back_look_img
+                  endif
+                endif
+              endif
+
+              assign front_img = side_img
+              assign back_img = front_look_img
+
+              assign p_title = prod.title
+              if p_title == blank
+                assign p_title = 'Piece ' | append: forloop.index
+              endif
+              assign first_var = prod.selected_or_first_available_variant
+              assign p_price = '$199.00'
+              assign tag_label = b.tag_label
+              if prod != blank
+                assign p_price = first_var.price | money
+                if tag_label == blank
+                  assign tag_label = first_var.price | money_without_trailing_zeros
+                endif
+              elsif tag_label == blank
+                assign tag_label = '$199'
+              endif
+            -%}
+            <div
+              class="wh__slot{% if hover_img != blank %} has-hover-front{% endif %}"
+              data-wh-slot="{{ idx0 }}"
+              style="--wh-drop: {{ drop_px }}px; --wh-side: {{ side_dir }}; --wh-tag-tilt: {{ tag_tilt }}deg;"
+              data-title="{{ p_title | escape }}"
+              data-price="{{ p_price | escape }}"
+              data-compare="{% if prod != blank %}{{ first_var.compare_at_price | money | escape }}{% endif %}"
+              data-has-compare="{% if prod != blank and first_var.compare_at_price > first_var.price %}true{% else %}false{% endif %}"
+              data-url="{% if prod != blank %}{{ prod.url }}{% else %}#{% endif %}"
+              data-front="{% if side_img != blank %}{{ side_img | image_url: width: 900 }}{% endif %}"
+              data-back="{% if front_look_img != blank %}{{ front_look_img | image_url: width: 900 }}{% endif %}"
+              data-back-look="{% if back_look_img != blank %}{{ back_look_img | image_url: width: 900 }}{% endif %}"
+              data-has-back="{% if front_look_img != blank or back_look_img != blank %}true{% else %}false{% endif %}"
+              data-options="{% if prod != blank %}{{ prod.options_with_values | json | escape }}{% else %}[]{% endif %}"
+              data-variants="{% if prod != blank %}[{% for v in prod.variants %}{&quot;id&quot;:{{ v.id }},&quot;a&quot;:{{ v.available }},&quot;p&quot;:{{ v.price | money | json | escape }},&quot;o&quot;:{{ v.options | json | escape }}}{% unless forloop.last %},{% endunless %}{% endfor %}]{% else %}[]{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="wh__hook" aria-hidden="true"></span>
+              <button type="button" class="wh__garment-btn" data-wh-open="{{ idx0 }}" aria-label="{{ p_title | escape }} — {{ p_price }}">
+                {%- if section.settings.show_price_tags and tag_label != blank -%}
+                  <span class="wh__tag" aria-hidden="true">{{ tag_label | escape }}</span>
+                {%- endif -%}
+                <span class="wh__media">
+                  {%- if side_img != blank -%}
+                    {{ side_img | image_url: width: 700 | image_tag: widths: '240, 380, 540, 700', sizes: '220px', alt: p_title, loading: 'lazy', decoding: 'async', draggable: false, class: 'wh__img-side' }}
+                    {%- if hover_img != blank -%}
+                      {{ hover_img | image_url: width: 700 | image_tag: widths: '240, 380, 540, 700', sizes: '220px', alt: '', loading: 'lazy', decoding: 'async', draggable: false, class: 'wh__img-back' }}
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- assign p_num = forloop.index0 | modulo: 6 | plus: 1 -%}
+                    {{ 'product-' | append: p_num | placeholder_svg_tag }}
+                  {%- endif -%}
+                </span>
+              </button>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_rail_arrows -%}
+        <button type="button" class="wh__rail-arrow wh__rail-arrow--prev is-hidden" data-wh-rail-prev aria-label="Scroll rail left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="wh__rail-arrow wh__rail-arrow--next is-hidden" data-wh-rail-next aria-label="Scroll rail right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+
+    <div class="wh__bottom">
+      <div class="wh__info">
+        <span class="wh__info-title" data-wh-hover-title>
+          {%- if wh_use_collection and wh_collection.products.first != blank -%}
+            {{ wh_collection.products.first.title | escape }}
+          {%- elsif wh_blocks.first.settings.product != blank -%}
+            {{ wh_blocks.first.settings.product.title | escape }}
+          {%- else -%}
+            Featured Collection
+          {%- endif -%}
+        </span>
+        <span class="wh__info-price" data-wh-hover-price>
+          {%- if wh_use_collection and wh_collection.products.first != blank -%}
+            {{ wh_collection.products.first.selected_or_first_available_variant.price | money }}
+          {%- elsif wh_blocks.first.settings.product != blank -%}
+            {{ wh_blocks.first.settings.product.selected_or_first_available_variant.price | money }}
+          {%- endif -%}
+        </span>
+        {%- if section.settings.show_hint -%}
+          <p class="wh__hint">{{ section.settings.hint_text | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_progress != false -%}
+        <div
+          class="wh__progress"
+          data-wh-progress-track
+          aria-hidden="true"
+          style="display:block;grid-column:2;justify-self:center;align-self:center;width:180px;height:3px;min-height:3px;border-radius:999px;background:#d8d8d8;position:relative;overflow:hidden;cursor:pointer;"
+        >
+          <span
+            class="wh__progress-fill"
+            data-wh-progress
+            style="display:block;position:absolute;left:0;top:0;bottom:0;height:100%;width:36%;background:#111111;border-radius:999px;"
+          >&nbsp;</span>
+        </div>
+      {%- else -%}
+        <span aria-hidden="true" style="grid-column:2;"></span>
+      {%- endif -%}
+
+      <div class="wh__cta-col">
+        {%- if section.settings.tagline != blank -%}
+          <p class="wh__tagline">{{ section.settings.tagline | newline_to_br }}</p>
+        {%- endif -%}
+        {%- if section.settings.cta_label != blank -%}
+          <a href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}" class="wh__cta-link">
+            <span>{{ section.settings.cta_label | escape }}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick-View Hanging Overlay Modal -->
+  <div id="{{ wh_id }}-modal" class="wh__modal" data-wh-modal role="dialog" aria-modal="true" aria-hidden="true" aria-label="Product quick view">
+    <button type="button" class="wh__modal-close" data-wh-close aria-label="Close quick view">
+      <span>Close</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+
+    <div class="wh__nav-arrows">
+      <button type="button" class="wh__nav-arrow" data-wh-prev aria-label="Previous piece">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="wh__nav-arrow" data-wh-next aria-label="Next piece">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="wh__modal-grid">
+      <div class="wh__modal-media">
+        <div class="wh__modal-img-wrap">
+          <img data-wh-m-front alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="900" height="1150">
+          <img data-wh-m-back alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="900" height="1150" class="is-hidden">
+          <img data-wh-m-back-look alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" width="900" height="1150" class="is-hidden">
+        </div>
+      </div>
+
+      <div class="wh__modal-panel">
+        <span class="wh__modal-counter" data-wh-m-counter>01 / 01</span>
+        <h3 class="wh__modal-title" data-wh-m-title></h3>
+        <div class="wh__modal-price">
+          <span data-wh-m-price></span>
+          <s data-wh-m-compare hidden></s>
+        </div>
+
+        {%- if section.settings.show_front_back -%}
+          <div class="wh__views" data-wh-views hidden>
+            <button type="button" class="wh__view-btn is-active" data-wh-view="back">Front</button>
+            <button type="button" class="wh__view-btn" data-wh-view="back_look">Back</button>
+            <button type="button" class="wh__view-btn" data-wh-view="front">Side</button>
+          </div>
+        {%- endif -%}
+
+        <div class="wh__opts" data-wh-opts></div>
+
+        <button
+          type="button"
+          class="wh__atc{% if section.settings.button_style == 'theme' %} button button--primary{% elsif section.settings.button_style == 'outline' %} wh__atc--outline{% endif %}"
+          style="border-radius: var(--wh-btn-radius); font-size: var(--wh-btn-fs);"
+          data-wh-atc
+        >Add to cart</button>
+        <p class="wh__msg" data-wh-msg role="status" aria-live="polite"></p>
+
+        <div class="wh__modal-foot">
+          <span data-wh-m-foot-title></span>
+          <a href="#" data-wh-m-link>View product page</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</wit-handrail-section>
+
+<script>
+  (function () {
+    'use strict';
+
+    if (customElements.get('wit-handrail-section')) return;
+
+    class WitHandrailSection extends HTMLElement {
+      connectedCallback() {
+        if (this._ready) return;
+        this._ready = true;
+
+        this.track = this.querySelector('[data-wh-track]');
+        this.slots = Array.from(this.querySelectorAll('[data-wh-slot]'));
+        this.hoverTitle = this.querySelector('[data-wh-hover-title]');
+        this.hoverPrice = this.querySelector('[data-wh-hover-price]');
+        this.progressFill = this.querySelector('[data-wh-progress]');
+        this.modal = this.querySelector('[data-wh-modal]');
+        this.mFront = this.querySelector('[data-wh-m-front]');
+        this.mBack = this.querySelector('[data-wh-m-back]');
+        this.mBackLook = this.querySelector('[data-wh-m-back-look]');
+        this.mCounter = this.querySelector('[data-wh-m-counter]');
+        this.mTitle = this.querySelector('[data-wh-m-title]');
+        this.mFootTitle = this.querySelector('[data-wh-m-foot-title]');
+        this.mPrice = this.querySelector('[data-wh-m-price]');
+        this.mCompare = this.querySelector('[data-wh-m-compare]');
+        this.mLink = this.querySelector('[data-wh-m-link]');
+        this.mViews = this.querySelector('[data-wh-views]');
+        this.mOpts = this.querySelector('[data-wh-opts]');
+        this.mAtc = this.querySelector('[data-wh-atc]');
+        this.mMsg = this.querySelector('[data-wh-msg]');
+
+        this.activeIdx = 0;
+        this.selectedOpts = [];
+        this.currentVariant = null;
+        this.variants = [];
+
+        this.syncOverflow();
+        this.bind();
+      }
+
+      syncOverflow() {
+        if (!this.track) return;
+        var overflows = this.track.scrollWidth > this.track.clientWidth + 4;
+        this.track.classList.toggle('is-left', overflows);
+        this.updateProgress();
+      }
+
+      updateProgress() {
+        if (!this.track) return;
+        var sw = this.track.scrollWidth;
+        var cw = this.track.clientWidth;
+        var max = sw - cw;
+        var prevArr = this.querySelector('[data-wh-rail-prev]');
+        var nextArr = this.querySelector('[data-wh-rail-next]');
+        if (prevArr) {
+          prevArr.classList.toggle('is-hidden', max <= 4);
+          prevArr.disabled = this.track.scrollLeft <= 2;
+        }
+        if (nextArr) {
+          nextArr.classList.toggle('is-hidden', max <= 4);
+          nextArr.disabled = this.track.scrollLeft >= max - 2;
+        }
+        if (!this.progressFill) return;
+        if (max <= 4) {
+          this.progressFill.style.width = '100%';
+          this.progressFill.style.left = '0%';
+          return;
+        }
+        var thumbPct = Math.max(16, Math.min(100, (cw / sw) * 100));
+        var ratio = Math.max(0, Math.min(1, this.track.scrollLeft / max));
+        this.progressFill.style.width = thumbPct.toFixed(1) + '%';
+        this.progressFill.style.left = (ratio * (100 - thumbPct)).toFixed(1) + '%';
+      }
+
+      setHoverInfo(slot) {
+        if (!slot) return;
+        if (this.hoverTitle) this.hoverTitle.textContent = slot.dataset.title || '';
+        if (this.hoverPrice) this.hoverPrice.textContent = slot.dataset.price || '';
+      }
+
+      openModal(idx) {
+        if (!this.modal || !this.slots.length) return;
+        idx = ((idx % this.slots.length) + this.slots.length) % this.slots.length;
+        this.activeIdx = idx;
+        var slot = this.slots[idx];
+
+        var numStr = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+        var totStr = (this.slots.length < 10 ? '0' : '') + this.slots.length;
+        if (this.mCounter) this.mCounter.textContent = numStr + ' / ' + totStr;
+        if (this.mTitle) this.mTitle.textContent = slot.dataset.title || '';
+        if (this.mFootTitle) this.mFootTitle.textContent = slot.dataset.title || '';
+        if (this.mPrice) this.mPrice.textContent = slot.dataset.price || '';
+        if (this.mCompare) {
+          var hasCmp = slot.dataset.hasCompare === 'true';
+          this.mCompare.hidden = !hasCmp;
+          this.mCompare.textContent = hasCmp ? (slot.dataset.compare || '') : '';
+        }
+        if (this.mLink) {
+          this.mLink.href = slot.dataset.url || '#';
+          this.mLink.hidden = !slot.dataset.url || slot.dataset.url === '#';
+        }
+
+        var frontUrl = slot.dataset.front || '';
+        var backUrl = slot.dataset.back || '';
+        var backLookUrl = slot.dataset.backLook || '';
+        if (frontUrl.indexOf('//') === 0) frontUrl = 'https:' + frontUrl;
+        if (backUrl.indexOf('//') === 0) backUrl = 'https:' + backUrl;
+        if (backLookUrl.indexOf('//') === 0) backLookUrl = 'https:' + backLookUrl;
+
+        var defaultKey = backUrl ? 'back' : (backLookUrl ? 'back_look' : 'front');
+        if (this.mFront) {
+          this.mFront.src = frontUrl;
+          this.mFront.alt = (slot.dataset.title || '') + ' side view';
+          this.mFront.hidden = !frontUrl;
+          this.mFront.classList.toggle('is-hidden', defaultKey !== 'front');
+        }
+        if (this.mBack) {
+          this.mBack.src = backUrl;
+          this.mBack.alt = (slot.dataset.title || '') + ' front view';
+          this.mBack.hidden = !backUrl;
+          this.mBack.classList.toggle('is-hidden', defaultKey !== 'back');
+        }
+        if (this.mBackLook) {
+          this.mBackLook.src = backLookUrl;
+          this.mBackLook.alt = (slot.dataset.title || '') + ' back view';
+          this.mBackLook.hidden = !backLookUrl;
+          this.mBackLook.classList.toggle('is-hidden', defaultKey !== 'back_look');
+        }
+        if (this.mViews) {
+          var availableCount = (frontUrl ? 1 : 0) + (backUrl ? 1 : 0) + (backLookUrl ? 1 : 0);
+          this.mViews.hidden = availableCount < 2;
+          this.mViews.querySelectorAll('[data-wh-view]').forEach(function (b) {
+            var k = b.dataset.whView;
+            var has = (k === 'front' && !!frontUrl) || (k === 'back' && !!backUrl) || (k === 'back_look' && !!backLookUrl);
+            b.hidden = !has;
+            b.classList.toggle('is-active', k === defaultKey);
+          });
+        }
+
+        var options = [];
+        try { options = JSON.parse(slot.dataset.options || '[]'); } catch (e) {}
+        try { this.variants = JSON.parse(slot.dataset.variants || '[]'); } catch (e) { this.variants = []; }
+
+        this.selectedOpts = [];
+        if (this.mOpts) this.mOpts.replaceChildren();
+        if (this.mMsg) this.mMsg.textContent = '';
+
+        var self = this;
+        var hasRealOptions = options.length > 0 && !(options.length === 1 && options[0].values && options[0].values.length === 1 && options[0].values[0] === 'Default Title');
+
+        if (hasRealOptions && this.mOpts) {
+          options.forEach(function (opt, gIdx) {
+            var group = document.createElement('fieldset');
+            group.className = 'wh__opt-group';
+            var legend = document.createElement('legend');
+            legend.className = 'wh__opt-label';
+            legend.textContent = opt.name;
+            group.appendChild(legend);
+
+            var pills = document.createElement('div');
+            pills.className = 'wh__opt-pills';
+            var initialVal = opt.selected_value || opt.values[0];
+            self.selectedOpts[gIdx] = initialVal;
+
+            opt.values.forEach(function (val) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'wh__pill' + (val === initialVal ? ' is-selected' : '');
+              btn.textContent = val;
+              btn.addEventListener('click', function () {
+                self.selectedOpts[gIdx] = val;
+                pills.querySelectorAll('.wh__pill').forEach(function (p) {
+                  p.classList.toggle('is-selected', p === btn);
+                });
+                self.syncVariant();
+              });
+              pills.appendChild(btn);
+            });
+
+            group.appendChild(pills);
+            self.mOpts.appendChild(group);
+          });
+        } else if (this.variants.length) {
+          this.selectedOpts = this.variants[0].o || [];
+        }
+
+        this.syncVariant();
+        if (this.modal.parentElement !== document.body) {
+          document.body.appendChild(this.modal);
+        }
+        this.modal.classList.add('is-open');
+        this.modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      disconnectedCallback() {
+        if (this.modal && this.modal.parentElement === document.body) {
+          this.modal.remove();
+        }
+        document.body.style.overflow = '';
+        this._ready = false;
+      }
+
+      closeModal() {
+        if (!this.modal) return;
+        this.modal.classList.remove('is-open');
+        this.modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      syncVariant() {
+        if (!this.variants.length) {
+          this.currentVariant = null;
+          if (this.mAtc) { this.mAtc.disabled = true; this.mAtc.textContent = 'Select a product'; }
+          return;
+        }
+        var sel = this.selectedOpts;
+        var match = this.variants.find(function (v) {
+          return v.o.every(function (val, i) { return val === sel[i]; });
+        }) || this.variants[0];
+
+        this.currentVariant = match;
+        if (this.mPrice && match.p) this.mPrice.textContent = match.p;
+        if (this.mAtc) {
+          this.mAtc.disabled = !match.a;
+          this.mAtc.textContent = match.a ? 'Add to cart' : 'Sold out';
+        }
+      }
+
+      async addToCart() {
+        if (!this.currentVariant || !this.currentVariant.id) {
+          if (this.mMsg) this.mMsg.textContent = 'Please select an available option.';
+          return;
+        }
+        if (!this.currentVariant.a) {
+          if (this.mMsg) this.mMsg.textContent = 'This variant is currently sold out.';
+          return;
+        }
+        if (this.mAtc) { this.mAtc.disabled = true; this.mAtc.textContent = 'Adding…'; }
+        if (this.mMsg) this.mMsg.textContent = '';
+
+        var rootUrl = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) ? window.Shopify.routes.root : '/';
+        var addUrl = rootUrl + 'cart/add.js';
+        var cartJsonUrl = rootUrl + 'cart.js';
+        var cartPageUrl = this.dataset.cartUrl || (rootUrl + 'cart');
+
+        try {
+          var res = await fetch(addUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ items: [{ id: Number(this.currentVariant.id), quantity: 1 }] })
+          });
+          var data = {};
+          try { data = await res.json(); } catch (e) {}
+          if (!res.ok) {
+            throw new Error(data.description || data.message || 'Could not add to cart.');
+          }
+
+          document.dispatchEvent(new CustomEvent('wit-handrail:cart-updated', { detail: data }));
+          document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
+
+          try {
+            var cRes = await fetch(cartJsonUrl, { headers: { 'Accept': 'application/json' } });
+            if (cRes.ok) {
+              var cart = await cRes.json();
+              var count = String(cart.item_count);
+              document.querySelectorAll('[data-cart-count], .cart-count-bubble span[aria-hidden="true"], .wit-hdr-cart-count').forEach(function (el) {
+                el.textContent = count;
+              });
+              var cartIcon = document.querySelector('#cart-icon-bubble');
+              if (cartIcon && !cartIcon.querySelector('.cart-count-bubble') && cart.item_count > 0) {
+                var bubble = document.createElement('div');
+                bubble.className = 'cart-count-bubble';
+                bubble.innerHTML = '<span aria-hidden="true">' + count + '</span><span class="visually-hidden">' + count + ' items</span>';
+                cartIcon.appendChild(bubble);
+              }
+            }
+          } catch (err) {}
+
+          if (this.mAtc) this.mAtc.textContent = 'Added to cart ✓';
+          if (this.mMsg) {
+            this.mMsg.innerHTML = 'Added to your cart. <a href="' + cartPageUrl + '" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">View cart</a>';
+          }
+
+          if (this.dataset.afterAdd === 'cart') {
+            window.location.href = cartPageUrl;
+            return;
+          }
+
+          var self = this;
+          setTimeout(function () {
+            if (self.mAtc && self.currentVariant && self.currentVariant.a) {
+              self.mAtc.disabled = false;
+              self.mAtc.textContent = 'Add to cart';
+            }
+          }, 1400);
+        } catch (err) {
+          if (this.mMsg) this.mMsg.textContent = err.message || 'Could not add to cart.';
+          if (this.mAtc) { this.mAtc.disabled = false; this.mAtc.textContent = 'Add to cart'; }
+        }
+      }
+
+      bind() {
+        var self = this;
+
+        this.slots.forEach(function (slot) {
+          slot.addEventListener('mouseenter', function () { self.setHoverInfo(slot); });
+          slot.addEventListener('focusin', function () { self.setHoverInfo(slot); });
+        });
+
+        function handleActionClick(e) {
+          if (self._suppressClick) {
+            self._suppressClick = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          if (e.target.closest('[data-wh-rail-prev]') && self.track) {
+            self.track.scrollBy({ left: -Math.round(self.track.clientWidth * 0.72), behavior: 'smooth' });
+            return;
+          }
+          if (e.target.closest('[data-wh-rail-next]') && self.track) {
+            self.track.scrollBy({ left: Math.round(self.track.clientWidth * 0.72), behavior: 'smooth' });
+            return;
+          }
+          var openBtn = e.target.closest('[data-wh-open]');
+          if (openBtn) return self.openModal(parseInt(openBtn.dataset.whOpen, 10));
+          if (e.target.closest('[data-wh-close]')) return self.closeModal();
+          if (e.target.closest('[data-wh-prev]')) return self.openModal(self.activeIdx - 1);
+          if (e.target.closest('[data-wh-next]')) return self.openModal(self.activeIdx + 1);
+          if (e.target.closest('[data-wh-atc]')) return self.addToCart();
+
+          var viewBtn = e.target.closest('[data-wh-view]');
+          if (viewBtn && self.mViews) {
+            var vKey = viewBtn.dataset.whView;
+            self.mViews.querySelectorAll('[data-wh-view]').forEach(function (b) {
+              b.classList.toggle('is-active', b === viewBtn);
+            });
+            if (self.mFront) self.mFront.classList.toggle('is-hidden', vKey !== 'front');
+            if (self.mBack) self.mBack.classList.toggle('is-hidden', vKey !== 'back');
+            if (self.mBackLook) self.mBackLook.classList.toggle('is-hidden', vKey !== 'back_look');
+          }
+        }
+
+        this.addEventListener('click', handleActionClick);
+        if (this.modal) {
+          this.modal.addEventListener('click', function (e) {
+            if (e.target.closest('[data-wh-atc]')) {
+              e.preventDefault();
+              e.stopPropagation();
+              self.addToCart();
+              return;
+            }
+            handleActionClick(e);
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          if (!self.modal || !self.modal.classList.contains('is-open')) return;
+          if (e.key === 'Escape') self.closeModal();
+          else if (e.key === 'ArrowLeft') self.openModal(self.activeIdx - 1);
+          else if (e.key === 'ArrowRight') self.openModal(self.activeIdx + 1);
+        });
+
+        var progTrack = this.querySelector('[data-wh-progress-track]');
+        if (progTrack && this.track) {
+          progTrack.addEventListener('click', function (e) {
+            var max = self.track.scrollWidth - self.track.clientWidth;
+            if (max <= 4) return;
+            var rect = progTrack.getBoundingClientRect();
+            var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            self.track.scrollTo({ left: ratio * max, behavior: 'smooth' });
+          });
+        }
+
+        if (this.track) {
+          this.track.addEventListener('scroll', function () { self.updateProgress(); }, { passive: true });
+          window.addEventListener('resize', function () { self.syncOverflow(); });
+
+          this.track.addEventListener('wheel', function (e) {
+            var max = self.track.scrollWidth - self.track.clientWidth;
+            if (max <= 4) return;
+            if (e.shiftKey && Math.abs(e.deltaY) > 0) {
+              e.preventDefault();
+              self.track.scrollLeft += e.deltaY;
+            }
+          }, { passive: false });
+
+          var down = false, dragged = false, startX = 0, startScroll = 0, lastX = 0, lastT = 0, velocity = 0, rafId = 0;
+          function stopMomentum() {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          }
+          function runMomentum() {
+            if (Math.abs(velocity) < 0.15) { rafId = 0; return; }
+            self.track.scrollLeft -= velocity;
+            velocity *= 0.92;
+            rafId = requestAnimationFrame(runMomentum);
+          }
+
+          this.track.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            stopMomentum();
+            down = true;
+            dragged = false;
+            startX = lastX = e.clientX;
+            lastT = performance.now();
+            startScroll = self.track.scrollLeft;
+            velocity = 0;
+          });
+          window.addEventListener('pointermove', function (e) {
+            if (!down) return;
+            var dx = e.clientX - startX;
+            if (!dragged && Math.abs(dx) > 6) {
+              dragged = true;
+              self.track.classList.add('is-dragging');
+            }
+            if (!dragged) return;
+            var now = performance.now();
+            var dt = Math.max(8, now - lastT);
+            velocity = ((e.clientX - lastX) / dt) * 16;
+            lastX = e.clientX;
+            lastT = now;
+            self.track.scrollLeft = startScroll - dx;
+          });
+          window.addEventListener('pointerup', function () {
+            if (!down) return;
+            down = false;
+            self.track.classList.remove('is-dragging');
+            if (dragged) {
+              self._suppressClick = true;
+              setTimeout(function () { self._suppressClick = false; }, 60);
+              rafId = requestAnimationFrame(runMomentum);
+            }
+          });
+        }
+      }
+    }
+
+    customElements.define('wit-handrail-section', WitHandrailSection);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Wit Handrail",
+  "tag": "div",
+  "class": "wit-handrail-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header & editorial copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_left",
+      "label": "Eyebrow left",
+      "default": "New Collection"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_right",
+      "label": "Eyebrow right",
+      "default": "Premium Streetwear"
+    },
+    {
+      "type": "textarea",
+      "id": "tagline",
+      "label": "Bottom tagline",
+      "default": "Crafted in heavyweight fleece.\nCut oversized. Made to last."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA link label",
+      "default": "Shop the Collection"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hint",
+      "label": "Show interaction hint",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "hint_text",
+      "label": "Hint text",
+      "default": "Hover a piece · click to look closer"
+    },
+    {
+      "type": "header",
+      "content": "Products source"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add Garment blocks below for full control, OR leave blocks empty and pick a collection here."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Fallback collection"
+    },
+    {
+      "type": "range",
+      "id": "collection_limit",
+      "label": "Max products from collection",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Rail & hanging physics"
+    },
+    {
+      "type": "select",
+      "id": "mobile_info_position",
+      "label": "Mobile info position",
+      "default": "top",
+      "options": [
+        { "value": "top", "label": "Top (above rail)" },
+        { "value": "bottom", "label": "Bottom (below rail)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_info_align",
+      "label": "Mobile info alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "rail_style",
+      "label": "Rail style",
+      "default": "curved",
+      "options": [
+        { "value": "curved", "label": "Curved boutique rail" },
+        { "value": "straight", "label": "Straight rail" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Garment image fit",
+      "default": "contain",
+      "options": [
+        { "value": "contain", "label": "Contain (cut-out PNGs)" },
+        { "value": "cover", "label": "Cover (editorial photos)" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "garment_height_desktop",
+      "label": "Garment height (desktop)",
+      "min": 220,
+      "max": 480,
+      "step": 10,
+      "unit": "px",
+      "default": 340
+    },
+    {
+      "type": "range",
+      "id": "garment_height_mobile",
+      "label": "Garment height (mobile)",
+      "min": 180,
+      "max": 360,
+      "step": 10,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "garment_gap",
+      "label": "Space between garments",
+      "min": -40,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": -8
+    },
+    {
+      "type": "range",
+      "id": "garment_idle_width_pct",
+      "label": "Idle card width (% of height)",
+      "min": 20,
+      "max": 70,
+      "step": 2,
+      "unit": "%",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "garment_hover_width_pct",
+      "label": "Expanded hover width (% of height)",
+      "min": 50,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 76
+    },
+    {
+      "type": "checkbox",
+      "id": "show_back_on_hover",
+      "label": "Change image on hover",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "hover_image_view",
+      "label": "Image shown on hover",
+      "default": "front",
+      "options": [
+        { "value": "front", "label": "Front look image" },
+        { "value": "back", "label": "Back look image" },
+        { "value": "side", "label": "Keep Side look image" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rail_arrows",
+      "label": "Show desktop scroll arrows",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "theme",
+      "options": [
+        { "value": "theme", "label": "Match theme button" },
+        { "value": "solid", "label": "Solid" },
+        { "value": "outline", "label": "Outline" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "btn_font_size",
+      "label": "Button font size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "idle_angle",
+      "label": "Idle hanging turn angle",
+      "min": 0,
+      "max": 70,
+      "step": 5,
+      "unit": "deg",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "hover_scale",
+      "label": "Hover zoom scale (%)",
+      "min": 100,
+      "max": 125,
+      "step": 1,
+      "unit": "%",
+      "default": 110
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sway",
+      "label": "Enable gentle hanger sway on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price_tags",
+      "label": "Show hanging price tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress",
+      "label": "Show scroll progress bar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_front_back",
+      "label": "Show Side / Front toggle in quick view",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "after_add",
+      "label": "After adding to cart",
+      "default": "stay",
+      "options": [
+        { "value": "stay", "label": "Stay on section" },
+        { "value": "cart", "label": "Redirect to cart page" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colors & spacing"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "rail_color",
+      "label": "Rail color",
+      "default": "#d4d4d4"
+    },
+    {
+      "type": "color",
+      "id": "tag_bg_color",
+      "label": "Price tag background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "tag_text_color",
+      "label": "Price tag text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Primary text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted text color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "on_accent_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "min_height_desktop",
+      "label": "Desktop minimum height",
+      "min": 60,
+      "max": 100,
+      "step": 2,
+      "unit": "vh",
+      "default": 86
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "garment",
+      "name": "Garment",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "front_image",
+          "label": "Side look image"
+        },
+        {
+          "type": "image_picker",
+          "id": "back_image",
+          "label": "Front look image"
+        },
+        {
+          "type": "image_picker",
+          "id": "back_look_image",
+          "label": "Back look image"
+        },
+        {
+          "type": "text",
+          "id": "tag_label",
+          "label": "Custom price tag label (optional)"
+        }
+      ]
+    },
+    {
+      "type": "promo",
+      "name": "Promo / Editorial card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "New Season"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Explore the full drop"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "text",
+          "id": "btn_label",
+          "label": "Button label",
+          "default": "Shop all"
+        },
+        {
+          "type": "url",
+          "id": "btn_link",
+          "label": "Button link"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card background",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "card_text",
+          "label": "Card text color",
+          "default": "#ffffff"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wit Handrail",
+      "blocks": [
+        { "type": "garment" },
+        { "type": "garment" },
+        { "type": "garment" },
+        { "type": "garment" },
+        { "type": "garment" },
+        { "type": "garment" },
+        { "type": "garment" },
+        { "type": "garment" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,667 @@
+{%- comment -%}
+  Wit Dual Cards — Luxury Side-by-Side Collection Cards Section
+  Prefix: wit-dual-
+  Zero external dependencies. Fully portable single-file Online Store 2.0 section.
+{%- endcomment -%}
+
+{%- liquid
+  assign wd_id = 'wit-dual-' | append: section.id
+  assign wd_overlay_alpha = section.settings.overlay_opacity | divided_by: 100.0
+  assign wd_overlay_rgba = section.settings.overlay_color | color_modify: 'alpha', wd_overlay_alpha
+  assign wd_overlay_soft = section.settings.overlay_color | color_modify: 'alpha', 0.12
+-%}
+
+{%- style -%}
+  #{{ wd_id }} {
+    --wd-bg: {{ section.settings.section_bg }};
+    --wd-gap: {{ section.settings.card_gap }}px;
+    --wd-radius: {{ section.settings.card_radius }}px;
+    --wd-h-d: {{ section.settings.card_height_desktop }}px;
+    --wd-h-m: {{ section.settings.card_height_mobile }}px;
+    --wd-pad-top-d: {{ section.settings.padding_top_desktop }}px;
+    --wd-pad-bot-d: {{ section.settings.padding_bottom_desktop }}px;
+    --wd-pad-x-d: {{ section.settings.padding_x_desktop }}px;
+    --wd-pad-top-m: {{ section.settings.padding_top_mobile }}px;
+    --wd-pad-bot-m: {{ section.settings.padding_bottom_mobile }}px;
+    --wd-pad-x-m: {{ section.settings.padding_x_mobile }}px;
+    --wd-card-pad-d: {{ section.settings.card_padding_desktop }}px;
+    --wd-card-pad-m: {{ section.settings.card_padding_mobile }}px;
+    --wd-text: {{ section.settings.text_color }};
+    --wd-btn-bg: {{ section.settings.btn_bg_color }};
+    --wd-btn-fg: {{ section.settings.btn_text_color }};
+    --wd-overlay-top: {{ wd_overlay_rgba }};
+    --wd-overlay-bot: {{ wd_overlay_soft }};
+
+    display: block;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    margin: 0;
+    padding: var(--wd-pad-top-d) var(--wd-pad-x-d) var(--wd-pad-bot-d);
+    background-color: var(--wd-bg);
+    box-sizing: border-box;
+  }
+
+  #{{ wd_id }} *,
+  #{{ wd_id }} *::before,
+  #{{ wd_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ wd_id }} .wit-dual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wd-gap);
+    width: 100%;
+    margin: 0 auto;
+    {%- if section.settings.max_width > 0 -%}
+      max-width: {{ section.settings.max_width }}px;
+    {%- endif -%}
+  }
+
+  #{{ wd_id }} .wit-dual-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: var(--wd-h-d);
+    padding: var(--wd-card-pad-d);
+    border-radius: var(--wd-radius);
+    overflow: hidden;
+    background-color: #1c1b19;
+    color: var(--wd-text);
+    isolation: isolate;
+  }
+
+  #{{ wd_id }} .wit-dual-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  #{{ wd_id }} .wit-dual-media img,
+  #{{ wd_id }} .wit-dual-media svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  #{{ wd_id }} .wit-dual-media svg {
+    background: linear-gradient(145deg, #2d2a26 0%, #161513 100%);
+    fill: rgba(255, 255, 255, 0.16);
+  }
+
+  #{{ wd_id }} .wit-dual-card:hover .wit-dual-media img,
+  #{{ wd_id }} .wit-dual-card:focus-within .wit-dual-media img {
+    transform: scale(1.06);
+  }
+
+  #{{ wd_id }} .wit-dual-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      var(--wd-overlay-top) 0%,
+      var(--wd-overlay-bot) 52%,
+      rgba(0, 0, 0, 0.42) 100%
+    );
+  }
+
+  #{{ wd_id }} .wit-dual-card-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    text-decoration: none;
+  }
+
+  #{{ wd_id }} .wit-dual-card-link:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -4px;
+    border-radius: var(--wd-radius);
+  }
+
+  #{{ wd_id }} .wit-dual-top {
+    position: relative;
+    z-index: 3;
+    pointer-events: none;
+    max-width: 85%;
+  }
+
+  #{{ wd_id }} .wit-dual-heading {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(28px, 3.6vw, {{ section.settings.heading_size_desktop }}px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--wd-text);
+  }
+
+  #{{ wd_id }} .wit-dual-subtitle {
+    margin: 10px 0 0;
+    font-family: inherit;
+    font-size: clamp(14px, 1.2vw, {{ section.settings.subtitle_size_desktop }}px);
+    font-weight: 300;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--wd-text);
+    opacity: 0.92;
+  }
+
+  #{{ wd_id }} .wit-dual-bottom {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    pointer-events: none;
+  }
+
+  #{{ wd_id }} .wit-dual-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background-color: var(--wd-btn-bg);
+    color: var(--wd-btn-fg);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    white-space: nowrap;
+  }
+
+  #{{ wd_id }} .wit-dual-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+  }
+
+  #{{ wd_id }} .wit-dual-pill:focus-visible,
+  #{{ wd_id }} .wit-dual-circle:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  #{{ wd_id }} .wit-dual-circle {
+    pointer-events: auto;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--wd-btn-bg);
+    color: var(--wd-btn-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  }
+
+  #{{ wd_id }} .wit-dual-circle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #{{ wd_id }} .wit-dual-card:hover .wit-dual-circle,
+  #{{ wd_id }} .wit-dual-circle:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+  }
+
+  #{{ wd_id }} .wit-dual-card:hover .wit-dual-circle svg,
+  #{{ wd_id }} .wit-dual-circle:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Tablet */
+  @media (max-width: 1024px) and (min-width: 750px) {
+    #{{ wd_id }} .wit-dual-heading {
+      font-size: clamp(24px, 3.2vw, 38px);
+    }
+    #{{ wd_id }} .wit-dual-subtitle {
+      font-size: 14px;
+    }
+    #{{ wd_id }} .wit-dual-card {
+      padding: calc(var(--wd-card-pad-d) * 0.78);
+      min-height: calc(var(--wd-h-d) * 0.82);
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 749px) {
+    #{{ wd_id }} {
+      padding: var(--wd-pad-top-m) var(--wd-pad-x-m) var(--wd-pad-bot-m);
+    }
+
+    #{{ wd_id }} .wit-dual-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #{{ wd_id }} .wit-dual-card {
+      min-height: var(--wd-h-m);
+      padding: var(--wd-card-pad-m);
+    }
+
+    #{{ wd_id }} .wit-dual-heading {
+      font-size: {{ section.settings.heading_size_mobile }}px;
+    }
+
+    #{{ wd_id }} .wit-dual-subtitle {
+      font-size: 14px;
+    }
+
+    #{{ wd_id }} .wit-dual-pill {
+      padding: 11px 20px;
+      font-size: 11px;
+    }
+
+    #{{ wd_id }} .wit-dual-circle {
+      width: 42px;
+      height: 42px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ wd_id }} .wit-dual-media img,
+    #{{ wd_id }} .wit-dual-pill,
+    #{{ wd_id }} .wit-dual-circle,
+    #{{ wd_id }} .wit-dual-circle svg {
+      transition: none !important;
+    }
+  }
+{%- endstyle -%}
+
+<section id="{{ wd_id }}" class="wit-dual-root" aria-label="{{ section.settings.accessibility_label | default: 'Featured collections' | escape }}">
+  <div class="wit-dual-grid">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign b = block.settings
+        assign card_url = b.link
+        if card_url == blank
+          assign card_url = '#'
+        endif
+        assign card_alt = b.heading | strip
+        if b.image != blank and b.image.alt != blank
+          assign card_alt = b.image.alt
+        endif
+        assign loading_mode = 'lazy'
+        if section.index == 1
+          assign loading_mode = 'eager'
+        endif
+      -%}
+      <article class="wit-dual-card" {{ block.shopify_attributes }}>
+        <div class="wit-dual-media">
+          {%- if b.image != blank -%}
+            {{
+              b.image
+              | image_url: width: 1600
+              | image_tag:
+                widths: '480, 720, 960, 1200, 1600',
+                sizes: '(max-width: 749px) 100vw, 50vw',
+                alt: card_alt,
+                loading: loading_mode,
+                decoding: 'async'
+            }}
+          {%- else -%}
+            {%- assign ph_idx = forloop.index0 | modulo: 2 | plus: 1 -%}
+            {{ 'collection-' | append: ph_idx | placeholder_svg_tag }}
+          {%- endif -%}
+        </div>
+
+        <div class="wit-dual-overlay" aria-hidden="true"></div>
+
+        {%- if b.link != blank -%}
+          <a
+            href="{{ b.link }}"
+            class="wit-dual-card-link"
+            aria-label="{{ b.heading | default: 'View collection' | escape }}"
+          ></a>
+        {%- endif -%}
+
+        <div class="wit-dual-top">
+          {%- if b.heading != blank -%}
+            <h2 class="wit-dual-heading">{{ b.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if b.subtitle != blank -%}
+            <p class="wit-dual-subtitle">{{ b.subtitle | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="wit-dual-bottom">
+          {%- if b.button_label != blank -%}
+            <a href="{{ card_url }}" class="wit-dual-pill">
+              {{ b.button_label | escape }}
+            </a>
+          {%- else -%}
+            <span></span>
+          {%- endif -%}
+
+          <a
+            href="{{ card_url }}"
+            class="wit-dual-circle"
+            aria-label="Explore {{ b.heading | default: 'collection' | escape }}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Wit Dual Cards",
+  "tag": "div",
+  "class": "wit-dual-cards-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 2,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max width (0 = full width)",
+      "min": 0,
+      "max": 2000,
+      "step": 40,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_height_desktop",
+      "label": "Card height (desktop)",
+      "min": 320,
+      "max": 820,
+      "step": 10,
+      "unit": "px",
+      "default": 540
+    },
+    {
+      "type": "range",
+      "id": "card_height_mobile",
+      "label": "Card height (mobile)",
+      "min": 280,
+      "max": 640,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_padding_desktop",
+      "label": "Card inner padding (desktop)",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "card_padding_mobile",
+      "label": "Card inner padding (mobile)",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Section accessibility label",
+      "default": "Featured collections"
+    },
+    {
+      "type": "header",
+      "content": "Typography & colors"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 44,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size_desktop",
+      "label": "Subtitle size (desktop)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Card text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_color",
+      "label": "Button background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Button text color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Gradient overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_x_desktop",
+      "label": "Horizontal padding (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Horizontal padding (mobile)",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Collection card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "IMPRESSIONS"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Designer inspired perfumes"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button text",
+          "default": "SHOP IMPRESSIONS"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Collection link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wit Dual Cards",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "heading": "IMPRESSIONS",
+            "subtitle": "Designer inspired perfumes",
+            "button_label": "SHOP IMPRESSIONS",
+            "link": "/collections/impressions"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "heading": "ORIGINALS",
+            "subtitle": "Exclusive Dossier perfumes",
+            "button_label": "SHOP ORIGINALS",
+            "link": "/collections/originals"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

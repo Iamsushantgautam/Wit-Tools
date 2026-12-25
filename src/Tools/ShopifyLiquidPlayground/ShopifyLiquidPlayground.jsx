@@ -969,7 +969,7 @@ export default function ShopifyLiquidPlayground() {
             onClick={handleBack}
             title={
               isFullscreenRoot
-                ? 'Locked in full screen — click Unlock or press Esc to exit'
+                ? 'Locked in full screen. Click Unlock or press Esc to exit'
                 : 'Go back'
             }
             aria-label="Go back"
@@ -1168,7 +1168,7 @@ export default function ShopifyLiquidPlayground() {
             }}
             title={
               isFullscreenRoot
-                ? 'Full screen locked — click here or press Esc to unlock'
+                ? 'Full screen locked. Click here or press Esc to unlock'
                 : 'Lock full screen edit mode (unlock only by click or Esc)'
             }
             aria-label="Toggle locked full screen edit mode"
@@ -1294,7 +1294,7 @@ export default function ShopifyLiquidPlayground() {
                   }}
                   title={
                     isFullscreenEditor
-                      ? 'Editor locked in full screen — click here or press Esc to unlock'
+                      ? 'Editor locked in full screen. Click here or press Esc to unlock'
                       : 'Expand editor to full screen (unlock only by click or Esc)'
                   }
                   aria-label="Toggle fullscreen editor"
@@ -1555,7 +1555,7 @@ export default function ShopifyLiquidPlayground() {
             <div className="slp-stale-banner" role="status">
               <AlertTriangle size={14} />
               <span>
-                Render error detected — preserving last valid preview. Check the Errors panel below.
+                Render error detected. Preserving last valid preview; check the Errors panel below.
               </span>
             </div>
           )}

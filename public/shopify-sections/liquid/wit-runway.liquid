@@ -1,0 +1,3815 @@
+{%- comment -%}
+  Wit Runway — Interactive "Try the Look" Editorial Lookbook & Shop-the-Look Section
+  Prefix: wit-runway-
+  Zero external dependencies. Native Shopify /cart/add.js integration.
+  Fully portable single-file Online Store 2.0 section.
+{%- endcomment -%}
+
+{%- liquid
+  assign wr_id = 'wit-runway-' | append: section.id
+  assign wr_blocks = section.blocks
+  assign wr_count = wr_blocks.size
+  assign wr_speed_ms = section.settings.autoplay_speed | times: 1000
+  assign wr_panel_layout = section.settings.panel_layout
+  assign wr_add_style = section.settings.add_button_style
+-%}
+
+{%- style -%}
+  #{{ wr_id }} {
+    --wr-c-stage: {{ section.settings.stage_bg }};
+    --wr-c-panel: {{ section.settings.panel_bg }};
+    --wr-c-card: {{ section.settings.card_bg }};
+    --wr-c-text: {{ section.settings.text_color }};
+    --wr-c-muted: {{ section.settings.muted_color }};
+    --wr-c-accent: {{ section.settings.accent_color }};
+    --wr-c-on-accent: {{ section.settings.on_accent_color }};
+    --wr-c-line: {{ section.settings.line_color }};
+    --wr-panel-w: {{ section.settings.panel_width }}px;
+    --wr-h-d: {{ section.settings.heading_size_desktop }}px;
+    --wr-h-m: {{ section.settings.heading_size_mobile }}px;
+    --wr-radius: {{ section.settings.corner_radius }}px;
+    --wr-btn-radius: {{ section.settings.btn_radius }}px;
+    --wr-speed: {{ section.settings.autoplay_speed }}s;
+    --wr-bar-r: 20px;
+    --wr-panel-pad: 32px;
+    --wr-thumb: 86px;
+    --wr-model-h: 540px;
+    --wr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --wr-ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+    --wr-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --wr-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --wr-ax: 50%;
+    --wr-hx: 50%;
+    --wr-hy: 30px;
+    --wr-fs: 1;
+
+    display: block;
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: var(--wr-c-text);
+    background: var(--wr-c-panel);
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  #{{ wr_id }} *,
+  #{{ wr_id }} *::before,
+  #{{ wr_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ wr_id }} .wr__frame {
+    height: var(--wr-frame-h, 100svh);
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #{{ wr_id }} .wr__grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--wr-panel-w);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* ---- Left Stage ---- */
+  #{{ wr_id }} .wr__left {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--wr-c-stage);
+    overflow: hidden;
+  }
+
+  #{{ wr_id }} .wr__head {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 24px 48px 0;
+  }
+
+  #{{ wr_id }} .wr__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    max-width: 560px;
+  }
+
+  #{{ wr_id }} .wr__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--wr-c-muted);
+  }
+
+  #{{ wr_id }} .wr__eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    flex: 0 0 auto;
+    background: var(--wr-c-accent);
+  }
+
+  #{{ wr_id }} .wr__title {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: var(--wr-h-d);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--wr-c-muted);
+    max-width: 44ch;
+  }
+
+  #{{ wr_id }} .wr__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #{{ wr_id }} .wr__count {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--wr-c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #{{ wr_id }} .wr__count b {
+    font-weight: 600;
+    color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--wr-c-text);
+    white-space: nowrap;
+  }
+
+  #{{ wr_id }} .wr__chip-line {
+    width: 24px;
+    height: 1px;
+    background: var(--wr-c-accent);
+  }
+
+  #{{ wr_id }} .wr__chip-name {
+    font-style: italic;
+    transition: opacity 0.3s ease, transform 0.55s var(--wr-ease);
+  }
+
+  /* ---- Runway Stage & Models ---- */
+  #{{ wr_id }} .wr__stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    outline: none;
+    overflow: hidden;
+  }
+
+  #{{ wr_id }} .wr__stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--wr-c-accent);
+  }
+
+  #{{ wr_id }}.is-dragging .wr__stage {
+    cursor: grabbing;
+  }
+
+  #{{ wr_id }} .wr__floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36%;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--wr-c-text) 6%, transparent),
+      color-mix(in srgb, var(--wr-c-text) 2%, transparent) 55%,
+      transparent
+    );
+  }
+
+  #{{ wr_id }} .wr__spot {
+    position: absolute;
+    left: var(--wr-ax);
+    bottom: -14%;
+    width: min(60%, 640px);
+    aspect-ratio: 2.4;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.2) 55%, transparent);
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    animation: wrBreathe-{{ section.id }} 9s ease-in-out infinite;
+  }
+
+  #{{ wr_id }} .wr__actors,
+  #{{ wr_id }} .wr__heroes {
+    position: absolute;
+    inset: 0;
+  }
+
+  #{{ wr_id }} .wr__heroes {
+    pointer-events: none;
+    z-index: 1500;
+  }
+
+  #{{ wr_id }} .wr__model {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity;
+    opacity: 0;
+  }
+
+  #{{ wr_id }} .wr__figure {
+    position: relative;
+    height: var(--wr-model-h);
+    aspect-ratio: var(--wr-ar, 0.5625);
+  }
+
+  #{{ wr_id }} .wr__art {
+    position: absolute;
+    inset: 0;
+  }
+
+  #{{ wr_id }} .wr__art > img,
+  #{{ wr_id }} .wr__art > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: var(--wr-radius);
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  #{{ wr_id }} .wr__art.is-contain > img {
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+
+  #{{ wr_id }} .wr__art > svg {
+    background: linear-gradient(160deg, #e7e5e1 0%, #d4d1cb 100%);
+    fill: rgba(21, 20, 19, 0.25);
+  }
+
+  #{{ wr_id }} .wr__shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 5.5%;
+    width: 86%;
+    height: 4.5%;
+    max-height: 22px;
+    min-height: 8px;
+    transform: translate(-50%, 50%);
+    background: radial-gradient(closest-side, rgba(20, 16, 12, 0.34), rgba(20, 16, 12, 0.14) 48%, rgba(20, 16, 12, 0.04) 76%, transparent);
+    filter: blur(4px);
+    pointer-events: none;
+  }
+
+  #{{ wr_id }} .wr__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    border-radius: var(--wr-radius);
+  }
+
+  #{{ wr_id }} .wr__hit:focus-visible {
+    outline: 2px solid var(--wr-c-accent);
+    outline-offset: 4px;
+  }
+
+  #{{ wr_id }} .wr__hero {
+    position: absolute;
+    left: var(--wr-hx);
+    bottom: var(--wr-hy);
+    transform: translateX(-50%) scale(var(--wr-fs));
+    transform-origin: 50% 100%;
+  }
+
+  #{{ wr_id }} .wr__morph {
+    position: relative;
+    transform-origin: 50% 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.55s var(--wr-ease), transform 0.65s var(--wr-ease), filter 0.55s var(--wr-ease), visibility 0s linear 0.55s;
+  }
+
+  #{{ wr_id }}:not(.wr--morph) .wr__morph {
+    transition: none;
+  }
+
+  #{{ wr_id }}.wr--still:not(.wr--morph) .wr__hero.is-on .wr__morph,
+  #{{ wr_id }}.wr--morph .wr__hero.is-on .wr__morph {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  #{{ wr_id }} .wr__zoom {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    border-radius: var(--wr-radius);
+  }
+
+  #{{ wr_id }} .wr__zoom:focus-visible {
+    outline: 2px solid var(--wr-c-accent);
+    outline-offset: 4px;
+  }
+
+  /* ---- Interactive Pins ---- */
+  #{{ wr_id }} .wr__pins {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  }
+
+  #{{ wr_id }} .wr__hero.is-on .wr__pins,
+  #{{ wr_id }}.wr--design .wr__hero.is-on .wr__pins {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s ease 0.25s, visibility 0s;
+  }
+
+  #{{ wr_id }}.wr--popup:not(.wr--design) .wr__hero .wr__pins {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__pin {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  #{{ wr_id }} .wr__pin-dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #151413;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.45s var(--wr-ease-spring), background 0.25s ease, color 0.25s ease;
+  }
+
+  #{{ wr_id }} .wr__pin-dot::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    animation: wrRing-{{ section.id }} 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+
+  #{{ wr_id }} .wr__pin:hover .wr__pin-dot,
+  #{{ wr_id }} .wr__pin.is-hot .wr__pin-dot {
+    transform: scale(1.28);
+    background: var(--wr-c-accent);
+    color: var(--wr-c-on-accent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--wr-c-accent) 20%, transparent), 0 8px 20px -6px rgba(0, 0, 0, 0.4);
+  }
+
+  #{{ wr_id }} .wr__pin::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% - 6px);
+    top: 50%;
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: #151413;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-8px, -50%) scale(0.96);
+    transform-origin: 0 50%;
+    transition: opacity 0.3s ease, transform 0.5s var(--wr-ease);
+  }
+
+  #{{ wr_id }} .wr__pin.is-hot::after,
+  #{{ wr_id }} .wr__pin:focus-visible::after,
+  #{{ wr_id }}.wr--design .wr__hero.is-on .wr__pin::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  @media (hover: hover) {
+    #{{ wr_id }} .wr__pin:hover::after {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+
+  #{{ wr_id }}.wr--no-pin-labels .wr__pin::after {
+    display: none !important;
+  }
+
+  #{{ wr_id }} .wr__sweep {
+    position: absolute;
+    inset: 0;
+    z-index: 1550;
+    pointer-events: none;
+    overflow: hidden;
+    mix-blend-mode: soft-light;
+  }
+
+  #{{ wr_id }} .wr__sweep::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.25) 42%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.25) 58%, transparent);
+    transform: translateX(-130%) skewX(-12deg);
+    opacity: 0;
+  }
+
+  #{{ wr_id }} .wr__stage.is-sweep .wr__sweep::before {
+    animation: wrSweep-{{ section.id }} 1.4s var(--wr-ease-silk);
+  }
+
+  /* ---- Custom Drag / View Cursor ---- */
+  #{{ wr_id }} .wr__cursor {
+    display: none;
+  }
+
+  #{{ wr_id }}.wr--cursor .wr__stage,
+  #{{ wr_id }}.wr--cursor .wr__stage * {
+    cursor: none;
+  }
+
+  #{{ wr_id }}.wr--cursor .wr__cursor {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1700;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  #{{ wr_id }} .wr__cursor-in {
+    position: absolute;
+    left: -40px;
+    top: -40px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--wr-c-text);
+    border: 1px solid color-mix(in srgb, var(--wr-c-text) 28%, transparent);
+    background: color-mix(in srgb, var(--wr-c-stage) 42%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: scale(0.3);
+    transition: transform 0.55s var(--wr-ease), opacity 0.3s ease, background 0.3s ease, color 0.3s ease;
+  }
+
+  #{{ wr_id }} .wr__cursor-in > * {
+    grid-area: 1 / 1;
+  }
+
+  #{{ wr_id }} .wr__cursor-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #{{ wr_id }} .wr__cursor-view,
+  #{{ wr_id }} .wr__cursor.is-view .wr__cursor-drag {
+    opacity: 0;
+  }
+
+  #{{ wr_id }} .wr__cursor.is-view .wr__cursor-view {
+    opacity: 1;
+  }
+
+  #{{ wr_id }} .wr__cursor.is-on .wr__cursor-in {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  #{{ wr_id }} .wr__cursor.is-on.is-link .wr__cursor-in {
+    transform: scale(0.22);
+    background: var(--wr-c-accent);
+    border-color: transparent;
+  }
+
+  #{{ wr_id }} .wr__cursor.is-link .wr__cursor-label {
+    opacity: 0;
+  }
+
+  #{{ wr_id }}.is-dragging .wr__cursor.is-on .wr__cursor-in {
+    transform: scale(0.76);
+    background: var(--wr-c-accent);
+    border-color: var(--wr-c-accent);
+    color: var(--wr-c-on-accent);
+  }
+
+  /* ---- Bottom Controls Bar ---- */
+  #{{ wr_id }} .wr__controls {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 40px 28px;
+  }
+
+  #{{ wr_id }} .wr__icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--wr-c-text);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  #{{ wr_id }} .wr__icon::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: transform 0.6s var(--wr-ease), opacity 0.35s ease;
+  }
+
+  #{{ wr_id }} .wr__icon:hover::before {
+    opacity: 0.24;
+    transform: scale(1);
+  }
+
+  #{{ wr_id }} .wr__icon svg {
+    transition: transform 0.45s var(--wr-ease-spring);
+  }
+
+  #{{ wr_id }} [data-wr-prev]:hover svg {
+    transform: translateX(-4px);
+  }
+
+  #{{ wr_id }} [data-wr-next]:hover svg {
+    transform: translateX(4px);
+  }
+
+  #{{ wr_id }} .wr__icon:focus-visible,
+  #{{ wr_id }} .wr__tick:focus-visible,
+  #{{ wr_id }} .wr__add:focus-visible,
+  #{{ wr_id }} .wr__cta:focus-visible,
+  #{{ wr_id }} .wr__confirm:focus-visible {
+    outline: 2px solid var(--wr-c-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  #{{ wr_id }} .wr__ticks {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  #{{ wr_id }} .wr__tick {
+    flex: 0 1 40px;
+    min-width: 14px;
+    height: 44px;
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    color: var(--wr-c-muted);
+    text-align: left;
+    font: inherit;
+    transition: flex-basis 0.75s var(--wr-ease), color 0.3s ease;
+  }
+
+  #{{ wr_id }} .wr__tick[aria-current="true"] {
+    flex: 0 0 180px;
+    color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__tick-bar {
+    position: relative;
+    display: block;
+    height: 2px;
+    width: 100%;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--wr-c-text) 14%, transparent);
+  }
+
+  #{{ wr_id }} .wr__tick-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--wr-c-text);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.8s var(--wr-ease), opacity 0.35s ease;
+  }
+
+  #{{ wr_id }} .wr__tick.is-past .wr__tick-bar::after {
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+
+  #{{ wr_id }} .wr__tick[aria-current="true"] .wr__tick-bar::after {
+    transform: scaleX(1);
+    background: var(--wr-c-accent);
+    opacity: 1;
+  }
+
+  #{{ wr_id }}.is-playing .wr__tick[aria-current="true"] .wr__tick-bar::after {
+    transform: scaleX(0);
+  }
+
+  #{{ wr_id }}.is-playing .wr__tick[aria-current="true"].is-run .wr__tick-bar::after {
+    animation: wrFill-{{ section.id }} var(--wr-speed) linear forwards;
+  }
+
+  #{{ wr_id }} .wr__tick-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #{{ wr_id }} .wr__tick-name {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__tick[aria-current="true"] .wr__tick-name {
+    display: inline;
+  }
+
+  #{{ wr_id }} .wr__auto .wr__i-pause,
+  #{{ wr_id }}.is-playing .wr__auto .wr__i-play {
+    display: none;
+  }
+
+  #{{ wr_id }}.is-playing .wr__auto .wr__i-pause {
+    display: block;
+  }
+
+  /* ---- Look Lightbox Popup ---- */
+  #{{ wr_id }} .wr__lb {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 0.7s;
+  }
+
+  #{{ wr_id }}.wr--zoom .wr__lb {
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  #{{ wr_id }} .wr__lb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--wr-c-stage);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  #{{ wr_id }}.wr--zoom .wr__lb::before {
+    opacity: 1;
+  }
+
+  #{{ wr_id }}.wr--zoom .wr__actors,
+  #{{ wr_id }}.wr--zoom .wr__heroes,
+  #{{ wr_id }}.wr--zoom .wr__head,
+  #{{ wr_id }}.wr--zoom .wr__controls {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  #{{ wr_id }} .wr__lb-stage {
+    position: absolute;
+    inset: 84px 48px 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: zoom-out;
+  }
+
+  #{{ wr_id }} .wr__lb-model {
+    position: relative;
+    flex: 0 0 auto;
+    cursor: default;
+    transition: transform 0.75s var(--wr-ease);
+  }
+
+  #{{ wr_id }}.wr--zoom .wr__lb .wr__pins {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none;
+  }
+
+  #{{ wr_id }}.wr--zoom .wr__lb .wr__pin-dot {
+    animation: wrPinIn-{{ section.id }} 0.75s var(--wr-ease-spring) backwards;
+    animation-delay: calc(var(--pi, 1) * 90ms + 0.35s);
+  }
+
+  #{{ wr_id }} .wr__lb-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px 32px 0 48px;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.3s ease, transform 0.45s var(--wr-ease);
+  }
+
+  #{{ wr_id }}.wr--zoom .wr__lb-top {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.25s;
+  }
+
+  #{{ wr_id }} .wr__lb-cap {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #{{ wr_id }} .wr__lb-kicker {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--wr-c-muted);
+  }
+
+  #{{ wr_id }} .wr__lb-name {
+    font-size: 20px;
+    line-height: 1.15;
+    color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__lb-close {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--wr-c-text) 22%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--wr-c-panel) 65%, transparent);
+    color: var(--wr-c-text);
+    cursor: pointer;
+    transition: transform 0.45s var(--wr-ease), border-color 0.25s ease;
+  }
+
+  #{{ wr_id }} .wr__lb-close:hover {
+    transform: rotate(90deg);
+    border-color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__lb-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    margin: 0;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--wr-c-muted);
+    pointer-events: none;
+  }
+
+  /* ---- Right Product Panel ---- */
+  #{{ wr_id }} .wr__panel {
+    position: relative;
+    background: var(--wr-c-panel);
+    min-width: 0;
+    border-left: 1px solid var(--wr-c-line);
+  }
+
+  #{{ wr_id }} .wr__panel-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #{{ wr_id }} .wr__panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 40px var(--wr-panel-pad) 16px;
+  }
+
+  #{{ wr_id }} .wr__panel-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.1;
+    color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--wr-c-muted);
+    white-space: nowrap;
+  }
+
+  #{{ wr_id }} .wr__look-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  #{{ wr_id }} .wr__look-panel[hidden] {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__items {
+    list-style: none;
+    margin: 0;
+    padding: 6px var(--wr-panel-pad) 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  #{{ wr_id }}.wr--cards .wr__items {
+    gap: 12px;
+    padding-top: 10px;
+  }
+
+  #{{ wr_id }} .wr__item {
+    position: relative;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: var(--wr-thumb) minmax(0, 1fr) 44px;
+    column-gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.55s var(--wr-ease);
+  }
+
+  #{{ wr_id }}.wr--list.has-dividers .wr__item {
+    border-top: 1px solid var(--wr-c-line);
+  }
+
+  #{{ wr_id }}.wr--list.has-dividers .wr__item:last-child {
+    border-bottom: 1px solid var(--wr-c-line);
+  }
+
+  #{{ wr_id }}.wr--list .wr__item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--wr-c-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.75s var(--wr-ease);
+    pointer-events: none;
+  }
+
+  #{{ wr_id }}.wr--list .wr__item.is-hot::after,
+  #{{ wr_id }}.wr--list .wr__item:hover::after {
+    transform: scaleX(1);
+  }
+
+  #{{ wr_id }}.wr--cards .wr__item {
+    padding: 12px;
+    background: var(--wr-c-card);
+    border: 1px solid transparent;
+    border-radius: var(--wr-radius);
+  }
+
+  #{{ wr_id }}.wr--cards .wr__item.is-hot,
+  #{{ wr_id }}.wr--cards .wr__item:hover {
+    border-color: var(--wr-c-accent);
+    transform: translateY(-2px);
+  }
+
+  #{{ wr_id }} .wr__look-panel.is-in .wr__item {
+    animation: wrItemIn-{{ section.id }} 0.85s var(--wr-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 75ms + 100ms);
+  }
+
+  #{{ wr_id }} .wr__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--wr-radius);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--wr-c-text) 5%, var(--wr-c-panel));
+  }
+
+  #{{ wr_id }} .wr__media img,
+  #{{ wr_id }} .wr__media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 1s var(--wr-ease);
+  }
+
+  #{{ wr_id }} .wr__item:hover .wr__media img {
+    transform: scale(1.06);
+  }
+
+  #{{ wr_id }} .wr__num {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #151413;
+    font-size: 10px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.4s var(--wr-ease-spring);
+  }
+
+  #{{ wr_id }} .wr__item.is-hot .wr__num,
+  #{{ wr_id }} .wr__item:hover .wr__num {
+    background: var(--wr-c-accent);
+    color: var(--wr-c-on-accent);
+    transform: scale(1.12);
+  }
+
+  #{{ wr_id }} .wr__tag {
+    position: absolute;
+    top: 10px;
+    left: 6px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transform-origin: 10px 0;
+    pointer-events: none;
+  }
+
+  #{{ wr_id }} .wr__tag::before {
+    content: "";
+    margin-left: 10px;
+    width: 1px;
+    height: 10px;
+    background: color-mix(in srgb, var(--wr-c-text) 50%, transparent);
+  }
+
+  #{{ wr_id }} .wr__tag-text {
+    background: var(--wr-c-text);
+    color: var(--wr-c-panel);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  #{{ wr_id }} .wr__item:hover .wr__tag {
+    animation: wrSwing-{{ section.id }} 1.2s ease;
+  }
+
+  #{{ wr_id }} .wr__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  #{{ wr_id }} .wr__type {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wr-c-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #{{ wr_id }} .wr__name {
+    font-size: 13px;
+    line-height: 1.3;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    align-self: flex-start;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.55s var(--wr-ease);
+  }
+
+  #{{ wr_id }} .wr__name:hover {
+    background-size: 100% 1px;
+  }
+
+  #{{ wr_id }} .wr__price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12px;
+  }
+
+  #{{ wr_id }} .wr__price s {
+    font-size: 0.88em;
+    color: var(--wr-c-muted);
+  }
+
+  #{{ wr_id }} .wr__add {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--wr-c-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    align-self: center;
+    border-radius: 50%;
+    transition: transform 0.35s var(--wr-ease), background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  #{{ wr_id }}.wr--add-outline .wr__add {
+    border: 1px solid color-mix(in srgb, var(--wr-c-text) 24%, transparent);
+  }
+
+  #{{ wr_id }}.wr--add-outline .wr__add:hover:not(:disabled) {
+    border-color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }}.wr--add-filled .wr__add {
+    background: var(--wr-c-accent);
+    color: var(--wr-c-on-accent);
+  }
+
+  #{{ wr_id }} .wr__add > svg {
+    grid-area: 1 / 1;
+    transition: transform 0.45s var(--wr-ease-spring), opacity 0.2s ease;
+  }
+
+  #{{ wr_id }} .wr__add:hover:not(:disabled) .wr__i-plus {
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  #{{ wr_id }} .wr__add .wr__i-check,
+  #{{ wr_id }} .wr__add .wr__i-spin {
+    opacity: 0;
+  }
+
+  #{{ wr_id }} .wr__item.is-picking .wr__i-plus {
+    transform: rotate(45deg);
+  }
+
+  #{{ wr_id }} .wr__item.is-loading .wr__i-plus,
+  #{{ wr_id }} .wr__item.is-added .wr__i-plus {
+    opacity: 0;
+  }
+
+  #{{ wr_id }} .wr__item.is-loading .wr__i-spin {
+    opacity: 1;
+    animation: wrSpin-{{ section.id }} 0.8s linear infinite;
+  }
+
+  #{{ wr_id }} .wr__item.is-added .wr__i-check {
+    opacity: 1;
+    color: var(--wr-c-accent);
+  }
+
+  #{{ wr_id }}.wr--add-filled .wr__item.is-added .wr__i-check {
+    color: var(--wr-c-on-accent);
+  }
+
+  #{{ wr_id }} .wr__add:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* ---- Inline Variant Picker ---- */
+  #{{ wr_id }} .wr__picker {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 14px;
+  }
+
+  #{{ wr_id }} .wr__picker[hidden] {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__picker-head {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__opt {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  #{{ wr_id }} .wr__opt-name {
+    padding: 0;
+    margin: 0 0 8px;
+    font-size: 11px;
+    color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__opt-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #{{ wr_id }} .wr__pill {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+
+  #{{ wr_id }} .wr__pill input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  #{{ wr_id }} .wr__pill-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--wr-c-line);
+    background: transparent;
+    color: var(--wr-c-text);
+    font-size: 11px;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #{{ wr_id }} .wr__pill input:checked + .wr__pill-label {
+    background: var(--wr-c-text);
+    color: var(--wr-c-panel);
+    border-color: var(--wr-c-text);
+  }
+
+  #{{ wr_id }} .wr__pill input:focus-visible + .wr__pill-label {
+    outline: 2px solid var(--wr-c-accent);
+    outline-offset: 2px;
+  }
+
+  #{{ wr_id }} .wr__pill.is-unavailable .wr__pill-label {
+    color: var(--wr-c-muted);
+    background-image: linear-gradient(to top left, transparent calc(50% - 0.5px), currentColor calc(50% - 0.5px), currentColor calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+
+  #{{ wr_id }} .wr__confirm {
+    position: relative;
+    overflow: hidden;
+    min-height: 46px;
+    border: 0;
+    border-radius: var(--wr-btn-radius);
+    background: var(--wr-c-accent);
+    color: var(--wr-c-on-accent);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  #{{ wr_id }} .wr__confirm:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---- Bundle Footer & CTA ---- */
+  #{{ wr_id }} .wr__bundle {
+    padding: 18px var(--wr-panel-pad) 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--wr-c-panel);
+    border-top: 1px solid var(--wr-c-line);
+  }
+
+  #{{ wr_id }} .wr__bundle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  #{{ wr_id }} .wr__bundle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  #{{ wr_id }} .wr__bundle-title {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  #{{ wr_id }} .wr__bundle-note {
+    font-size: 11px;
+    color: var(--wr-c-muted);
+  }
+
+  #{{ wr_id }} .wr__bundle-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  #{{ wr_id }} .wr__bundle-price s {
+    font-size: 12px;
+    color: var(--wr-c-muted);
+  }
+
+  #{{ wr_id }} .wr__bundle-price strong {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  #{{ wr_id }} .wr__cta {
+    position: relative;
+    overflow: hidden;
+    min-height: 52px;
+    width: 100%;
+    border: 0;
+    border-radius: var(--wr-btn-radius);
+    background: var(--wr-c-accent);
+    color: var(--wr-c-on-accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.45s var(--wr-ease), opacity 0.25s ease;
+  }
+
+  #{{ wr_id }} .wr__cta::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 55%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28) 50%, transparent);
+    transform: translateX(-140%) skewX(-18deg);
+    transition: transform 0.9s var(--wr-ease);
+    pointer-events: none;
+  }
+
+  #{{ wr_id }} .wr__cta:hover:not(:disabled)::before {
+    transform: translateX(260%) skewX(-18deg);
+  }
+
+  #{{ wr_id }} .wr__cta:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  #{{ wr_id }} .wr__cta .wr__i-spin {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__cta.is-loading .wr__i-spin {
+    display: block;
+    animation: wrSpin-{{ section.id }} 0.8s linear infinite;
+  }
+
+  #{{ wr_id }} .wr__cta.is-loading .wr__i-arrow {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__cta-done,
+  #{{ wr_id }} .wr__cta-m {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__look-panel.is-complete .wr__cta-add,
+  #{{ wr_id }} .wr__look-panel.is-complete .wr__cta-m {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__look-panel.is-complete .wr__cta-done {
+    display: inline;
+  }
+
+  #{{ wr_id }} .wr__msg {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--wr-c-accent);
+  }
+
+  #{{ wr_id }} .wr__msg:empty {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__mhead {
+    display: none;
+  }
+
+  #{{ wr_id }} .wr__sr {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---- Mobile Layout ---- */
+  @media (max-width: 749px) {
+    #{{ wr_id }} {
+      --wr-panel-pad: 20px;
+      --wr-thumb: 62px;
+    }
+
+    #{{ wr_id }} .wr__frame {
+      height: auto;
+      min-height: var(--wr-frame-h, 100svh);
+    }
+
+    #{{ wr_id }} .wr__grid {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #{{ wr_id }} .wr__left {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding-bottom: var(--wr-bar-r);
+      z-index: 1;
+    }
+
+    #{{ wr_id }} .wr__stage {
+      min-height: 300px;
+    }
+
+    #{{ wr_id }} .wr__figure {
+      max-width: 72vw;
+    }
+
+    #{{ wr_id }} .wr__art > img {
+      object-position: top center;
+    }
+
+    #{{ wr_id }} .wr__head {
+      padding: 18px 20px 6px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    #{{ wr_id }} .wr__title {
+      font-size: min(var(--wr-h-m), 11vw);
+    }
+
+    #{{ wr_id }} .wr__meta {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #{{ wr_id }} .wr__controls {
+      display: none;
+    }
+
+    #{{ wr_id }} .wr__panel {
+      position: relative;
+      z-index: 2;
+      flex: 0 0 auto;
+      margin-top: calc(var(--wr-bar-r) * -1);
+      border-left: 0;
+      border-radius: var(--wr-bar-r) var(--wr-bar-r) 0 0;
+      box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.2);
+    }
+
+    #{{ wr_id }} .wr__panel-inner {
+      position: static;
+    }
+
+    #{{ wr_id }} .wr__panel-head {
+      display: none;
+    }
+
+    #{{ wr_id }} .wr__mhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px 4px;
+    }
+
+    #{{ wr_id }} .wr__mhead-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--wr-c-text);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    #{{ wr_id }} .wr__items,
+    #{{ wr_id }}.wr--cards .wr__items {
+      flex-direction: row;
+      flex: 0 0 auto;
+      gap: 12px;
+      padding: 10px 20px 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 20px;
+      scrollbar-width: none;
+    }
+
+    #{{ wr_id }} .wr__items::-webkit-scrollbar {
+      display: none;
+    }
+
+    #{{ wr_id }} .wr__item {
+      flex: 0 0 calc(100% - 56px);
+      scroll-snap-align: start;
+      padding: 8px 12px 8px 0;
+      column-gap: 12px;
+    }
+
+    #{{ wr_id }}.wr--list.has-dividers .wr__item,
+    #{{ wr_id }}.wr--list.has-dividers .wr__item:last-child {
+      border-top: 0;
+      border-bottom: 0;
+    }
+
+    #{{ wr_id }}.wr--list.has-dividers .wr__item:not(:last-child) {
+      border-right: 1px solid var(--wr-c-line);
+    }
+
+    #{{ wr_id }} .wr__bundle {
+      border-top: 0;
+      padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #{{ wr_id }} .wr__bundle-row,
+    #{{ wr_id }} .wr__cta-add,
+    #{{ wr_id }} .wr__cta .wr__i-arrow {
+      display: none;
+    }
+
+    #{{ wr_id }} .wr__cta-m {
+      display: inline;
+    }
+
+    #{{ wr_id }} .wr__lb {
+      bottom: var(--wr-bar-r);
+    }
+
+    #{{ wr_id }} .wr__lb-stage {
+      inset: 72px 16px 36px;
+    }
+
+    #{{ wr_id }} .wr__lb-top {
+      padding: 16px 12px 0 20px;
+    }
+  }
+
+  /* ---- Mobile Bottom-Sheet Picker Host (appended to <body>) ---- */
+  .wr-sheet-host-{{ section.id }} .wr__pick-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: rgba(12, 10, 8, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .wr-sheet-host-{{ section.id }}.is-open .wr__pick-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2147483001;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 14px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: {{ section.settings.panel_bg }};
+    color: {{ section.settings.text_color }};
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.35);
+    animation: wrSheetUp-{{ section.id }} 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker[hidden] {
+    display: none;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-head {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid {{ section.settings.line_color }};
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-thumb {
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: {{ section.settings.corner_radius }}px;
+    overflow: hidden;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-title {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-price {
+    font-size: 12px;
+    color: {{ section.settings.muted_color }};
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__picker-close {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__opt {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__opt-name {
+    margin: 0 0 8px;
+    font-size: 11px;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__opt-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__pill {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__pill input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__pill-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid {{ section.settings.line_color }};
+    font-size: 12px;
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__pill input:checked + .wr__pill-label {
+    background: {{ section.settings.text_color }};
+    color: {{ section.settings.panel_bg }};
+    border-color: {{ section.settings.text_color }};
+  }
+
+  .wr-sheet-host-{{ section.id }} .wr__confirm {
+    min-height: 50px;
+    border: 0;
+    border-radius: {{ section.settings.btn_radius }}px;
+    background: {{ section.settings.accent_color }};
+    color: {{ section.settings.on_accent_color }};
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* ---- Keyframes ---- */
+  @keyframes wrBreathe-{{ section.id }} {
+    0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+  }
+  @keyframes wrRing-{{ section.id }} {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+  @keyframes wrSweep-{{ section.id }} {
+    0% { transform: translateX(-130%) skewX(-12deg); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateX(330%) skewX(-12deg); opacity: 0; }
+  }
+  @keyframes wrPinIn-{{ section.id }} {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes wrFill-{{ section.id }} {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes wrItemIn-{{ section.id }} {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes wrSwing-{{ section.id }} {
+    0% { transform: rotate(-14deg); }
+    30% { transform: rotate(9deg); }
+    60% { transform: rotate(-5deg); }
+    100% { transform: rotate(0); }
+  }
+  @keyframes wrSpin-{{ section.id }} {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes wrSheetUp-{{ section.id }} {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ wr_id }} .wr__spot,
+    #{{ wr_id }} .wr__pin-dot::after,
+    #{{ wr_id }} .wr__look-panel.is-in .wr__item,
+    #{{ wr_id }} .wr__stage.is-sweep .wr__sweep::before {
+      animation: none !important;
+    }
+    #{{ wr_id }} .wr__tick,
+    #{{ wr_id }} .wr__cta,
+    #{{ wr_id }} .wr__morph,
+    #{{ wr_id }} .wr__lb-model {
+      transition: none !important;
+    }
+  }
+{%- endstyle -%}
+
+<wit-runway-section
+  id="{{ wr_id }}"
+  class="wr wr--{{ wr_panel_layout }} wr--add-{{ wr_add_style }}{% if section.settings.show_dividers %} has-dividers{% endif %}{% if section.settings.enable_popup %} wr--popup{% endif %}{% unless section.settings.show_pin_labels %} wr--no-pin-labels{% endunless %}"
+  data-section-id="{{ section.id }}"
+  data-style="{{ section.settings.desktop_style }}"
+  data-mstyle="{{ section.settings.mobile_style }}"
+  data-feel="{{ section.settings.feel }}"
+  data-blur="{{ section.settings.depth_blur }}"
+  data-mblur="{{ section.settings.motion_blur }}"
+  data-autoplay="{{ section.settings.enable_autoplay }}"
+  data-speed="{{ wr_speed_ms }}"
+  data-height-d="{{ section.settings.height_desktop }}"
+  data-vh-d="{{ section.settings.custom_vh_desktop }}"
+  data-height-m="{{ section.settings.height_mobile }}"
+  data-vh-m="{{ section.settings.custom_vh_mobile }}"
+  data-after-add="{{ section.settings.after_add }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}.js"
+>
+  <div class="wr__frame">
+    <div class="wr__grid">
+      <div class="wr__left">
+        <div class="wr__head">
+          <div class="wr__intro">
+            {%- if section.settings.eyebrow != blank -%}
+              <p class="wr__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if section.settings.heading != blank -%}
+              <h2 class="wr__title">{{ section.settings.heading | escape }}</h2>
+            {%- endif -%}
+            {%- if section.settings.subheading != blank -%}
+              <p class="wr__sub">{{ section.settings.subheading | escape }}</p>
+            {%- endif -%}
+          </div>
+          {%- if wr_count > 0 -%}
+            <div class="wr__meta">
+              <span class="wr__count"><b data-wr-idx>01</b> / {% if wr_count < 10 %}0{% endif %}{{ wr_count }}</span>
+              <span class="wr__chip">
+                <span class="wr__chip-line" aria-hidden="true"></span>
+                <span class="wr__chip-name" data-wr-chip>{{ wr_blocks.first.settings.look_name | default: 'Look 1' | escape }}</span>
+              </span>
+            </div>
+          {%- endif -%}
+          <span class="wr__sr" aria-live="polite" aria-atomic="true" data-wr-live></span>
+        </div>
+
+        <div
+          class="wr__stage"
+          data-wr-stage
+          tabindex="0"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="{{ section.settings.heading | default: 'Runway looks' | escape }}"
+        >
+          <div class="wr__floor" aria-hidden="true"></div>
+          <div class="wr__spot" aria-hidden="true"></div>
+
+          <div class="wr__actors" data-wr-actors>
+            {%- for block in wr_blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign img = b.model_image
+                assign ar = 0.5625
+                if img != blank and img.aspect_ratio != blank
+                  assign ar = img.aspect_ratio
+                endif
+                assign look_title = b.look_name | default: 'Look ' | append: forloop.index
+              -%}
+              <div class="wr__model" data-wr-model data-index="{{ forloop.index0 }}" aria-hidden="true">
+                <span class="wr__shadow" aria-hidden="true"></span>
+                <div class="wr__figure" style="--wr-ar: {{ ar }};">
+                  <div class="wr__art{% if section.settings.image_fit == 'contain' %} is-contain{% endif %}">
+                    {%- if img != blank -%}
+                      {{
+                        img
+                        | image_url: width: 1200
+                        | image_tag:
+                          widths: '360, 540, 720, 960, 1200',
+                          sizes: '(min-width: 1400px) 460px, (min-width: 750px) 380px, 280px',
+                          alt: look_title,
+                          loading: 'eager',
+                          decoding: 'async',
+                          draggable: false
+                      }}
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag }}
+                    {%- endif -%}
+                    <button type="button" class="wr__hit" data-wr-go="{{ forloop.index0 }}" aria-label="{{ look_title | escape }}" tabindex="-1"></button>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          <div class="wr__heroes" data-wr-heroes>
+            {%- for block in wr_blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign img = b.model_image
+                assign ar = 0.5625
+                if img != blank and img.aspect_ratio != blank
+                  assign ar = img.aspect_ratio
+                endif
+                assign look_title = b.look_name | default: 'Look ' | append: forloop.index
+              -%}
+              <div
+                class="wr__hero{% if forloop.first %} is-on{% endif %}"
+                data-wr-hero
+                data-index="{{ forloop.index0 }}"
+                data-block-id="{{ block.id }}"
+                data-name="{{ look_title | escape }}"
+                data-label="Look {{ forloop.index }}: {{ look_title | escape }}"
+                {{ block.shopify_attributes }}
+              >
+                <div class="wr__morph">
+                  <span class="wr__shadow" aria-hidden="true"></span>
+                  <div class="wr__figure" style="--wr-ar: {{ ar }};">
+                    <div class="wr__art{% if section.settings.image_fit == 'contain' %} is-contain{% endif %}">
+                      {%- if img != blank -%}
+                        {{
+                          img
+                          | image_url: width: 1200
+                          | image_tag:
+                            widths: '360, 540, 720, 960, 1200',
+                            sizes: '(min-width: 1400px) 520px, (min-width: 750px) 420px, 300px',
+                            alt: look_title,
+                            loading: 'eager',
+                            decoding: 'async',
+                            draggable: false
+                        }}
+                      {%- else -%}
+                        {{ 'image' | placeholder_svg_tag }}
+                      {%- endif -%}
+
+                      {%- if section.settings.enable_popup -%}
+                        <button type="button" class="wr__zoom" data-wr-zoom aria-label="View look: {{ look_title | escape }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"></button>
+                      {%- endif -%}
+
+                      {%- if section.settings.show_pins -%}
+                        <div class="wr__pins">
+                          {%- for slot in (1..6) -%}
+                            {%- liquid
+                              assign show_key = 'show_piece_' | append: slot
+                              assign p_key = 'product_' | append: slot
+                              assign px_key = 'pin_' | append: slot | append: '_x'
+                              assign py_key = 'pin_' | append: slot | append: '_y'
+                              assign prod = b[p_key]
+                              if b[show_key] == false or prod == blank
+                                continue
+                              endif
+                              assign tip = prod.title
+                            -%}
+                            <button
+                              type="button"
+                              class="wr__pin"
+                              data-wr-pin="{{ slot }}"
+                              data-tip="{{ tip | escape }}"
+                              style="left: {{ b[px_key] }}%; top: {{ b[py_key] }}%; --pi: {{ slot }};"
+                              aria-label="{{ slot }}: {{ tip | escape }}"
+                              tabindex="{% if forloop.parentloop.first %}0{% else %}-1{% endif %}"
+                            >
+                              <span class="wr__pin-dot" aria-hidden="true">{{ slot }}</span>
+                            </button>
+                          {%- endfor -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          <span class="wr__sweep" aria-hidden="true"></span>
+          <span class="wr__cursor" data-wr-cursor aria-hidden="true">
+            <span class="wr__cursor-in">
+              <span class="wr__cursor-label wr__cursor-drag">Drag</span>
+              <span class="wr__cursor-label wr__cursor-view">View</span>
+            </span>
+          </span>
+        </div>
+
+        {%- if wr_count > 1 -%}
+          <div class="wr__controls">
+            <button type="button" class="wr__icon" data-wr-prev aria-label="Previous look">
+              <svg width="24" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 7H1M7 1L1 7l6 6"/></svg>
+            </button>
+
+            <div class="wr__ticks">
+              {%- for block in wr_blocks -%}
+                {%- assign look_title = block.settings.look_name | default: 'Look ' | append: forloop.index -%}
+                <button
+                  type="button"
+                  class="wr__tick"
+                  data-wr-tick="{{ forloop.index0 }}"
+                  aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  aria-label="Look {{ forloop.index }}: {{ look_title | escape }}"
+                >
+                  <span class="wr__tick-bar" aria-hidden="true"></span>
+                  <span class="wr__tick-label" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}<span class="wr__tick-name">&nbsp;&nbsp;{{ look_title | escape }}</span></span>
+                </button>
+              {%- endfor -%}
+            </div>
+
+            <button type="button" class="wr__icon wr__auto" data-wr-auto aria-pressed="false" aria-label="Autoplay">
+              <svg class="wr__i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+              <svg class="wr__i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/></svg>
+            </button>
+
+            <button type="button" class="wr__icon" data-wr-next aria-label="Next look">
+              <svg width="24" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+            </button>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.enable_popup -%}
+          <div class="wr__lb" data-wr-lb role="region" aria-label="View look" aria-hidden="true">
+            <div class="wr__lb-stage" data-wr-lb-stage></div>
+            <div class="wr__lb-top">
+              <p class="wr__lb-cap">
+                <span class="wr__lb-kicker" data-wr-lb-kicker></span>
+                <span class="wr__lb-name" data-wr-lb-name></span>
+              </p>
+              <button type="button" class="wr__lb-close" data-wr-zoom-close aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+              </button>
+            </div>
+            <p class="wr__lb-hint">Tap a dot to highlight the piece</p>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <aside class="wr__panel" aria-label="{{ section.settings.panel_title | escape }}">
+        <div class="wr__panel-inner">
+          <div class="wr__panel-head">
+            <h3 class="wr__panel-title">{{ section.settings.panel_title | escape }}</h3>
+            <span class="wr__label" data-wr-pieces></span>
+          </div>
+
+          {%- for block in wr_blocks -%}
+            {%- liquid
+              assign b = block.settings
+              assign look_title = b.look_name | default: 'Look ' | append: forloop.index
+              assign piece_count = 0
+              assign total_cents = 0
+              for slot in (1..6)
+                assign show_key = 'show_piece_' | append: slot
+                assign p_key = 'product_' | append: slot
+                assign p_obj = b[p_key]
+                if b[show_key] != false and p_obj != blank
+                  assign piece_count = piece_count | plus: 1
+                  assign total_cents = total_cents | plus: p_obj.selected_or_first_available_variant.price
+                endif
+              endfor
+              assign discount_pct = b.bundle_discount_percent | default: 0
+              assign discount_factor = 100 | minus: discount_pct
+              assign discounted_cents = total_cents | times: discount_factor | divided_by: 100
+              assign show_count = piece_count
+              if show_count == 0
+                assign show_count = 0
+                for slot in (1..6)
+                  assign show_key = 'show_piece_' | append: slot
+                  if b[show_key] != false
+                    assign show_count = show_count | plus: 1
+                  endif
+                endfor
+              endif
+            -%}
+
+            <div class="wr__look-panel{% if forloop.first %} is-in{% endif %}" data-wr-panel="{{ forloop.index0 }}" {% unless forloop.first %}hidden{% endunless %}>
+              <div class="wr__mhead">
+                <span class="wr__mhead-title">{{ look_title | escape }}</span>
+                <span class="wr__label">{{ show_count }} {% if show_count == 1 %}piece{% else %}pieces{% endif %}</span>
+              </div>
+
+              <ul class="wr__items" role="list">
+                {%- for slot in (1..6) -%}
+                  {%- liquid
+                    assign show_key = 'show_piece_' | append: slot
+                    if b[show_key] == false
+                      continue
+                    endif
+                    assign p_key = 'product_' | append: slot
+                    assign t_key = 'tag_' | append: slot
+                    assign prod = b[p_key]
+                    assign tag_text = b[t_key] | strip
+                    assign picker_id = 'WrPicker-' | append: section.id | append: '-' | append: block.id | append: '-' | append: slot
+                  -%}
+
+                  {%- if prod != blank -%}
+                    {%- liquid
+                      assign first_var = prod.selected_or_first_available_variant
+                      assign has_only_default = prod.has_only_default_variant
+                    -%}
+                    <li
+                      class="wr__item{% unless prod.available %} is-soldout{% endunless %}"
+                      data-wr-card="{{ slot }}"
+                      style="--i: {{ slot }};"
+                      data-title="{{ prod.title | escape }}"
+                      {% if has_only_default %}data-variant-id="{{ first_var.id }}"{% endif %}
+                    >
+                      {%- if tag_text != blank -%}
+                        <span class="wr__tag" aria-hidden="true"><span class="wr__tag-text">{{ tag_text | escape }}</span></span>
+                      {%- endif -%}
+
+                      <a class="wr__media" href="{{ prod.url }}" tabindex="-1" aria-hidden="true">
+                        {%- if prod.featured_image != blank -%}
+                          {{
+                            prod.featured_image
+                            | image_url: width: 400
+                            | image_tag: widths: '180, 300, 400', sizes: '92px', alt: prod.title, loading: 'lazy', decoding: 'async'
+                          }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag }}
+                        {%- endif -%}
+                        <span class="wr__num">{{ slot }}</span>
+                      </a>
+
+                      <div class="wr__info">
+                        {%- if prod.vendor != blank -%}
+                          <span class="wr__type">{{ prod.vendor | escape }}</span>
+                        {%- endif -%}
+                        <a class="wr__name" href="{{ prod.url }}">{{ prod.title | escape }}</a>
+                        <span class="wr__price">
+                          <span>{{ first_var.price | money }}</span>
+                          {%- if first_var.compare_at_price > first_var.price -%}
+                            <s>{{ first_var.compare_at_price | money }}</s>
+                          {%- endif -%}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="wr__add"
+                        data-wr-add
+                        {% unless prod.available %}disabled{% endunless %}
+                        {% unless has_only_default %}aria-expanded="false" aria-controls="{{ picker_id }}"{% endunless %}
+                        aria-label="Add to bag: {{ prod.title | escape }}"
+                        data-added-label="Added to bag: {{ prod.title | escape }}"
+                      >
+                        <svg class="wr__i-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                        <svg class="wr__i-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
+                        <svg class="wr__i-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+                      </button>
+
+                      {%- unless has_only_default -%}
+                        <div class="wr__picker" id="{{ picker_id }}" data-wr-picker hidden>
+                          <div class="wr__picker-head">
+                            <span class="wr__picker-thumb" aria-hidden="true">
+                              {%- if prod.featured_image != blank -%}
+                                {{ prod.featured_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy' }}
+                              {%- endif -%}
+                            </span>
+                            <span class="wr__picker-meta">
+                              <span class="wr__picker-title">{{ prod.title | escape }}</span>
+                              <span class="wr__picker-price">{{ first_var.price | money }}</span>
+                            </span>
+                            <button type="button" class="wr__picker-close" data-wr-pick-close aria-label="Close">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                            </button>
+                          </div>
+
+                          {%- for option in prod.options_with_values -%}
+                            <fieldset class="wr__opt">
+                              <legend class="wr__opt-name">{{ option.name | escape }}</legend>
+                              <div class="wr__opt-values">
+                                {%- for value in option.values -%}
+                                  <label class="wr__pill">
+                                    <input
+                                      type="radio"
+                                      name="WrOpt-{{ section.id }}-{{ block.id }}-{{ slot }}-{{ option.position }}"
+                                      value="{{ value | escape }}"
+                                      data-wr-option="{{ forloop.parentloop.index0 }}"
+                                      {% if option.selected_value == value %}checked{% endif %}
+                                    >
+                                    <span class="wr__pill-label">{{ value | escape }}</span>
+                                  </label>
+                                {%- endfor -%}
+                              </div>
+                            </fieldset>
+                          {%- endfor -%}
+
+                          <button type="button" class="wr__confirm" data-wr-confirm>
+                            <span data-wr-confirm-label data-add="Add to bag">Add to bag</span>
+                          </button>
+
+                          <script type="application/json" data-wr-variants>
+                            [
+                              {%- for v in prod.variants -%}
+                                {"id":{{ v.id }},"a":{{ v.available }},"o":{{ v.options | json }}}{% unless forloop.last %},{% endunless %}
+                              {%- endfor -%}
+                            ]
+                          </script>
+                        </div>
+                      {%- endunless -%}
+                    </li>
+                  {%- elsif piece_count == 0 -%}
+                    <li class="wr__item" data-wr-card="{{ slot }}" data-placeholder style="--i: {{ slot }};">
+                      <span class="wr__media" aria-hidden="true">
+                        {{ 'product-' | append: slot | placeholder_svg_tag }}
+                        <span class="wr__num">{{ slot }}</span>
+                      </span>
+                      <div class="wr__info">
+                        <span class="wr__type">Select product</span>
+                        <span class="wr__name">Look piece {{ slot }}</span>
+                        <span class="wr__price"><span>$0.00</span></span>
+                      </div>
+                      <button type="button" class="wr__add" disabled aria-label="Placeholder piece">
+                        <svg class="wr__i-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                      </button>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+
+              {%- if section.settings.show_bundle_row -%}
+                <div class="wr__bundle">
+                  <p class="wr__msg" data-wr-msg role="status" aria-live="polite"></p>
+                  <div class="wr__bundle-row">
+                    <div class="wr__bundle-copy">
+                      <span class="wr__bundle-title">{{ section.settings.bundle_title | escape }}</span>
+                      {%- if discount_pct > 0 -%}
+                        <span class="wr__bundle-note">Bundle all {{ show_count }} and save {{ discount_pct }}%</span>
+                      {%- else -%}
+                        <span class="wr__bundle-note">All {{ show_count }} pieces from this look</span>
+                      {%- endif -%}
+                    </div>
+                    {%- if total_cents > 0 -%}
+                      <div class="wr__bundle-price">
+                        {%- if discount_pct > 0 -%}
+                          <s>{{ total_cents | money }}</s>
+                          <strong>{{ discounted_cents | money }}</strong>
+                        {%- else -%}
+                          <strong>{{ total_cents | money }}</strong>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                  <button type="button" class="wr__cta" data-wr-all {% if piece_count == 0 %}disabled{% endif %}>
+                    <span class="wr__cta-add">{{ section.settings.add_full_look_label | escape }}</span>
+                    <span class="wr__cta-m">{{ section.settings.add_full_look_label | escape }}{% if total_cents > 0 %} — {{ discounted_cents | money }}{% endif %}</span>
+                    <span class="wr__cta-done">{{ section.settings.added_full_look_label | escape }}</span>
+                    <svg class="wr__i-arrow" width="20" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+                    <svg class="wr__i-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+                  </button>
+                </div>
+              {%- endif -%}
+              <template data-wr-pieces-text>{{ show_count }} pieces</template>
+            </div>
+          {%- endfor -%}
+        </div>
+      </aside>
+    </div>
+  </div>
+</wit-runway-section>
+
+<script>
+  (function () {
+    'use strict';
+
+    if (customElements.get('wit-runway-section')) return;
+
+    var FEEL = { soft: [60, 0.05], balanced: [95, 0.04], snappy: [160, 0.03] };
+    var TAU = Math.PI * 2;
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    class WitRunwaySection extends HTMLElement {
+      connectedCallback() {
+        if (this._ready) return;
+        this._ready = true;
+
+        this.querySelectorAll('[data-wr-clone]').forEach(function (x) { x.remove(); });
+        this.stage = this.querySelector('[data-wr-stage]');
+        this.actorLayer = this.querySelector('[data-wr-actors]');
+        this.heroes = Array.from(this.querySelectorAll('[data-wr-hero]'));
+        this.base = Array.from(this.querySelectorAll('[data-wr-model]'));
+        this.n = this.heroes.length;
+        if (!this.n || !this.stage) return;
+
+        this.panels = Array.from(this.querySelectorAll('[data-wr-panel]'));
+        this.ticks = Array.from(this.querySelectorAll('[data-wr-tick]'));
+        this.piecesEl = this.querySelector('[data-wr-pieces]');
+        this.idxEl = this.querySelector('[data-wr-idx]');
+        this.chipEl = this.querySelector('[data-wr-chip]');
+        this.liveEl = this.querySelector('[data-wr-live]');
+        this.lb = this.querySelector('[data-wr-lb]');
+        this.lbStage = this.querySelector('[data-wr-lb-stage]');
+        this.reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.design = !!(window.Shopify && window.Shopify.designMode);
+        if (this.design) this.classList.add('wr--design');
+
+        var f = FEEL[this.dataset.feel] || FEEL.balanced;
+        this.K = f[0];
+        this.C = 2 * Math.sqrt(f[0]);
+        this.lag = f[1];
+        this.blurOn = this.dataset.blur === 'true';
+        this.motionBlur = this.dataset.mblur === 'true';
+        this.speed = parseInt(this.dataset.speed || '5000', 10);
+
+        this.N = this.n * Math.ceil(6 / this.n);
+        var els = [];
+        for (var a = 0; a < this.N; a++) {
+          var el = this.base[a % this.n];
+          if (a >= this.n) {
+            el = el.cloneNode(true);
+            el.setAttribute('data-wr-clone', '');
+            el.querySelectorAll('img').forEach(function (im) { im.setAttribute('loading', 'lazy'); });
+            this.actorLayer.appendChild(el);
+          }
+          els.push(el);
+        }
+
+        this.index = 0;
+        this.target = 0;
+        this.cur = 0;
+        this.vel = 0;
+        this.sim = els.map(function (node, idx) {
+          return {
+            el: node,
+            a: idx,
+            look: idx % this.n,
+            hit: node.querySelector('[data-wr-go]'),
+            x: idx,
+            v: 0,
+            g: idx,
+            prev: idx,
+            trip: false,
+            from: 0,
+            blur: -1,
+            w: 0
+          };
+        }, this);
+
+        this.step = this.step.bind(this);
+        this.measure();
+        this.bind();
+        this.initPickers();
+        this.setIndex(0, { silent: true });
+
+        var self = this;
+        this.io = new IntersectionObserver(function (entries) {
+          self.visible = entries[0].isIntersecting;
+          if (self.visible) self.kick();
+        }, { threshold: 0 });
+        this.io.observe(this);
+
+        if (this.dataset.autoplay === 'true' && this.n > 1 && !this.reduce && !this.design) {
+          this.play(true);
+        }
+      }
+
+      disconnectedCallback() {
+        cancelAnimationFrame(this.raf);
+        this.raf = null;
+        clearTimeout(this.autoTimer);
+        clearTimeout(this._zoomT);
+        if (this.ro) this.ro.disconnect();
+        if (this.io) this.io.disconnect();
+        if (this._cursor && this._cursor.raf) cancelAnimationFrame(this._cursor.raf);
+        if (this._host) {
+          var self = this;
+          this._host.querySelectorAll('[data-wr-picker]').forEach(function (pk) {
+            pk.hidden = true;
+            self.dock(pk);
+          });
+          this._host.remove();
+          this._host = null;
+        }
+        window.removeEventListener('resize', this._onResize);
+        document.removeEventListener('shopify:block:select', this._onBlockSelect);
+        document.removeEventListener('visibilitychange', this._onVis);
+        this._ready = false;
+      }
+
+      headerHeight() {
+        var h = 0;
+        var self = this;
+        document.querySelectorAll('.shopify-section-group-header-group, #shopify-section-header, #shopify-section-announcement-bar').forEach(function (el) {
+          if (el.contains(self)) return;
+          var cs = getComputedStyle(el);
+          if (cs.display !== 'none' && cs.position !== 'absolute') h += el.getBoundingClientRect().height;
+        });
+        return Math.round(h);
+      }
+
+      measure() {
+        var mobile = window.matchMedia('(max-width: 749px)').matches;
+        var style = mobile ? (this.dataset.mstyle || 'classic') : (this.dataset.style || 'ring');
+        this.mode = style === 'cinema' ? 'cinema' : (style === 'classic' ? 'classic' : 'ring');
+        this.mobile = mobile;
+        this.morph = this.mode === 'cinema';
+        this.classList.toggle('wr--morph', this.morph);
+
+        var vh = window.innerHeight;
+        var hMode = mobile ? this.dataset.heightM : this.dataset.heightD;
+        var customVh = Number(mobile ? this.dataset.vhM : this.dataset.vhD) || 100;
+        if (hMode === 'custom_vh') {
+          this.frameH = Math.round(vh * clamp(customVh, 50, 120) / 100);
+        } else if (hMode === 'fullscreen') {
+          this.frameH = vh;
+        } else {
+          this.frameH = Math.max(460, vh - this.headerHeight());
+        }
+        this.style.setProperty('--wr-frame-h', this.frameH + 'px');
+
+        var r = this.stage.getBoundingClientRect();
+        this.W = r.width || 600;
+        this.H = r.height || (mobile ? 320 : 480);
+        this.fs = this.mode === 'ring' ? (mobile ? 1.14 : 1.18) : (mobile ? 1.04 : 1.08);
+        var topPad = mobile ? 8 : 8;
+        var botPad = mobile ? 16 : 16;
+        var room = (this.H - botPad - topPad) / this.fs;
+        this.modelH = Math.max(160, Math.round(room));
+        this.stage.style.setProperty('--wr-model-h', this.modelH + 'px');
+        this.style.setProperty('--wr-fs', String(this.fs));
+
+        if (this.mode === 'classic') {
+          this.Cl = mobile
+            ? { ax: 0.34, ay: 14, sx: 0.3, sy: 18, sr: 0.78, ex: 0.55, d: 4 }
+            : { ax: 0.38, ay: 16, sx: 0.16, sy: 38, sr: 0.8, ex: 0.4, d: 5 };
+          this.unit = Math.max(90, this.W * this.Cl.sx * 1.5);
+          this.hx = this.W * this.Cl.ax;
+          this.hy = this.Cl.ay;
+        } else if (this.mode === 'ring') {
+          this.cx = this.W * 0.5;
+          this.R = this.W * (mobile ? 0.58 : 0.44);
+          this.P = this.W * (mobile ? 1.85 : 1.65);
+          this.floor = this.H - 12;
+          this.horizon = this.H * 0.4;
+          this.unit = Math.max(90, this.W * 0.3);
+          this.hx = this.cx;
+          this.hy = 12;
+        } else {
+          this.L = mobile
+            ? { ax: 0.72, g1: 0.34, r: 0.92, s0: 0.38, sr: 0.6, ay: 20, rise: 2 }
+            : { ax: 0.74, g1: 0.22, r: 0.86, s0: 0.32, sr: 0.62, ay: 30, rise: 3 };
+          this.unit = Math.max(80, this.W * this.L.g1);
+          this.hx = this.W * this.L.ax;
+          this.hy = this.L.ay;
+        }
+
+        this.stage.style.setProperty('--wr-hx', this.hx.toFixed(1) + 'px');
+        this.stage.style.setProperty('--wr-hy', this.hy + 'px');
+        this.style.setProperty('--wr-ax', ((this.hx / (this.W || 1)) * 100).toFixed(2) + '%');
+
+        this.sim.forEach(function (s) { s.w = s.el.offsetWidth || s.w; s.blur = -1; });
+        this.renderAll();
+        if (this.zoomed) this.layoutZoom();
+      }
+
+      wrapN(v) { return ((v % this.N) + this.N) % this.N; }
+      mod(i) { return ((i % this.n) + this.n) % this.n; }
+
+      put(s, x, bottom, sc, o, blur, z) {
+        var st = s.el.style;
+        st.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (-bottom).toFixed(2) + 'px,0) translateX(-50%) scale(' + sc.toFixed(4) + ')';
+        st.opacity = o.toFixed(3);
+        st.zIndex = String(z);
+        st.visibility = o < 0.01 ? 'hidden' : 'visible';
+        st.pointerEvents = o < 0.5 ? 'none' : '';
+        var bb = Math.round(blur * 10) / 10;
+        if (bb !== s.blur) {
+          st.filter = bb > 0.05 ? 'blur(' + bb + 'px)' : '';
+          s.blur = bb;
+        }
+      }
+
+      placeRing(s) {
+        var step = TAU / this.N;
+        var phi = ((s.a - this.cur) * step) % TAU;
+        if (phi > Math.PI) phi -= TAU;
+        if (phi < -Math.PI) phi += TAU;
+        var z = this.R * (1 - Math.cos(phi));
+        var sl = Math.abs(phi) / step;
+        var p = (this.P / (this.P + z)) * (1 + (this.fs - 1) * clamp(1 - sl, 0, 1));
+        var x = this.cx + this.R * Math.sin(phi) * (this.P / (this.P + z));
+        var feet = this.horizon + (this.floor - this.horizon) * (this.P / (this.P + z));
+        var blur = this.blurOn ? (sl <= 1 ? 1.6 * sl : Math.min(1.6 + (sl - 1) * 1.8, 5.5)) : 0;
+        var o = clamp((Math.cos(phi) + 0.55) / 0.3, 0, 1);
+        if (this.still && sl < 0.02) o = 0;
+        this.put(s, x, this.H - feet, p, o, blur, Math.round(p * 1000));
+      }
+
+      placeClassic(s) {
+        var C = this.Cl;
+        var k = s.x;
+        var e = -1;
+        if (s.trip) {
+          var goal = s.prev;
+          var fwd = goal > s.from;
+          var u = clamp(Math.abs(s.x - s.from) / (Math.abs(goal - s.from) || 1), 0, 1);
+          if (fwd) { if (u < 0.5) e = u * 2 * 1.4; else k = goal + (1 - u) * 2; }
+          else { if (u < 0.5) k = s.from + u * 2; else e = (1 - u) * 2 * 1.4; }
+        } else if (k < 0) e = Math.min(-k, 1.4);
+
+        var x, b, sc, o, blur = 0, z;
+        if (e >= 0) {
+          x = this.W * (C.ax - C.ex * e);
+          b = C.ay - 20 * e;
+          sc = 1 + 0.12 * e;
+          o = Math.max(0, 1 - e * 1.05);
+          if (this.blurOn) blur = 3.5 * Math.min(e, 1);
+          z = 1100;
+        } else {
+          x = this.W * (C.ax + C.sx * k);
+          b = C.ay + C.sy * k;
+          sc = Math.pow(C.sr, k);
+          o = k <= C.d - 1 ? 1 - 0.14 * k : Math.max(0, (1 - 0.14 * (C.d - 1)) * (C.d - k));
+          if (this.blurOn) blur = Math.min(k * 0.85, 3);
+          if (this.still && Math.abs(k) < 0.02) o = 0;
+          z = 1000 - Math.round(k * 10);
+        }
+        this.put(s, x, b, sc, o, blur, z);
+      }
+
+      placeLine(s) {
+        var L = this.L;
+        var k = clamp(s.x, -1.5, this.N);
+        var x, b, sc, o, blur = 0, z;
+        if (k >= 0) {
+          x = this.W * (L.ax - (L.g1 * (1 - Math.pow(L.r, k))) / (1 - L.r));
+          b = L.ay + L.rise * k;
+          sc = L.s0 + (1 - L.s0) * Math.pow(L.sr, k);
+          o = clamp((k - 0.12) / 0.55, 0, 1);
+          if (this.blurOn) blur = Math.min(k * 0.55, 2.2);
+          z = 1000 - Math.round(k * 10);
+        } else {
+          x = this.W * (L.ax + 0.3 * -k);
+          b = L.ay;
+          sc = 1;
+          o = 0;
+          z = 1;
+        }
+        if (this.motionBlur && !this.mobile) blur += Math.min(Math.abs(s.v) * 0.4, 2);
+        this.put(s, x, b, sc, o, blur, z);
+      }
+
+      renderAll() {
+        var self = this;
+        if (this.mode === 'ring') this.sim.forEach(function (s) { self.placeRing(s); });
+        else if (this.mode === 'classic') this.sim.forEach(function (s) { self.placeClassic(s); });
+        else this.sim.forEach(function (s) { self.placeLine(s); });
+      }
+
+      setStill(on) {
+        if (this.still === on) return;
+        this.still = on;
+        this.classList.toggle('wr--still', on);
+        if (!this.morph) this.renderAll();
+      }
+
+      kick() {
+        if (this.raf || this.visible === false) return;
+        this.last = 0;
+        this.raf = requestAnimationFrame(this.step);
+      }
+
+      step(t) {
+        var dt = this.last ? Math.min(0.034, (t - this.last) / 1000) : 1 / 60;
+        this.last = t;
+        var busy = false;
+        var K = this.K, C = this.C, sub = 3, h = dt / sub;
+
+        if (this.mode === 'ring') {
+          if (this.reduce) { this.cur = this.target; this.vel = 0; }
+          else {
+            for (var j = 0; j < sub; j++) {
+              var acc = -K * (this.cur - this.target) - C * this.vel;
+              this.vel += acc * h;
+              this.cur += this.vel * h;
+            }
+          }
+          if (Math.abs(this.cur - this.target) > 0.0005 || Math.abs(this.vel) > 0.0005) busy = true;
+          else { this.cur = this.target; this.vel = 0; }
+          this.renderAll();
+        } else {
+          for (var i = 0; i < this.sim.length; i++) {
+            var s = this.sim[i];
+            var goal = this.wrapN(s.a - this.target);
+            if (Math.abs(goal - s.prev) > this.N / 2) { s.trip = true; s.from = s.x; }
+            s.prev = goal;
+            if (this.reduce) {
+              s.x = s.g = goal; s.v = 0; s.trip = false;
+              if (this.mode === 'classic') this.placeClassic(s); else this.placeLine(s);
+              continue;
+            }
+            var tau = this.dragging ? 0.016 : (s.trip ? 0.1 : 0.03 + this.lag * Math.min(goal, 4));
+            s.g += (goal - s.g) * (1 - Math.exp(-dt / tau));
+            for (var q = 0; q < sub; q++) {
+              var a = -K * (s.x - s.g) - C * s.v;
+              s.v += a * h;
+              s.x += s.v * h;
+            }
+            if (s.trip && Math.abs(s.x - goal) < 0.02) s.trip = false;
+            if (Math.abs(s.x - goal) > 0.0006 || Math.abs(s.v) > 0.0006) busy = true;
+            else { s.x = s.g = goal; s.v = 0; s.trip = false; }
+            if (this.mode === 'classic') this.placeClassic(s); else this.placeLine(s);
+          }
+        }
+
+        var moving = busy || this.dragging;
+        if (moving) this.setStill(false);
+        if (moving && !document.hidden) this.raf = requestAnimationFrame(this.step);
+        else { this.raf = null; if (!moving) this.setStill(true); }
+      }
+
+      rankOf(s) {
+        if (this.mode === 'ring') {
+          var k = this.wrapN(s.a - Math.round(this.target));
+          if (k > this.N / 2) k -= this.N;
+          return k;
+        }
+        return this.wrapN(s.a - Math.round(this.target));
+      }
+
+      moveTo(T) {
+        this.target = T;
+        this.setStill(false);
+        this.setIndex(this.mod(Math.round(T)));
+      }
+      go(i) {
+        var d = this.mod(i - this.index);
+        if (d > this.n / 2) d -= this.n;
+        this.moveTo(Math.round(this.target) + d);
+      }
+      next() { this.moveTo(Math.round(this.target) + 1); }
+      prev() { this.moveTo(Math.round(this.target) - 1); }
+
+      setIndex(i, opts) {
+        opts = opts || {};
+        var changed = i !== this.index || opts.silent;
+        this.index = i;
+        this.kick();
+
+        var self = this;
+        this.sim.forEach(function (s) {
+          var k = self.rankOf(s);
+          var near = k !== 0 && Math.abs(k) <= 2;
+          if (s.hit) s.hit.tabIndex = near ? 0 : -1;
+          s.el.setAttribute('aria-hidden', near ? 'false' : 'true');
+        });
+
+        if (!changed) return;
+        if (this.zoomed && !opts.silent) this.zoom(false);
+        if (this.mobile && !opts.silent) this.closePickers();
+
+        this.heroes.forEach(function (h, j) {
+          var on = j === i;
+          h.classList.toggle('is-on', on);
+          h.setAttribute('aria-hidden', on ? 'false' : 'true');
+          var z = h.querySelector('[data-wr-zoom]');
+          if (z) z.tabIndex = on ? 0 : -1;
+          h.querySelectorAll('[data-wr-pin]').forEach(function (p) { p.tabIndex = on ? 0 : -1; });
+        });
+        this.front = this.heroes[i];
+
+        if (!opts.silent && !this.reduce) {
+          this.stage.classList.remove('is-sweep');
+          void this.stage.offsetWidth;
+          this.stage.classList.add('is-sweep');
+        }
+
+        if (this.idxEl) this.idxEl.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+        if (this.chipEl && this.front) this.chipEl.textContent = this.front.dataset.name || '';
+        if (this.liveEl && !opts.silent && this.front) this.liveEl.textContent = this.front.dataset.label || '';
+
+        this.ticks.forEach(function (tk, j) {
+          tk.setAttribute('aria-current', j === i ? 'true' : 'false');
+          tk.classList.toggle('is-past', j < i);
+        });
+        this.panels.forEach(function (p, j) {
+          var on = j === i;
+          p.hidden = !on;
+          p.classList.remove('is-in');
+          if (on && !opts.silent) { void p.offsetWidth; p.classList.add('is-in'); }
+        });
+
+        var active = this.panels[i];
+        if (this.piecesEl && active) {
+          var tpl = active.querySelector('[data-wr-pieces-text]');
+          this.piecesEl.textContent = tpl ? tpl.textContent.trim() : '';
+        }
+
+        this.clearHot();
+        this.restartAutoBar();
+      }
+
+      engage() {
+        this.engaged = true;
+        if (this.playing) this.play(false);
+      }
+
+      play(on) {
+        if (this.n <= 1) on = false;
+        this.playing = on;
+        this.classList.toggle('is-playing', on);
+        var btn = this.querySelector('[data-wr-auto]');
+        if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        this.restartAutoBar();
+      }
+
+      restartAutoBar() {
+        var self = this;
+        this.ticks.forEach(function (tk) { tk.classList.remove('is-run'); });
+        var curTick = this.ticks[this.index];
+        if (this.playing && curTick) { void curTick.offsetWidth; curTick.classList.add('is-run'); }
+        clearTimeout(this.autoTimer);
+        if (!this.playing) return;
+        this.autoTimer = setTimeout(function () {
+          if (self.playing && self.visible !== false && !self.dragging && !document.hidden && !self.zoomed && !self.engaged && !self.panelHover) {
+            self.next();
+          } else {
+            self.restartAutoBar();
+          }
+        }, this.speed);
+      }
+
+      zoom(open) {
+        if (!this.lb || !this.lbStage || open === !!this.zoomed) return;
+        var hero = this.front || this.heroes[this.index];
+        var src = hero && hero.querySelector('.wr__figure');
+        if (!src) return;
+        clearTimeout(this._zoomT);
+        if (open) {
+          this.engage();
+          this.clearHot();
+          var wrap = document.createElement('div');
+          wrap.className = 'wr__lb-model';
+          var fig = src.cloneNode(true);
+          fig.querySelectorAll('[data-wr-zoom]').forEach(function (x) { x.remove(); });
+          fig.querySelectorAll('[data-wr-pin]').forEach(function (p) { p.tabIndex = 0; p.classList.remove('is-hot'); });
+          wrap.appendChild(fig);
+          this.lbStage.replaceChildren(wrap);
+          this.lbModel = wrap;
+          var no = this.index + 1;
+          var kicker = this.lb.querySelector('[data-wr-lb-kicker]');
+          var name = this.lb.querySelector('[data-wr-lb-name]');
+          if (kicker) kicker.textContent = 'Look ' + (no < 10 ? '0' : '') + no;
+          if (name) name.textContent = hero.dataset.name || '';
+          this.zoomed = true;
+          this.layoutZoom();
+          this.classList.add('wr--zoom');
+          this.lb.setAttribute('aria-hidden', 'false');
+          var close = this.lb.querySelector('[data-wr-zoom-close]');
+          if (close) close.focus({ preventScroll: true });
+        } else {
+          this.zoomed = false;
+          this.clearHot();
+          this.classList.remove('wr--zoom');
+          this.lb.setAttribute('aria-hidden', 'true');
+          var self = this;
+          this._zoomT = setTimeout(function () {
+            if (!self.zoomed) { self.lbStage.replaceChildren(); self.lbModel = null; }
+          }, 700);
+        }
+      }
+
+      layoutZoom() {
+        var wrap = this.lbModel;
+        if (!wrap) return;
+        var fig = wrap.querySelector('.wr__figure');
+        var ar = parseFloat(fig.style.getPropertyValue('--wr-ar')) || 0.5625;
+        var r = this.lbStage.getBoundingClientRect();
+        var h = Math.max(180, Math.min(r.height, r.width / ar));
+        wrap.style.setProperty('--wr-model-h', Math.round(h) + 'px');
+      }
+
+      hot(slot, scroll) {
+        this.clearHot();
+        var m = this.zoomed ? this.lb : this.front;
+        var panel = this.panels[this.index];
+        if (!panel) return;
+        var pin = m && m.querySelector('[data-wr-pin="' + slot + '"]');
+        var card = panel.querySelector('[data-wr-card="' + slot + '"]');
+        if (pin) pin.classList.add('is-hot');
+        if (card) {
+          card.classList.add('is-hot');
+          if (scroll) {
+            var list = card.parentElement;
+            if (list && list.scrollWidth > list.clientWidth + 2) {
+              list.scrollTo({ left: card.offsetLeft - 20, behavior: this.reduce ? 'auto' : 'smooth' });
+            } else if (list && list.scrollHeight > list.clientHeight + 2) {
+              list.scrollTo({ top: card.offsetTop - list.offsetTop - 12, behavior: this.reduce ? 'auto' : 'smooth' });
+            }
+          }
+        }
+      }
+
+      clearHot() {
+        this.querySelectorAll('.is-hot').forEach(function (el) { el.classList.remove('is-hot'); });
+      }
+
+      pickerOf(card) { return card && (card._pk || card.querySelector('[data-wr-picker]')); }
+
+      sheetHost() {
+        if (this._host && this._host.isConnected) return this._host;
+        var self = this;
+        var host = document.createElement('div');
+        host.className = 'wr-sheet-host-' + this.dataset.sectionId;
+        var scrim = document.createElement('button');
+        scrim.type = 'button';
+        scrim.className = 'wr__pick-scrim';
+        scrim.tabIndex = -1;
+        scrim.setAttribute('aria-hidden', 'true');
+        scrim.setAttribute('data-wr-pick-close', '');
+        host.appendChild(scrim);
+        host.addEventListener('click', function (e) { self.onClick(e); });
+        host.addEventListener('change', function (e) {
+          if (e.target.matches('[data-wr-option]')) {
+            self.onOptionChange(e.target.closest('[data-wr-picker]'));
+            self.engage();
+          }
+        });
+        document.body.appendChild(host);
+        this._host = host;
+        return host;
+      }
+
+      dock(pk) {
+        if (pk && pk._card && pk.parentElement !== pk._card) pk._card.appendChild(pk);
+      }
+
+      openPicker(card, open) {
+        var pk = this.pickerOf(card);
+        if (!pk) return;
+        if (open && this.mobile) {
+          this.closePickers(card);
+          var host = this.sheetHost();
+          host.appendChild(pk);
+          host.classList.add('is-open');
+        }
+        pk.hidden = !open;
+        if (!open) {
+          this.dock(pk);
+          if (this._host && !this._host.querySelector('[data-wr-picker]:not([hidden])')) {
+            this._host.classList.remove('is-open');
+          }
+        }
+        card.classList.toggle('is-picking', open);
+        var btn = card.querySelector('[data-wr-add]');
+        if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      closePickers(except) {
+        var self = this;
+        this.querySelectorAll('[data-wr-card].is-picking').forEach(function (c) {
+          if (c !== except) self.openPicker(c, false);
+        });
+        if (this._host && !this._host.querySelector('[data-wr-picker]:not([hidden])')) {
+          this._host.classList.remove('is-open');
+        }
+      }
+
+      initPickers() {
+        var self = this;
+        this.querySelectorAll('[data-wr-picker]').forEach(function (pk) {
+          try { pk._variants = JSON.parse(pk.querySelector('[data-wr-variants]').textContent); } catch (err) { pk._variants = []; }
+          pk._card = pk.closest('[data-wr-card]');
+          if (pk._card) pk._card._pk = pk;
+          self.onOptionChange(pk, true);
+        });
+      }
+
+      onOptionChange(pk, initial) {
+        if (!pk) return;
+        var card = pk._card || pk.closest('[data-wr-card]');
+        var groups = {};
+        pk.querySelectorAll('[data-wr-option]').forEach(function (inp) {
+          if (inp.checked) groups[inp.dataset.wrOption] = inp.value;
+        });
+        var sel = Object.keys(groups).sort().map(function (k) { return groups[k]; });
+        var vs = pk._variants || [];
+        var match = vs.find(function (v) { return v.o.every(function (o, idx) { return o === sel[idx]; }); });
+
+        pk.querySelectorAll('input[data-wr-option]').forEach(function (inp) {
+          var g = parseInt(inp.dataset.wrOption, 10);
+          var ok = vs.some(function (v) { return v.a && v.o[g] === inp.value && v.o.every(function (o, idx) { return idx === g || o === sel[idx]; }); });
+          var pill = inp.closest('.wr__pill');
+          if (pill) pill.classList.toggle('is-unavailable', !ok);
+        });
+
+        var btn = pk.querySelector('[data-wr-confirm]');
+        var lbl = pk.querySelector('[data-wr-confirm-label]');
+        var available = !!(match && match.a);
+        if (btn) btn.disabled = !available;
+        if (lbl) lbl.textContent = available ? lbl.dataset.add : 'Sold out';
+        if (card) {
+          card.dataset.selected = available ? String(match.id) : '';
+          if (!initial) card.dataset.touched = '1';
+        }
+      }
+
+      msg(panel, text) {
+        var m = panel && panel.querySelector('[data-wr-msg]');
+        if (m) m.textContent = text || '';
+      }
+
+      async cartAdd(items) {
+        var url = this.dataset.cartAddUrl || '/cart/add.js';
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ items: items })
+        });
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.description || data.message || 'Could not add to bag.');
+
+        document.dispatchEvent(new CustomEvent('wit-runway:cart-updated', { detail: data }));
+        document.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
+
+        try {
+          var cartRes = await fetch('/cart.js');
+          if (cartRes.ok) {
+            var cart = await cartRes.json();
+            document.querySelectorAll('[data-cart-count], .cart-count-bubble span[aria-hidden="true"]').forEach(function (el) {
+              el.textContent = String(cart.item_count);
+            });
+          }
+        } catch (err) {}
+
+        if (this.dataset.afterAdd === 'cart') {
+          window.location.href = this.dataset.cartUrl || '/cart';
+        }
+        return data;
+      }
+
+      onAdd(card) {
+        if (!card || card.classList.contains('is-added') || card.classList.contains('is-loading')) return;
+        if (card.dataset.variantId) return this.addCard(card, card.dataset.variantId);
+        var pk = this.pickerOf(card);
+        if (!pk) return;
+        this.openPicker(card, pk.hidden);
+      }
+
+      async addCard(card, id) {
+        var panel = card.closest('[data-wr-panel]');
+        card.classList.add('is-loading');
+        this.msg(panel, '');
+        try {
+          await this.cartAdd([{ id: Number(id), quantity: 1 }]);
+          this.markAdded(card);
+          this.checkComplete(panel);
+        } catch (err) {
+          card.classList.remove('is-loading');
+          this.msg(panel, err.message);
+        }
+      }
+
+      markAdded(card) {
+        card.classList.remove('is-loading', 'is-picking');
+        card.classList.add('is-added');
+        var pk = this.pickerOf(card);
+        if (pk) { pk.hidden = true; this.dock(pk); }
+        var btn = card.querySelector('[data-wr-add]');
+        if (btn) btn.setAttribute('aria-label', btn.dataset.addedLabel || btn.getAttribute('aria-label'));
+      }
+
+      async addFullLook(panel, btn) {
+        if (!panel || panel.classList.contains('is-complete')) return;
+        var cards = Array.from(panel.querySelectorAll('[data-wr-card]:not([data-placeholder])')).filter(function (c) {
+          return !c.classList.contains('is-added') && !c.classList.contains('is-soldout');
+        });
+        var items = [], ready = [], pending = [];
+        cards.forEach(function (c) {
+          var id = c.dataset.variantId || (c.dataset.touched ? c.dataset.selected : '');
+          if (id) { items.push({ id: Number(id), quantity: 1 }); ready.push(c); }
+          else pending.push(c);
+        });
+        this.msg(panel, '');
+        if (items.length) {
+          if (btn) btn.classList.add('is-loading');
+          ready.forEach(function (c) { c.classList.add('is-loading'); });
+          try {
+            await this.cartAdd(items);
+            var self = this;
+            ready.forEach(function (c) { self.markAdded(c); });
+          } catch (err) {
+            ready.forEach(function (c) { c.classList.remove('is-loading'); });
+            this.msg(panel, err.message);
+          }
+          if (btn) btn.classList.remove('is-loading');
+        }
+        if (pending.length) {
+          var self2 = this;
+          (this.mobile ? pending.slice(0, 1) : pending).forEach(function (c) { self2.openPicker(c, true); });
+          this.msg(panel, 'Choose options for: ' + pending.map(function (c) { return c.dataset.title; }).join(', '));
+        }
+        this.checkComplete(panel);
+      }
+
+      checkComplete(panel) {
+        if (!panel) return;
+        var cards = Array.from(panel.querySelectorAll('[data-wr-card]:not([data-placeholder])')).filter(function (c) {
+          return !c.classList.contains('is-soldout');
+        });
+        if (cards.length > 0 && cards.every(function (c) { return c.classList.contains('is-added'); })) {
+          panel.classList.add('is-complete');
+          this.msg(panel, '');
+        }
+      }
+
+      initCursor() {
+        var c = this.querySelector('[data-wr-cursor]');
+        if (!c) return;
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        this.classList.add('wr--cursor');
+        var self = this;
+        var st = this._cursor = { x: 0, y: 0, tx: 0, ty: 0, raf: null };
+        function loop() {
+          var k = self.reduce ? 1 : 0.18;
+          st.x += (st.tx - st.x) * k;
+          st.y += (st.ty - st.y) * k;
+          c.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)';
+          st.raf = Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) > 0.2 ? requestAnimationFrame(loop) : null;
+        }
+        this.stage.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          var r = self.stage.getBoundingClientRect();
+          st.tx = e.clientX - r.left;
+          st.ty = e.clientY - r.top;
+          if (!c.classList.contains('is-on')) { st.x = st.tx; st.y = st.ty; c.classList.add('is-on'); }
+          var isView = !self.dragging && !!e.target.closest('.wr__zoom');
+          c.classList.toggle('is-view', isView);
+          c.classList.toggle('is-link', !self.dragging && !isView && !!e.target.closest('.wr__pin, .wr__hit'));
+          if (!st.raf) st.raf = requestAnimationFrame(loop);
+        });
+        this.stage.addEventListener('pointerleave', function () {
+          c.classList.remove('is-on', 'is-link', 'is-view');
+        });
+      }
+
+      onClick(e) {
+        var t = e.target;
+        var el;
+        if (t.closest('[data-wr-pick-close]')) return this.closePickers();
+        if (t.closest('[data-wr-zoom-close]')) return this.zoom(false);
+        if (this.lb && (t === this.lb || t === this.lbStage)) return this.zoom(false);
+        if (t.closest('[data-wr-zoom]')) return this.zoom(true);
+        if (t.closest('[data-wr-next]')) return this.next();
+        if (t.closest('[data-wr-prev]')) return this.prev();
+        if ((el = t.closest('[data-wr-tick]'))) return this.go(parseInt(el.dataset.wrTick, 10));
+        if (t.closest('[data-wr-auto]')) { if (!this.playing) this.engaged = false; return this.play(!this.playing); }
+        if ((el = t.closest('[data-wr-pin]'))) { this.engage(); return this.hot(el.dataset.wrPin, true); }
+        if ((el = t.closest('[data-wr-go]'))) {
+          var s = this.sim.find(function (x) { return x.el.contains(el); });
+          var k = s ? this.rankOf(s) : 0;
+          if (k) this.moveTo(Math.round(this.target) + k);
+          else this.zoom(true);
+          return;
+        }
+        if ((el = t.closest('[data-wr-confirm]'))) {
+          var pk = el.closest('[data-wr-picker]');
+          var card = (pk && pk._card) || el.closest('[data-wr-card]');
+          if (card && card.dataset.selected) { card.dataset.touched = '1'; this.addCard(card, card.dataset.selected); }
+          return;
+        }
+        if ((el = t.closest('[data-wr-add]'))) return this.onAdd(el.closest('[data-wr-card]'));
+        if ((el = t.closest('[data-wr-all]'))) return this.addFullLook(el.closest('[data-wr-panel]'), el);
+      }
+
+      bind() {
+        var self = this;
+        var rt;
+        this._onResize = function () { clearTimeout(rt); rt = setTimeout(function () { self.measure(); }, 120); };
+        window.addEventListener('resize', this._onResize);
+        this.ro = new ResizeObserver(function () { self.measure(); });
+        this.ro.observe(this.stage);
+
+        this._onVis = function () { if (!document.hidden) self.kick(); };
+        document.addEventListener('visibilitychange', this._onVis);
+
+        this._onBlockSelect = function (e) {
+          var h = e.target.closest && e.target.closest('[data-wr-hero]');
+          if (!h || !self.contains(h)) return;
+          var idx = self.heroes.indexOf(h);
+          if (idx >= 0) { self.play(false); self.go(idx); }
+        };
+        document.addEventListener('shopify:block:select', this._onBlockSelect);
+
+        this.addEventListener('click', function (e) { self.onClick(e); });
+        this.addEventListener('change', function (e) {
+          if (e.target.matches('[data-wr-option]')) {
+            self.onOptionChange(e.target.closest('[data-wr-picker]'));
+            self.engage();
+          }
+        });
+        this.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            if (self.querySelector('[data-wr-card].is-picking')) self.closePickers();
+            else if (self.zoomed) self.zoom(false);
+          }
+        });
+
+        this.addEventListener('pointerover', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          var card = e.target.closest('[data-wr-card]');
+          if (card && self.contains(card)) self.hot(card.dataset.wrCard, false);
+        });
+        this.addEventListener('pointerout', function (e) {
+          var card = e.target.closest('[data-wr-card]');
+          if (card && !card.contains(e.relatedTarget)) self.clearHot();
+        });
+
+        this.stage.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); self.next(); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); self.prev(); }
+        });
+
+        var panelBox = this.querySelector('.wr__panel');
+        if (panelBox) {
+          panelBox.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') self.panelHover = true; });
+          panelBox.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { self.panelHover = false; self.restartAutoBar(); } });
+        }
+
+        // Pointer drag & touch swipe
+        this.stage.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          self.drag = { x: e.clientX, y: e.clientY, t: self.target, id: e.pointerId, dx: 0 };
+        });
+        this.stage.addEventListener('pointermove', function (e) {
+          var d = self.drag;
+          if (!d || e.pointerId !== d.id) return;
+          var dx = e.clientX - d.x;
+          var dy = e.clientY - d.y;
+          if (!self.dragging) {
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              self.dragging = true;
+              self.classList.add('is-dragging');
+            } else if (Math.abs(dy) > 10) {
+              self.drag = null;
+              return;
+            } else return;
+          }
+          d.dx = dx;
+          self.target = self.mode === 'cinema' ? d.t + dx / self.unit : d.t - dx / self.unit;
+          self.kick();
+        });
+
+        function endDrag(e) {
+          var d = self.drag;
+          if (!d || (e && e.pointerId !== undefined && e.pointerId !== d.id)) return;
+          self.drag = null;
+          if (!self.dragging) return;
+          self.dragging = false;
+          self.classList.remove('is-dragging');
+          var from = Math.round(d.t);
+          var sign = self.mode === 'cinema' ? 1 : -1;
+          if (Math.abs(d.dx) > 35) self.moveTo(from + sign * (d.dx > 0 ? 1 : -1));
+          else self.moveTo(from);
+        }
+        this.stage.addEventListener('pointerup', endDrag);
+        this.stage.addEventListener('pointercancel', endDrag);
+
+        this.initCursor();
+      }
+    }
+
+    customElements.define('wit-runway-section', WitRunwaySection);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Wit Runway",
+  "tag": "div",
+  "class": "wit-runway-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "max_blocks": 10,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Curated Looks"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Try the Look."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore each look head to toe. Tap a pin to shop the piece."
+    },
+    {
+      "type": "text",
+      "id": "panel_title",
+      "label": "Panel title",
+      "default": "In this look"
+    },
+    {
+      "type": "text",
+      "id": "bundle_title",
+      "label": "Bundle heading",
+      "default": "Complete the look"
+    },
+    {
+      "type": "text",
+      "id": "add_full_look_label",
+      "label": "Full look button label",
+      "default": "Add full look to bag"
+    },
+    {
+      "type": "text",
+      "id": "added_full_look_label",
+      "label": "Full look added label",
+      "default": "Full look in your bag"
+    },
+    {
+      "type": "header",
+      "content": "Runway stage & motion"
+    },
+    {
+      "type": "select",
+      "id": "desktop_style",
+      "label": "Desktop presentation",
+      "default": "ring",
+      "options": [
+        { "value": "ring", "label": "3D Ring" },
+        { "value": "classic", "label": "Classic line-up" },
+        { "value": "cinema", "label": "Cinema queue" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_style",
+      "label": "Mobile presentation",
+      "default": "classic",
+      "options": [
+        { "value": "classic", "label": "Classic line-up" },
+        { "value": "ring", "label": "3D Ring" },
+        { "value": "cinema", "label": "Cinema queue" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Model image fit",
+      "default": "cover",
+      "options": [
+        { "value": "cover", "label": "Cover (editorial photo)" },
+        { "value": "contain", "label": "Contain (cut-out / PNG)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "feel",
+      "label": "Spring physics feel",
+      "default": "balanced",
+      "options": [
+        { "value": "soft", "label": "Soft" },
+        { "value": "balanced", "label": "Balanced" },
+        { "value": "snappy", "label": "Snappy" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "depth_blur",
+      "label": "Enable depth blur on side models",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "motion_blur",
+      "label": "Enable subtle motion blur",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pins",
+      "label": "Show pins on model image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pin_labels",
+      "label": "Show pin product labels",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Open look popup with pins on click",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Enable autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay interval",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Height"
+    },
+    {
+      "type": "select",
+      "id": "height_desktop",
+      "label": "Desktop height",
+      "default": "fit_screen",
+      "options": [
+        { "value": "fit_screen", "label": "Fit below header" },
+        { "value": "fullscreen", "label": "Full screen (100vh)" },
+        { "value": "custom_vh", "label": "Custom viewport height" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "custom_vh_desktop",
+      "label": "Desktop custom height",
+      "min": 60,
+      "max": 120,
+      "step": 2,
+      "unit": "vh",
+      "default": 90
+    },
+    {
+      "type": "select",
+      "id": "height_mobile",
+      "label": "Mobile height",
+      "default": "custom_vh",
+      "options": [
+        { "value": "custom_vh", "label": "Custom viewport height" },
+        { "value": "fullscreen", "label": "Full screen (100vh)" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "custom_vh_mobile",
+      "label": "Mobile custom height",
+      "min": 70,
+      "max": 120,
+      "step": 2,
+      "unit": "vh",
+      "default": 92
+    },
+    {
+      "type": "header",
+      "content": "Product panel & cart"
+    },
+    {
+      "type": "select",
+      "id": "panel_layout",
+      "label": "Product layout",
+      "default": "list",
+      "options": [
+        { "value": "list", "label": "Clean editorial list" },
+        { "value": "cards", "label": "Soft cards" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "panel_width",
+      "label": "Desktop panel width",
+      "min": 320,
+      "max": 480,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dividers",
+      "label": "Show hairline dividers",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bundle_row",
+      "label": "Show bundle CTA footer",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "add_button_style",
+      "label": "Quick-add button style",
+      "default": "icon",
+      "options": [
+        { "value": "icon", "label": "Minimal icon" },
+        { "value": "outline", "label": "Outline circle" },
+        { "value": "filled", "label": "Filled accent" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "after_add",
+      "label": "After adding to cart",
+      "default": "stay",
+      "options": [
+        { "value": "stay", "label": "Stay on section" },
+        { "value": "cart", "label": "Redirect to cart page" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colors & typography"
+    },
+    {
+      "type": "color",
+      "id": "stage_bg",
+      "label": "Stage background",
+      "default": "#f4f2ee"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg",
+      "label": "Panel background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#eceae6"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#151413"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted text color",
+      "default": "#66625c"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent / button color",
+      "default": "#151413"
+    },
+    {
+      "type": "color",
+      "id": "on_accent_color",
+      "label": "Text on accent color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Divider / border color",
+      "default": "#d8d5d0"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size (desktop)",
+      "min": 28,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 22,
+      "max": 42,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Image & card radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        {
+          "type": "text",
+          "id": "look_name",
+          "label": "Look name",
+          "default": "The City Edit"
+        },
+        {
+          "type": "image_picker",
+          "id": "model_image",
+          "label": "Model image"
+        },
+        {
+          "type": "range",
+          "id": "bundle_discount_percent",
+          "label": "Bundle discount display",
+          "min": 0,
+          "max": 50,
+          "step": 5,
+          "unit": "%",
+          "default": 10
+        },
+        {
+          "type": "header",
+          "content": "Piece 1"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_piece_1",
+          "label": "Show Piece 1",
+          "default": true
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "text",
+          "id": "tag_1",
+          "label": "Tag label (optional)"
+        },
+        {
+          "type": "range",
+          "id": "pin_1_x",
+          "label": "Pin 1 horizontal (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 48
+        },
+        {
+          "type": "range",
+          "id": "pin_1_y",
+          "label": "Pin 1 vertical (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 28
+        },
+        {
+          "type": "header",
+          "content": "Piece 2"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_piece_2",
+          "label": "Show Piece 2",
+          "default": true
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2"
+        },
+        {
+          "type": "text",
+          "id": "tag_2",
+          "label": "Tag label (optional)"
+        },
+        {
+          "type": "range",
+          "id": "pin_2_x",
+          "label": "Pin 2 horizontal (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "pin_2_y",
+          "label": "Pin 2 vertical (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 58
+        },
+        {
+          "type": "header",
+          "content": "Piece 3"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_piece_3",
+          "label": "Show Piece 3",
+          "default": true
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3"
+        },
+        {
+          "type": "text",
+          "id": "tag_3",
+          "label": "Tag label (optional)"
+        },
+        {
+          "type": "range",
+          "id": "pin_3_x",
+          "label": "Pin 3 horizontal (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 46
+        },
+        {
+          "type": "range",
+          "id": "pin_3_y",
+          "label": "Pin 3 vertical (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 84
+        },
+        {
+          "type": "header",
+          "content": "Piece 4"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_piece_4",
+          "label": "Show Piece 4",
+          "default": false
+        },
+        {
+          "type": "product",
+          "id": "product_4",
+          "label": "Product 4"
+        },
+        {
+          "type": "text",
+          "id": "tag_4",
+          "label": "Tag label (optional)"
+        },
+        {
+          "type": "range",
+          "id": "pin_4_x",
+          "label": "Pin 4 horizontal (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 36
+        },
+        {
+          "type": "range",
+          "id": "pin_4_y",
+          "label": "Pin 4 vertical (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 42
+        },
+        {
+          "type": "header",
+          "content": "Piece 5"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_piece_5",
+          "label": "Show Piece 5",
+          "default": false
+        },
+        {
+          "type": "product",
+          "id": "product_5",
+          "label": "Product 5"
+        },
+        {
+          "type": "text",
+          "id": "tag_5",
+          "label": "Tag label (optional)"
+        },
+        {
+          "type": "range",
+          "id": "pin_5_x",
+          "label": "Pin 5 horizontal (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 62
+        },
+        {
+          "type": "range",
+          "id": "pin_5_y",
+          "label": "Pin 5 vertical (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 68
+        },
+        {
+          "type": "header",
+          "content": "Piece 6"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_piece_6",
+          "label": "Show Piece 6",
+          "default": false
+        },
+        {
+          "type": "product",
+          "id": "product_6",
+          "label": "Product 6"
+        },
+        {
+          "type": "text",
+          "id": "tag_6",
+          "label": "Tag label (optional)"
+        },
+        {
+          "type": "range",
+          "id": "pin_6_x",
+          "label": "Pin 6 horizontal (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 54
+        },
+        {
+          "type": "range",
+          "id": "pin_6_y",
+          "label": "Pin 6 vertical (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 90
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wit Runway",
+      "blocks": [
+        {
+          "type": "look",
+          "settings": { "look_name": "The City Edit" }
+        },
+        {
+          "type": "look",
+          "settings": { "look_name": "Gallery Opening" }
+        },
+        {
+          "type": "look",
+          "settings": { "look_name": "Studio Day" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

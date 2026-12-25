@@ -499,7 +499,7 @@ const QrGenerator = () => {
                     <div>
                         <div className="qr-header-badge">INSTANT · CLIENT-SIDE</div>
                         <h1>QR Code Generator </h1>
-                        <p>Create scannable QR codes for links, Wi-Fi, contacts, and more — directly in your browser.</p>
+                        <p>Create scannable QR codes for links, Wi-Fi, contacts, and more directly in your browser.</p>
                     </div>
                     {statusNote && <span className="qr-toast" role="status">{statusNote}</span>}
                 </div>
@@ -1060,7 +1060,7 @@ const QrGenerator = () => {
                                 {logoSrc ? (
                                     <span className="qr-upload-preview">
                                         <img src={logoSrc} alt="Uploaded logo" />
-                                        <span>{logoName || 'Logo active'} — Click to change</span>
+                                        <span>{logoName || 'Logo active'} (Click to change)</span>
                                     </span>
                                 ) : (
                                     <span>Choose Logo Image (PNG, JPG, SVG)</span>

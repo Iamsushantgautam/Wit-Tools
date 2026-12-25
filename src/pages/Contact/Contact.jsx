@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Button from '../../components/Common/Button/Button';
 import CustomSelect from '../../components/Common/CustomSelect/CustomSelect';
 import './Contact.css';
@@ -17,6 +18,7 @@ const Contact = () => {
         subject: 'General Inquiry',
         message: ''
     });
+    const [consent, setConsent] = useState(false);
     const [status, setStatus] = useState({ type: '', msg: '' });
     const [loading, setLoading] = useState(false);
 
@@ -28,6 +30,10 @@ const Contact = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!consent) {
+            setStatus({ type: 'error', msg: 'Please confirm your privacy consent before submitting.' });
+            return;
+        }
         setLoading(true);
         setStatus({ type: '', msg: '' });
 
@@ -50,6 +56,7 @@ const Contact = () => {
             if (data.success) {
                 setStatus({ type: 'success', msg: 'Thank you. Your message has been sent and we will reply soon.' });
                 setFormData({ name: '', email: '', subject: 'General Inquiry', message: '' });
+                setConsent(false);
             } else {
                 setStatus({ type: 'error', msg: data.message || 'Submission failed. Please try again.' });
             }
@@ -121,6 +128,20 @@ const Contact = () => {
                             required
                         ></textarea>
                     </div>
+
+                    <label className="consent-check-row" htmlFor="contact-consent">
+                        <input
+                            id="contact-consent"
+                            type="checkbox"
+                            checked={consent}
+                            onChange={(e) => setConsent(e.target.checked)}
+                            required
+                        />
+                        <span>
+                            I agree to the <Link to="/privacy">Privacy Policy</Link> and{' '}
+                            <Link to="/terms">Terms &amp; Conditions</Link>, and consent to Wit Tools processing these details solely to respond to my inquiry.
+                        </span>
+                    </label>
 
                     {status.msg && (
                         <div className={`status-banner ${status.type}`}>

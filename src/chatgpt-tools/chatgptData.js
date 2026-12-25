@@ -242,7 +242,7 @@ Concept:
     color: '#e11d48',
     imageUrl: null,
     shortDesc: 'Explain complicated concepts using simple words, everyday comparisons, and zero technical jargon.',
-    fullDesc: 'Strips away all acronyms, technical terms, and complex language so anyone—even a child—can grasp the core concept instantly.',
+    fullDesc: 'Strips away all acronyms, technical terms, and complex language so anyone (even a child) can grasp the core concept instantly.',
     bestFor: ['Beginner Summaries', 'High-Level Concepts', 'Quick Grasp of Heavy Topics'],
     parameters: [
       { key: 'topic', label: 'Topic to Explain', placeholder: 'e.g. Blockchain, Inflation, Neural Networks...' }
@@ -376,7 +376,7 @@ Goal:
     color: '#d97706',
     imageUrl: null,
     shortDesc: 'Refine and optimize a weak or vague prompt into a high-performing master prompt with variables.',
-    fullDesc: 'Applies prompt engineering best practices—adding persona, context, constraints, step-by-step instructions, and dynamic placeholders.',
+    fullDesc: 'Applies prompt engineering best practices, adding persona, context, constraints, step-by-step instructions, and dynamic placeholders.',
     bestFor: ['Prompt Engineering', 'AI Workflows', 'Template Creation', 'Optimizing Prompts'],
     parameters: [
       { key: 'prompt', label: 'Original Prompt to Improve', placeholder: 'Paste your basic prompt here...' }
@@ -1168,7 +1168,7 @@ Draft:
     color: '#d97706',
     imageUrl: null,
     shortDesc: 'Flexibly shift any text into your specified custom tone or brand voice.',
-    fullDesc: 'Rewrites content to align with any requested style—witty, authoritative, futuristic, empathetic, or minimalist.',
+    fullDesc: 'Rewrites content to align with any requested style: witty, authoritative, futuristic, empathetic, or minimalist.',
     bestFor: ['Brand Consistency', 'Custom Voice', 'Multi-Audience Adapting'],
     parameters: [
       { key: 'targetTone', label: 'Target Tone', placeholder: 'e.g. Witty & Sarcastic, Authoritative Fintech, Empathetic Coach' },
@@ -1345,7 +1345,7 @@ Topic:
     color: '#ea580c',
     imageUrl: null,
     shortDesc: 'Plan 15-to-60 second short-form video concepts with visual beats and voiceovers.',
-    fullDesc: 'Ideal for TikTok, YouTube Shorts, and IG Reels—combining visual action cues with fast-paced audio scripts.',
+    fullDesc: 'Ideal for TikTok, YouTube Shorts, and IG Reels, combining visual action cues with fast-paced audio scripts.',
     bestFor: ['TikTok', 'YouTube Shorts', 'Instagram Reels'],
     parameters: [
       { key: 'topic', label: 'Core Video Topic', placeholder: 'e.g. 3 secret Mac keyboard shortcuts...' }

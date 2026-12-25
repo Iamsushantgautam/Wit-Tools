@@ -114,6 +114,7 @@ select:focus-visible {
   border: none !important;
 }
 
+.tool-header-card h1,
 .tool-header-card h2 {
   font-size: 2.5rem;
   color: var(--text-tertiary);
@@ -296,6 +297,7 @@ select:focus-visible {
     padding: 1.25rem;
   }
 
+  .tool-header-card h1,
   .tool-header-card h2 {
     font-size: 1.4rem;
   }

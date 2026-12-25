@@ -124,7 +124,7 @@ export const NAV_TOOL_CATEGORIES = [
             { title: 'Video Screenshot', path: '/yt-screenshot', iconBadgeClass: 'badge-purple', icon: <IconVideo /> },
             { title: 'Drive to Direct Download', path: '/google-drive-downloader', iconBadgeClass: 'badge-purple', icon: <IconCloud /> },
             { title: 'ChatGPT Secret Codes', path: '/chatgpt-tools', iconBadgeClass: 'badge-purple', icon: <IconChatgpt /> }
-            ,{ title: 'WitPin Tab Organizer', path: '/witpin', iconBadgeClass: 'badge-purple', icon: <IconWitPin /> }
+            , { title: 'WitPin Tab Organizer', path: '/witpin', iconBadgeClass: 'badge-purple', icon: <IconWitPin /> }
         ]
     },
     {
@@ -134,7 +134,6 @@ export const NAV_TOOL_CATEGORIES = [
         items: [
             { title: 'Free Shopify Sections', path: '/shopify-sections', iconBadgeClass: 'badge-green', icon: <IconShopify /> },
             { title: 'Shopify Liquid File Editor', path: '/shopify-liquid-playground', iconBadgeClass: 'badge-green', icon: <IconShopify /> },
-            { title: 'Shopify Dev Hub', path: '/shopify-dev', iconBadgeClass: 'badge-green', icon: <IconShopify /> },
             { title: 'Shopify Apps Directory', path: '/shopify-apps', iconBadgeClass: 'badge-green', icon: <IconShopify /> }
         ]
     }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from '../Common/Button/Button';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import './ComingSoon.css';
 
 const ComingSoon = () => {
@@ -8,13 +8,15 @@ const ComingSoon = () => {
     const toolName = searchParams.get('tool') || '';
 
     const [email, setEmail] = useState('');
+    const [consent, setConsent] = useState(false);
     const [submitted, setSubmitted] = useState(false);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (email.trim()) {
+        if (email.trim() && consent) {
             setSubmitted(true);
             setEmail('');
+            setConsent(false);
         }
     };
 
@@ -48,19 +50,33 @@ const ComingSoon = () => {
                                 <p>Added to early access updates for this tool.</p>
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit} className="cs-form">
-                                <input
-                                    type="email"
-                                    placeholder="Enter your email for release updates..."
-                                    aria-label="Email for release updates"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
-                                    className="cs-input"
-                                />
-                                <Button type="submit" variant="primary" size="md" className="cs-btn">
-                                    Notify Me
-                                </Button>
+                            <form onSubmit={handleSubmit} className="cs-form-wrap">
+                                <div className="cs-form">
+                                    <input
+                                        type="email"
+                                        placeholder="Enter your email for release updates..."
+                                        aria-label="Email for release updates"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                        className="cs-input"
+                                    />
+                                    <Button type="submit" variant="primary" size="md" className="cs-btn">
+                                        Notify Me
+                                    </Button>
+                                </div>
+                                <label className="cs-consent-label" htmlFor="coming-soon-consent">
+                                    <input
+                                        id="coming-soon-consent"
+                                        type="checkbox"
+                                        checked={consent}
+                                        onChange={(e) => setConsent(e.target.checked)}
+                                        required
+                                    />
+                                    <span>
+                                        I agree to the <Link to="/privacy">Privacy Policy</Link> to receive launch updates.
+                                    </span>
+                                </label>
                             </form>
                         )}
                     </div>

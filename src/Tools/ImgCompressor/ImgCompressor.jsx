@@ -110,7 +110,7 @@ const ImgCompressor = () => {
                                 </div>
 
                                 <div style={{ background: 'var(--bg-main)', padding: '1rem', borderRadius: 'var(--radius-md)', marginBottom: '2rem' }}>
-                                    <img src={compressedImage} alt="Preview" style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: 'var(--radius-sm)' }} />
+                                    <img src={compressedImage} alt="Compressed image preview" style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: 'var(--radius-sm)' }} />
                                 </div>
 
                                 <div className="action-buttons-group" style={{ display: 'flex', gap: '1rem' }}>

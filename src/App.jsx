@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 
@@ -6,6 +6,8 @@ import { Analytics } from '@vercel/analytics/react';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import CookieConsent from './components/CookieConsent/CookieConsent';
+import { getCookieConsent, onConsentChange } from './utils/consent';
 
 import './App.css';
 
@@ -53,7 +55,6 @@ const GooglDriveLinkConvertTODownoaldable = lazy(() => import('./Tools/GooglDriv
 
 const PrivacyPolicy = lazy(() => import('./pages/Legal/PrivacyPolicy'));
 const Terms = lazy(() => import('./pages/Legal/Terms'));
-const ShopifyDev = lazy(() => import('./pages/Shopify/ShopifyDev'));
 const ShopifyApps = lazy(() => import('./pages/Shopify/ShopifyApps'));
 const ShopifyLiquidPlayground = lazy(() => import('./Tools/ShopifyLiquidPlayground/ShopifyLiquidPlayground'));
 const ShopifySections = lazy(() => import('./pages/ShopifySections'));
@@ -69,9 +70,15 @@ const PageFallback = () => (
 );
 
 function App() {
+  const [consentStatus, setConsentStatus] = useState(() => getCookieConsent());
+
+  useEffect(() => {
+    return onConsentChange((status) => setConsentStatus(status));
+  }, []);
+
   return (
     <div className="app-container">
-      <Analytics />
+      {consentStatus === 'accepted' && <Analytics />}
       <ScrollToTop />
       <Navbar />
       <div className="content">
@@ -126,7 +133,6 @@ function App() {
 
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<Terms />} />
-            <Route path="/shopify-dev" element={<ShopifyDev />} />
             <Route path="/shopify-apps" element={<ShopifyApps />} />
             <Route path="/shopify-liquid-playground" element={<ShopifyLiquidPlayground />} />
             <Route path="/liquid-playground" element={<ShopifyLiquidPlayground />} />
@@ -140,6 +146,7 @@ function App() {
         </Suspense>
       </div>
       <Footer />
+      <CookieConsent />
     </div>
   );
 }

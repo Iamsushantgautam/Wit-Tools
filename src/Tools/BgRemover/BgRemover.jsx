@@ -862,7 +862,7 @@ export default function BgRemover() {
             <div className="bgr-media-panel bgr-original-panel">
               <div className="bgr-panel-header">Original</div>
               <div className="bgr-media-stage">
-                <img src={sourceInfo.previewUrl} alt="Original" />
+                <img src={sourceInfo.previewUrl} alt="Original uploaded image" />
               </div>
             </div>
 
