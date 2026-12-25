@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { SHOPIFY_SECTIONS } from '../data/shopifySections';
 import { usePageMeta } from '../utils/usePageMeta';
 import SectionSearch from '../components/shopify-sections/SectionSearch';
@@ -79,10 +79,7 @@ export default function ShopifySections() {
         <header className="ss-hero">
           <div className="ss-title-row">
             <h1 className="ss-title">Free Shopify Sections</h1>
-            <span className="ss-free-pill">
-              <Sparkles size={13} aria-hidden="true" />
-              <span>100% Free</span>
-            </span>
+            <span className="ss-free-pill">100% Free</span>
           </div>
           <p className="ss-subtitle">
             Explore free, customizable Shopify Liquid sections. Copy the code or download the Liquid file and enhance your Shopify store.

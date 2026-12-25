@@ -474,8 +474,8 @@
 
 .sapps-highlight-box {
     background-color: var(--bg-main);
-    border-left: 3px solid var(--primary);
-    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xs);
     padding: 0.75rem 0.85rem;
     font-size: 0.85rem;
     display: flex;

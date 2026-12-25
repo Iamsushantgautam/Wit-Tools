@@ -11,11 +11,11 @@ const TYPE_OPTIONS = [
 ];
 
 const RATING_OPTIONS = [
-    { value: '5', label: '5 Stars — Excellent' },
-    { value: '4', label: '4 Stars — Good' },
-    { value: '3', label: '3 Stars — Average' },
-    { value: '2', label: '2 Stars — Needs Work' },
-    { value: '1', label: '1 Star — Poor' }
+    { value: '5', label: '5 Stars (Excellent)' },
+    { value: '4', label: '4 Stars (Good)' },
+    { value: '3', label: '3 Stars (Average)' },
+    { value: '2', label: '2 Stars (Needs Work)' },
+    { value: '1', label: '1 Star (Poor)' }
 ];
 
 const Feedback = () => {
@@ -57,14 +57,14 @@ const Feedback = () => {
             const data = await response.json();
 
             if (data.success) {
-                setStatus({ type: 'success', msg: '❤️ Thank you for your feedback! We appreciate your input to make Wit Tools better.' });
+                setStatus({ type: 'success', msg: 'Thank you for your feedback. We appreciate your input to improve Wit Tools.' });
                 setFormData({ name: '', email: '', type: 'General Feedback', rating: '5', message: '' });
             } else {
                 setStatus({ type: 'error', msg: data.message || 'Submission failed. Please try again.' });
             }
         } catch (error) {
             console.error('Web3Forms submit error:', error);
-            setStatus({ type: 'error', msg: 'Network error — please check your internet connection and try again.' });
+            setStatus({ type: 'error', msg: 'Network error. Please check your internet connection and try again.' });
         } finally {
             setLoading(false);
         }

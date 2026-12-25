@@ -15,19 +15,19 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background: #0f172a;
+  background: var(--secondary, #33333b);
   color: #ffffff;
-  padding: 12px 24px;
-  border-radius: 12px;
-  font-size: 0.95rem;
+  padding: 12px 20px;
+  border-radius: var(--radius-xs, 8px);
+  font-size: 0.92rem;
   font-weight: 600;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
   z-index: 9999;
   display: flex;
   align-items: center;
   gap: 8px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  animation: gptToastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: gptToastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes gptToastSlideIn {
@@ -81,9 +81,7 @@
 }
 
 .gpt-highlight-text {
-  background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary, #e5322d);
 }
 
 .gpt-hero-subtitle {

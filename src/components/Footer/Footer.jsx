@@ -47,8 +47,6 @@ const Footer = () => {
                         <li><Link to="/faq">FAQs</Link></li>
                         <li><Link to="/contact">Support Center</Link></li>
                         <li><Link to="/feedback">User Feedback</Link></li>
-                        <li><Link to="/privacy">Privacy Policy</Link></li>
-                        <li><Link to="/terms">Terms & Service</Link></li>
                     </ul>
                 </div>
 

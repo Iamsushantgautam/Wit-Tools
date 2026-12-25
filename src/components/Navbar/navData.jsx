@@ -43,7 +43,7 @@ export const TOP_NAV_LINKS = [
     { title: 'ABOUT', path: '/about' },
     { title: 'FAQ', path: '/faq' },
     { title: 'CONTACT', path: '/contact' },
-    { title: 'CHATGPT CODES', path: '/chatgpt-tools', highlight: true }
+    { title: 'CHATGPT CODES', path: '/chatgpt-tools' }
 ];
 
 // Convert PDF dropdown sections
@@ -74,7 +74,7 @@ export const CONVERT_PDF_DROPDOWN = [
 export const NAV_TOOL_CATEGORIES = [
     {
         id: 'pdf',
-        categoryTitle: 'PDF TOOLS',
+        categoryTitle: 'PDF Tools',
         titleClass: 'title-red',
         items: [
             { title: 'Merge PDF', path: '/pdf-merge', iconBadgeClass: 'badge-red', icon: <IconMerge /> },
@@ -93,7 +93,7 @@ export const NAV_TOOL_CATEGORIES = [
     },
     {
         id: 'img',
-        categoryTitle: 'IMAGE TOOLS',
+        categoryTitle: 'Image Tools',
         titleClass: 'title-cyan',
         items: [
             { title: 'Image Compressor', path: '/img-compressor', iconBadgeClass: 'badge-cyan', icon: <IconImgCompressor /> },
@@ -111,7 +111,7 @@ export const NAV_TOOL_CATEGORIES = [
     },
     {
         id: 'util',
-        categoryTitle: 'UTILITIES & MEDIA',
+        categoryTitle: 'Utilities & Media',
         titleClass: 'title-purple',
         items: [
             { title: 'Metadata Remover', path: '/metadata-remover', iconBadgeClass: 'badge-purple', icon: <IconMetadataRemover /> },
@@ -129,7 +129,7 @@ export const NAV_TOOL_CATEGORIES = [
     },
     {
         id: 'shopify',
-        categoryTitle: 'SHOPIFY & DEV',
+        categoryTitle: 'Shopify & Dev',
         titleClass: 'title-green',
         items: [
             { title: 'Free Shopify Sections', path: '/shopify-sections', iconBadgeClass: 'badge-green', icon: <IconShopify /> },

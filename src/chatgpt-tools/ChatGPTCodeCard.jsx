@@ -8,7 +8,7 @@ const ChatGPTCodeCard = ({ item, onSelect, onCopyPrompt }) => {
     navigator.clipboard.writeText(item.code);
     setCopiedCode(true);
     if (onCopyPrompt) {
-      onCopyPrompt(`✓ Command ${item.code} copied!`);
+      onCopyPrompt(`Command ${item.code} copied`);
     }
     setTimeout(() => setCopiedCode(false), 2000);
   };

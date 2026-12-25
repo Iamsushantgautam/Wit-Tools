@@ -197,6 +197,25 @@
     "isVisible": true
   },
   {
+    "id": "google-ai-studio",
+    "title": "Google AI Studio",
+    "desc": "Fast browser workspace for prototyping prompts, testing Gemini models, and generating API code.",
+    "category": "AI & Research Websites",
+    "color": "icon-blue",
+    "isExternal": true,
+    "url": "https://aistudio.google.com/",
+    "useFavicon": true,
+    "faviconDomain": "aistudio.google.com",
+    "tags": [
+      "AI",
+      "Gemini",
+      "Google",
+      "Prompts",
+      "Research"
+    ],
+    "isVisible": true
+  },
+  {
     "id": "cronjob",
     "title": "Cron-job.org",
     "desc": "Free online cron job scheduler to automate HTTP requests, cron jobs, and webhooks.",

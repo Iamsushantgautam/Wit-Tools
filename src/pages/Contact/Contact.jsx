@@ -48,14 +48,14 @@ const Contact = () => {
             const data = await response.json();
 
             if (data.success) {
-                setStatus({ type: 'success', msg: '✅ Thank you! Your message has been sent successfully. We\'ll get back to you soon.' });
+                setStatus({ type: 'success', msg: 'Thank you. Your message has been sent and we will reply soon.' });
                 setFormData({ name: '', email: '', subject: 'General Inquiry', message: '' });
             } else {
                 setStatus({ type: 'error', msg: data.message || 'Submission failed. Please try again.' });
             }
         } catch (error) {
             console.error('Web3Forms submit error:', error);
-            setStatus({ type: 'error', msg: 'Network error — please check your internet connection and try again.' });
+            setStatus({ type: 'error', msg: 'Network error. Please check your internet connection and try again.' });
         } finally {
             setLoading(false);
         }

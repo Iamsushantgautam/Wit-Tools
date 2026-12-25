@@ -17,7 +17,7 @@
     transition: border-color 0.2s ease;
 }
 
-.tool-card.wt-card:hover {
+.tool-card.wt-card:not(.wt-card--static):hover {
     border-color: #fca5a5 !important;
 }
 
@@ -74,10 +74,26 @@
     margin: 0;
     font-size: 0.98rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-tertiary, #33333b);
     line-height: 1.3;
     letter-spacing: -0.01em;
     min-width: 0;
+    flex: 1;
+}
+
+.wt-card-arrow {
+    margin-left: auto;
+    align-self: flex-start;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted, #707078);
+    transition: color 0.15s ease;
+}
+
+.tool-card.wt-card:not(.wt-card--static):hover .wt-card-arrow {
+    color: var(--primary, #e5322d);
 }
 
 .wt-card .tool-card-content {
@@ -92,7 +108,7 @@
     margin: 0;
     font-size: 0.84rem;
     line-height: 1.55;
-    color: #64748b;
+    color: var(--text-muted, #707078);
 }
 
 .wt-card .tool-card-buttons {

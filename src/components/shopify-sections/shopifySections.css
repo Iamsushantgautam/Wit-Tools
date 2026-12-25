@@ -303,15 +303,16 @@
   display: flex;
   flex-direction: column;
   background: var(--ss-surface);
-  border: none;
-  box-shadow: var(--ss-shadow-card);
+  border: 1px solid var(--ss-border);
+  box-shadow: none;
   border-radius: var(--ss-radius-card);
   overflow: hidden;
-  transition: box-shadow 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .ss-card:hover {
-  box-shadow: 0 0 0 1px var(--ss-border-hover), 0 4px 12px rgba(8, 9, 12, 0.08);
+  border-color: var(--ss-border-hover);
+  box-shadow: none;
 }
 
 .ss-card-media {
@@ -1028,7 +1029,7 @@
   overflow: hidden;
   background: #ffffff;
   border: 1px solid #e4e4e7;
-  box-shadow: 0 8px 24px -12px rgba(8, 9, 12, 0.12);
+  box-shadow: none;
 }
 
 .ss-dp-frame img {

@@ -11,12 +11,13 @@ const ToolCard = ({ tool, className = '' }) => {
     const hasExplicitIconUrl = Boolean(tool.iconUrl);
     const usesRemoteFavicon = hasExplicitIconUrl || Boolean(tool.isExternal && tool.url && tool.useFavicon !== false && domain);
 
-    const cardClassName = `tool-card wt-card ${className}`.trim();
     const hasCustomButtons = Boolean(tool.buttons && tool.buttons.length > 0);
     const isAutoLinkCard = !hasCustomButtons && Boolean(tool.isExternal && tool.url);
     const cardButtons = hasCustomButtons
         ? tool.buttons
         : (isAutoLinkCard ? [{ label: 'Visit', url: tool.url, primary: true, showArrow: true }] : []);
+    const isMultiActionCard = tool.isExternal && cardButtons.length > 0;
+    const cardClassName = `tool-card wt-card ${isMultiActionCard ? 'wt-card--static' : ''} ${className}`.trim();
 
     const cardContent = (
         <>
@@ -38,13 +39,21 @@ const ToolCard = ({ tool, className = '' }) => {
                     )}
                 </div>
                 <h3>{tool.title}</h3>
+                {!isMultiActionCard && (
+                    <span className="wt-card-arrow" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </span>
+                )}
             </div>
 
             <div className="tool-card-content">
                 <p>{tool.desc}</p>
                 {cardButtons.length > 0 && (
                     <div
-                        className={`tool-card-buttons ${isAutoLinkCard ? 'tool-card-buttons--end' : ''}`.trim()}
+                        className="tool-card-buttons tool-card-buttons--end"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {cardButtons.map((btn, idx) => {

@@ -24,11 +24,11 @@ const Navbar = () => {
     return (
         <nav className="main-nav">
             <Link to="/" style={{ textDecoration: 'none' }} onClick={closeAll}>
-                <h1 className="nav-logo">
+                <span className="nav-logo">
                     <img src="/favicon.svg" alt="Wit Tools Logo" className="nav-logo-icon" />
-                    <span style={{ color: '#e5322d', fontWeight: 800 }}>WIT</span>
-                    <span style={{ color: '#1e1e24', fontWeight: 800 }}>TOOLS</span>
-                </h1>
+                    <span style={{ color: 'var(--primary, #e5322d)', fontWeight: 800 }}>WIT</span>
+                    <span style={{ color: 'var(--text-tertiary, #33333b)', fontWeight: 800 }}>TOOLS</span>
+                </span>
             </Link>
 
             <div className="nav-right">

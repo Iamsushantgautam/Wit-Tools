@@ -7,45 +7,11 @@ import './Home.css';
 const INITIAL_VISIBLE_TOOLS = 24;
 const VISIBLE_BATCH_SIZE = 24;
 
-const ToolCardSkeleton = ({ tool }) => {
-    const hasCustomButtons = Boolean(tool?.buttons && tool.buttons.length > 0);
-    const isAutoLinkCard = !hasCustomButtons && Boolean(tool?.isExternal && tool?.url);
-    const buttonCount = hasCustomButtons ? tool.buttons.length : (isAutoLinkCard ? 1 : 0);
-
-    return (
-        <div className="tool-card wt-card skeleton" aria-hidden="true">
-            <div className="wt-card-header">
-                <div className="skeleton-box wt-skeleton-icon"></div>
-                <div className="skeleton-box wt-skeleton-title"></div>
-            </div>
-            <div className="tool-card-content">
-                <div className="wt-skeleton-lines">
-                    <div className="skeleton-box wt-skeleton-line"></div>
-                    <div className="skeleton-box wt-skeleton-line short"></div>
-                </div>
-                {buttonCount > 0 && (
-                    <div className={`tool-card-buttons ${isAutoLinkCard ? 'tool-card-buttons--end' : ''}`.trim()}>
-                        {Array.from({ length: buttonCount }).map((_, idx) => (
-                            <div key={idx} className="skeleton-box wt-skeleton-btn"></div>
-                        ))}
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-};
-
 const Home = () => {
     const [searchTerm, setSearchTerm] = useState('');
-    const [isLoading, setIsLoading] = useState(true);
     const [activeCategory, setActiveCategory] = useState('All');
     const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_TOOLS);
     const loadMoreRef = useRef(null);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setIsLoading(false), 350);
-        return () => clearTimeout(timer);
-    }, []);
 
     const filteredTools = useMemo(() => {
         const q = searchTerm.toLowerCase();
@@ -85,7 +51,7 @@ const Home = () => {
     }, [filteredTools, visibleLimit]);
 
     useEffect(() => {
-        if (isLoading || !hasMoreTools) return undefined;
+        if (!hasMoreTools) return undefined;
         const sentinel = loadMoreRef.current;
         if (!sentinel || typeof IntersectionObserver === 'undefined') return undefined;
 
@@ -100,7 +66,7 @@ const Home = () => {
 
         observer.observe(sentinel);
         return () => observer.disconnect();
-    }, [isLoading, hasMoreTools]);
+    }, [hasMoreTools]);
 
     return (
         <div className="home-container">
@@ -165,21 +131,15 @@ const Home = () => {
                             <h2 className="section-title">{category}</h2>
                             <div className="section-line"></div>
                         </div>
-                        <div className="tool-grid">
-                            {isLoading ? (
-                                items.map((tool) => (
-                                    <ToolCardSkeleton key={tool.id} tool={tool} />
-                                ))
-                            ) : (
-                                items.map(tool => (
-                                    <ToolCard key={tool.id} tool={tool} />
-                                ))
-                            )}
+                        <div className={`tool-grid ${items.length <= 3 ? 'tool-grid--auto' : ''}`.trim()}>
+                            {items.map(tool => (
+                                <ToolCard key={tool.id} tool={tool} />
+                            ))}
                         </div>
                     </section>
                 ))}
 
-                {!isLoading && hasMoreTools && (
+                {hasMoreTools && (
                     <div ref={loadMoreRef} className="home-load-more">
                         <Button
                             variant="outline"
@@ -193,8 +153,7 @@ const Home = () => {
 
                 {filteredTools.length === 0 && (
                     <div className="no-results">
-                        <div className="no-results-icon">🔍</div>
-                        <h3>No tools found matching "{searchTerm}"</h3>
+                        <h3>No tools found matching &ldquo;{searchTerm}&rdquo;</h3>
                         <p>Try searching for broader terms like "Image" or "PDF".</p>
                         <Button
                             variant="secondary"

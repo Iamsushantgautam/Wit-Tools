@@ -10,7 +10,7 @@ const FAQ_DATA = [
         items: [
             {
                 q: 'Is Wit Tools completely free to use?',
-                a: 'Yes, 100% free! All tools—including PDF compression, background removal, image conversion, and code generators—are available with zero subscription fees, signups, or hidden limits.'
+                a: 'Yes, 100% free. All core tools, including PDF compression, background removal, image conversion, and code generators, are available with zero subscription fees or signups.'
             },
             {
                 q: 'Do I need to create an account or sign up?',
@@ -27,7 +27,7 @@ const FAQ_DATA = [
         items: [
             {
                 q: 'Are my uploaded files and documents safe?',
-                a: 'Extremely safe. Wit Tools uses a zero-data-retention, client-side architecture. Most tools process your files directly inside your web browser’s local memory—meaning your sensitive PDFs and images never leave your device.'
+                a: 'Yes. Wit Tools uses client-side processing in your browser for PDF, metadata, Markdown, and image editing tools, so your files stay on your device unless an external AI or background-removal service is explicitly invoked.'
             },
             {
                 q: 'Does Wit Tools store or sell my personal data?',

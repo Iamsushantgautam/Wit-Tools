@@ -95,9 +95,8 @@ const ChatGPTTools = () => {
       <main className="gpt-main-content">
         {totalFilteredCount === 0 ? (
           <div className="gpt-no-results">
-            <div className="gpt-no-results-icon">🤖</div>
-            <h3>No ChatGPT secret codes found matching "{searchTerm}"</h3>
-            <p>Try searching for keywords like "carousel", "thumbnail", "marketing", or "ideas".</p>
+            <h3>No ChatGPT secret codes found matching &ldquo;{searchTerm}&rdquo;</h3>
+            <p>Try searching for keywords like &ldquo;carousel&rdquo;, &ldquo;thumbnail&rdquo;, &ldquo;marketing&rdquo;, or &ldquo;ideas&rdquo;.</p>
             <button className="btn-primary" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
               Reset Filters
             </button>
@@ -109,7 +108,6 @@ const ChatGPTTools = () => {
               <section className="gpt-section-container">
                 <div className="gpt-section-header">
                   <div className="gpt-section-title-box">
-                    <span className="gpt-section-icon">🎨</span>
                     <h3 className="gpt-section-title">Visual Prompt Templates & Generators</h3>
                   </div>
                   <span className="gpt-section-badge">{codesWithImage.length} templates</span>
@@ -121,7 +119,7 @@ const ChatGPTTools = () => {
                       item={item}
                       onSelect={() => {
                         navigator.clipboard.writeText(item.promptTemplate);
-                        showToast(`✓ Master prompt for ${item.code} copied!`);
+                        showToast(`Master prompt for ${item.code} copied`);
                       }}
                       onCopyPrompt={(msg) => showToast(msg)}
                     />
@@ -135,7 +133,6 @@ const ChatGPTTools = () => {
               <section className="gpt-section-container">
                 <div className="gpt-section-header">
                   <div className="gpt-section-title-box">
-                    <span className="gpt-section-icon">⚡</span>
                     <h3 className="gpt-section-title">Quick Slash Commands & Shortcuts</h3>
                   </div>
                   <span className="gpt-section-badge">{codesWithoutImage.length} shortcuts</span>
@@ -147,7 +144,7 @@ const ChatGPTTools = () => {
                       item={item}
                       onSelect={() => {
                         navigator.clipboard.writeText(item.promptTemplate);
-                        showToast(`✓ Master prompt for ${item.code} copied!`);
+                        showToast(`Master prompt for ${item.code} copied`);
                       }}
                       onCopyPrompt={(msg) => showToast(msg)}
                     />

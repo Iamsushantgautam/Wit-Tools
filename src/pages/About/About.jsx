@@ -14,10 +14,10 @@ const About = () => {
                     <section className="about-section">
                         <h2>1. Platform Mission & Vision</h2>
                         <p>
-                            Wit Tools was engineered to solve a common developer and creator workflow bottleneck: 
-                            essential daily utilities—such as compressing high-resolution PDFs, removing image backgrounds, 
-                            converting heavy assets to modern WebP formats, or generating clean QR codes—are frequently locked 
-                            behind expensive monthly subscriptions, slow cloud processing queues, or intrusive ad networks.
+                            Wit Tools solves a common developer and creator workflow bottleneck. Essential daily utilities,
+                            such as compressing PDFs, removing image backgrounds, converting assets to modern WebP formats,
+                            or generating QR codes, are often locked behind monthly subscriptions, slow cloud queues, or
+                            intrusive ads.
                         </p>
                         <p>
                             We built Wit Tools as a high-density, browser-native utility workspace that runs operations 
@@ -29,20 +29,20 @@ const About = () => {
                         <h2>2. Architectural Pillars</h2>
                         <div className="features-grid">
                             <div className="feature-item">
-                                <strong>⚡ Client-Side Processing</strong>
-                                <span>Heavy computations compile natively inside your web browser. Your data remains in your local sandbox memory.</span>
+                                <strong>Client-Side Processing</strong>
+                                <span>Most tools run directly inside your web browser, keeping files in local memory.</span>
                             </div>
                             <div className="feature-item">
-                                <strong>🔒 100% Zero-Data Retention</strong>
-                                <span>No cloud uploads, no persistent database storage, and no tracking of your confidential files or documents.</span>
+                                <strong>Zero-Data Retention</strong>
+                                <span>Client-side tools never upload your documents or generated assets to external servers.</span>
                             </div>
                             <div className="feature-item">
-                                <strong>📱 PWA & Offline Support</strong>
-                                <span>Install Wit Tools directly to your desktop or mobile device for lightning-fast offline utility access anytime.</span>
+                                <strong>PWA & Offline Support</strong>
+                                <span>Install Wit Tools to your desktop or mobile device for quick access anytime.</span>
                             </div>
                             <div className="feature-item">
-                                <strong>🎨 Modern Glassmorphism UI</strong>
-                                <span>Crafted with fluid responsive layouts, micro-animations, and clean typography designed for long sessions.</span>
+                                <strong>Flat, Focused Interface</strong>
+                                <span>Built with consistent spacing, responsive layouts, and readable typography for long sessions.</span>
                             </div>
                         </div>
                     </section>
@@ -74,7 +74,7 @@ const About = () => {
                     </section>
 
                     <div className="about-footer">
-                        <p>Designed & Engineered with ❤️ by <strong>Sushant Gautam</strong> for the global creator community.</p>
+                        <p>Designed and built by <strong>Sushant Gautam</strong> for creators and developers.</p>
                     </div>
                 </div>
             </div>
